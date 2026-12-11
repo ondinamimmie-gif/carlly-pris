@@ -23,38 +23,49 @@ window.CPGraphs = (function () {
     var lo = Math.min(0, g[1], g[3]), hi = Math.max(1, g[1], g[3]), sy = function (v) { return pad + (hi - v) / (hi - lo) * (h - 2 * pad); }, sx = function (x) { return pad + x * (w - 2 * pad); };
     return 'M' + sx(0) + ',' + sy(0) + ' C' + sx(g[0]) + ',' + sy(g[1]) + ' ' + sx(g[2]) + ',' + sy(g[3]) + ' ' + sx(1) + ',' + sy(1);
   }
-  function draw() {
-    var g = cur, s = '';
+  /* le fond est dessiné une fois ; pendant le glisser, on ne bouge que la courbe et les poignées (fluide) */
+  var el = null, drag = -1, raf = 0;
+  function build() {
+    var s = '';
     for (var i = 0; i <= 4; i++) s += '<line class="grid" x1="' + px(i / 4) + '" y1="8" x2="' + px(i / 4) + '" y2="222"/>';
     for (var j = -2; j <= 6; j++) { var v = j / 4; if (py(v) > 6 && py(v) < 224) s += '<line class="grid" x1="' + X0 + '" y1="' + py(v) + '" x2="' + (X0 + XW) + '" y2="' + py(v) + '"/>'; }
     s += '<rect class="box" x="' + X0 + '" y="' + Y1 + '" width="' + XW + '" height="' + U + '"/>';
-    s += '<line class="arm" stroke="#9DD4AA" x1="' + px(0) + '" y1="' + py(0) + '" x2="' + px(g[0]) + '" y2="' + py(g[1]) + '"/>';
-    s += '<line class="arm" stroke="#FF8FC8" x1="' + px(1) + '" y1="' + py(1) + '" x2="' + px(g[2]) + '" y2="' + py(g[3]) + '"/>';
-    s += '<path class="curve" d="M' + px(0) + ',' + py(0) + ' C' + px(g[0]) + ',' + py(g[1]) + ' ' + px(g[2]) + ',' + py(g[3]) + ' ' + px(1) + ',' + py(1) + '"/>';
-    s += '<circle class="h" data-h="0" fill="#9DD4AA" r="8" cx="' + px(g[0]) + '" cy="' + py(g[1]) + '"/>';
-    s += '<circle class="h" data-h="1" fill="#FF8FC8" r="8" cx="' + px(g[2]) + '" cy="' + py(g[3]) + '"/>';
+    s += '<line id="ga0" class="arm" stroke="#9DD4AA"/><line id="ga1" class="arm" stroke="#FF8FC8"/><path id="gc" class="curve"/>';
+    s += '<circle id="gz0" class="hz" r="18" fill="transparent"/><circle id="gz1" class="hz" r="18" fill="transparent"/>';
+    s += '<circle id="gh0" class="h" fill="#9DD4AA" r="8"/><circle id="gh1" class="h" fill="#FF8FC8" r="8"/>';
     $('gsvg').innerHTML = s;
+    el = { a0: $('ga0'), a1: $('ga1'), c: $('gc'), h0: $('gh0'), h1: $('gh1'), z0: $('gz0'), z1: $('gz1') };
+  }
+  function set(n, o) { for (var k in o) n.setAttribute(k, o[k]); }
+  function draw() {
+    if (!el) build();
+    var g = cur, ax = px(g[0]), ay = py(g[1]), bx = px(g[2]), by = py(g[3]);
+    set(el.a0, { x1: px(0), y1: py(0), x2: ax, y2: ay }); set(el.a1, { x1: px(1), y1: py(1), x2: bx, y2: by });
+    set(el.c, { d: 'M' + px(0) + ',' + py(0) + ' C' + ax + ',' + ay + ' ' + bx + ',' + by + ' ' + px(1) + ',' + py(1) });
+    set(el.h0, { cx: ax, cy: ay }); set(el.h1, { cx: bx, cy: by }); set(el.z0, { cx: ax, cy: ay }); set(el.z1, { cx: bx, cy: by });
     $('g-in').value = g.map(r2).join(', ');
-    bindHandles();
   }
-  function setCur(g, name) {
-    cur = g.slice(); A.store('gcur', cur); active = name || null; draw(); lib();
-  }
-  function bindHandles() {
+  function setCur(g, name) { cur = g.slice(); A.store('gcur', cur); active = name || null; draw(); lib(); }
+  function toSvg(ev) { var svg = $('gsvg'), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+  (function bind() {
     var svg = $('gsvg');
-    svg.querySelectorAll('.h').forEach(function (h) {
-      h.onpointerdown = function (e) {
-        var k = +h.getAttribute('data-h'); h.setPointerCapture(e.pointerId);
-        h.onpointermove = function (ev) {
-          var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-          var p = pt.matrixTransform(svg.getScreenCTM().inverse());
-          cur[k * 2] = Math.max(0, Math.min(1, ix(p.x))); cur[k * 2 + 1] = Math.max(-0.6, Math.min(1.6, iy(p.y)));
-          active = null; draw();
-        };
-        h.onpointerup = function () { h.onpointermove = null; A.store('gcur', cur); lib(); };
-      };
+    svg.addEventListener('pointerdown', function (e) {
+      var p = toSvg(e), d0 = Math.hypot(p.x - px(cur[0]), p.y - py(cur[1])), d1 = Math.hypot(p.x - px(cur[2]), p.y - py(cur[3]));
+      drag = d0 <= d1 ? 0 : 1;
+      if (Math.min(d0, d1) > 40) { drag = -1; return; }
+      svg.setPointerCapture(e.pointerId); svg.classList.add('dragging'); e.preventDefault(); move(e);
     });
-  }
+    function move(e) {
+      if (drag < 0) return;
+      var p = toSvg(e);
+      cur[drag * 2] = Math.max(0, Math.min(1, ix(p.x))); cur[drag * 2 + 1] = Math.max(-0.6, Math.min(1.6, iy(p.y)));
+      active = null;
+      if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); });
+    }
+    svg.addEventListener('pointermove', move);
+    function end() { if (drag < 0) return; drag = -1; svg.classList.remove('dragging'); A.store('gcur', cur); lib(); }
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('lostpointercapture', end);
+  })();
   $('g-in').onchange = function () {
     var v = $('g-in').value.split(/[,;\s]+/).filter(Boolean).map(Number);
     if (v.length === 4 && v.every(function (n) { return isFinite(n); })) { v[0] = Math.max(0, Math.min(1, v[0])); v[2] = Math.max(0, Math.min(1, v[2])); setCur(v); }

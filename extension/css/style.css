@@ -331,3 +331,9 @@ body.tab-graphs{padding-bottom:20px}
 .gt:hover .del{display:block}
 .gt .del:hover{background:#FF5A6E;color:#fff}
 .gempty{grid-column:1/-1;font-size:10.5px;color:var(--ink3);padding:9px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
+
+/* v3.7.1 : glisser fluide */
+#gsvg{cursor:crosshair;user-select:none;-webkit-user-select:none}
+#gsvg.dragging{cursor:grabbing}
+#gsvg .h,#gsvg .hz{pointer-events:none}
+#gsvg .curve,#gsvg .arm{pointer-events:none}
