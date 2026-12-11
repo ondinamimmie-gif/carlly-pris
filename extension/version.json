@@ -1,18 +1,18 @@
 {
- "version": "2.1.1",
- "notes": "Test de mise \u00e0 jour : reflet anim\u00e9 sur le titre",
+ "version": "2.2.0",
+ "notes": "Dossier de presets perso, choisi une fois ; les nouveaux .ffx apparaissent tout seuls",
  "files": {
-  "index.html": "f2e5250f47c0557d9ad31d1f884ae38241e3b10f",
+  "index.html": "90fdd41e33c42a8e6d85dc75026a8f28e9327dd1",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
   "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
-  "css/style.css": "35657edb60a7cfbfc57b1f93ff72b84d4773f310",
+  "css/style.css": "4124779646e4472fdb60fd35c19fda1b84f76891",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
-  "js/main.js": "a5e541bd1c37faadbf92e4df4d3609f0b071fcd0",
-  "js/update.js": "d62e8353ac60b0ddc1da8675ffb2ee5854cc2ad9",
+  "js/main.js": "449bc9470e9e3efd709ecbb7cc9ae4c219aa8f08",
+  "js/update.js": "29baef2ac64cf2d5b40585ac31894b1968d95430",
   "jsx/host.jsx": "a4eb8a70eb43cfa682a2ecea62acafd578a3914d"
  }
 }

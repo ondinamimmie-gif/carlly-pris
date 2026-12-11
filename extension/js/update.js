@@ -3,13 +3,14 @@ window.CPUpdate = (function () {
   var RAW = 'https://raw.githubusercontent.com/ondinamimmie-gif/carlly-pris/main/extension/';
   var cep = window.__adobe_cep__;
 
-  function extDir() {
+  function sysPath(type) {
     if (!cep) return null;
-    var p = cep.getSystemPath('extension');
+    var p = cep.getSystemPath(type);
     p = decodeURI(p.replace(/^file:\/\//, ''));
     if (/^\/[A-Za-z]:/.test(p)) p = p.substring(1);
     return p.replace(/\/$/, '');
   }
+  function extDir() { return sysPath('extension'); }
   function readLocal() {
     try { var r = window.cep.fs.readFile(extDir() + '/version.json'); if (!r.err) return JSON.parse(r.data); } catch (e) { }
     return { version: '0', files: {} };
@@ -62,5 +63,5 @@ window.CPUpdate = (function () {
     }
     return next();
   }
-  return { check: check, install: install, extDir: extDir, local: readLocal };
+  return { check: check, install: install, extDir: extDir, sysPath: sysPath, local: readLocal };
 })();

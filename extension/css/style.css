@@ -201,3 +201,8 @@ h2{font-size:13.5px;font-weight:600}h2 small{font-weight:400;color:var(--ink3);f
 /* v2.1.1 : reflet animé sur le titre */
 h1 em{background:linear-gradient(90deg,var(--sage),var(--pink),var(--sage));background-size:200% 100%;-webkit-background-clip:text;color:transparent;animation:shine 3s linear infinite}
 @keyframes shine{to{background-position:-200% 0}}
+
+/* v2.2 : dossier perso */
+.fline{font-size:10.5px;color:var(--ink2);line-height:1.5;margin-bottom:8px}.fline b{color:var(--ink)}
+.fline .live{color:var(--sage)}
+.chip.first{background:linear-gradient(100deg,var(--sage),#C3E6CB);color:#0D2316;border:none;font-weight:600;padding:8px 12px}

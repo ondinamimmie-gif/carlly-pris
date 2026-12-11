@@ -2,8 +2,25 @@
 (function () {
   var cep = window.__adobe_cep__, LS = window.localStorage;
   var $ = function (id) { return document.getElementById(id); };
-  var load = function (k, d) { try { var v = JSON.parse(LS.getItem('cp2.' + k)); return v == null ? d : v; } catch (e) { return d; } };
-  var store = function (k, v) { try { LS.setItem('cp2.' + k, JSON.stringify(v)); } catch (e) { } };
+  /* réglages perso : un fichier par utilisateur de l'ordi (AppData\Roaming\Carlly-Pris\settings.json),
+     en dehors de l'extension -> rien n'est perdu pendant une mise à jour */
+  var SET = {}, SETF = null;
+  (function () {
+    try {
+      if (cep && window.cep && window.cep.fs) {
+        var d = CPUpdate.sysPath('userData') + '/Carlly-Pris';
+        window.cep.fs.makedir(d); SETF = d + '/settings.json';
+        var r = window.cep.fs.readFile(SETF); if (!r.err && r.data) SET = JSON.parse(r.data);
+      }
+    } catch (e) { SET = {}; }
+    if (!SETF) { try { SET = JSON.parse(LS.getItem('cp2.settings') || '{}'); } catch (e) { SET = {}; } }
+  })();
+  try { if (!SET.folder) { var oldF = JSON.parse(LS.getItem('cp2.folder')); if (oldF) SET.folder = oldF; } } catch (e) { }
+  var load = function (k, d) { return SET[k] == null ? d : SET[k]; };
+  var store = function (k, v) {
+    SET[k] = v; var txt = JSON.stringify(SET, null, 1);
+    try { if (SETF) window.cep.fs.writeFile(SETF, txt); else LS.setItem('cp2.settings', txt); } catch (e) { }
+  };
 
   /* ---------------- état ---------------- */
   var S = {
@@ -190,10 +207,46 @@
     });
     $('s4-sum').textContent = enabled().length + ' effet' + (enabled().length > 1 ? 's' : '') + ' actif' + (enabled().length > 1 ? 's' : '') + ' · ' + countPlaced() + ' placés';
   }
+  /* lit le dossier directement (sans After Effects), sous-dossiers compris */
+  function scanDir(dir, depth, out) {
+    var r = window.cep.fs.readdir(dir); if (r.err) return out;
+    r.data.forEach(function (n) {
+      if (n.charAt(0) === '.') return;
+      var p = dir + '/' + n;
+      if (/\.ffx$/i.test(n)) out.push({ name: n.replace(/\.ffx$/i, ''), path: p });
+      else if (depth < 3) { var st = window.cep.fs.stat(p); if (!st.err && st.data.isDirectory()) scanDir(p, depth + 1, out); }
+    });
+    return out;
+  }
+  function refreshPresets(silent) {
+    if (!S.folder) return;
+    var list;
+    if (cep && window.cep && window.cep.fs) {
+      if (window.cep.fs.stat(S.folder).err) { $('folder-line').textContent = '⚠ Dossier introuvable : ' + S.folder; return; }
+      list = scanDir(S.folder.replace(/\\/g, '/'), 0, []);
+    } else list = MOCK.cp_pickFolder().presets;
+    list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    var before = {}, added = [];
+    S.presets.forEach(function (p) { before[p.path] = 1; });
+    list.forEach(function (p) { if (!before[p.path]) added.push(p.name); });
+    var changed = list.length !== S.presets.length || added.length;
+    if (!changed) return;
+    var first = !S.presets.length;
+    S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI();
+    if (!silent && !first && added.length) toast('✦ ' + (added.length > 1 ? added.length + ' nouveaux presets : ' : 'Nouveau preset : ') + added.join(', '));
+  }
+  function folderUI() {
+    var has = !!S.folder, short = has ? S.folder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
+    $('btn-folder').textContent = has ? 'Changer de dossier' : '📁 Choisir mon dossier de presets';
+    $('btn-folder').className = has ? 'chip ghost' : 'chip first';
+    $('folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.presets.length + ' preset' + (S.presets.length > 1 ? 's' : '') + ' · <span class="live">● se met à jour tout seul</span>'
+      : 'Choisis le dossier où tu ranges tes .ffx. <b>Une seule fois</b> : ensuite, ajoute tes presets dans ce dossier et ils apparaissent ici tout seuls.';
+  }
   function loadFolder(r) {
     if (!r.ok) { if (!r.cancel) toast(r.err || 'Dossier illisible', true); return; }
-    S.folder = r.folder; store('folder', S.folder); S.presets = r.presets;
-    makeSug(); renderCards(); renderGrids();
+    S.folder = r.folder; store('folder', S.folder); S.presets = [];
+    refreshPresets(true); folderUI();
+    toast('✓ Dossier enregistré pour toi : ' + S.presets.length + ' presets');
   }
   $('btn-folder').onclick = function () { jsx('cp_pickFolder').then(loadFolder); };
   $('btn-allon').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = true; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
@@ -380,9 +433,11 @@
 
   /* ---------------- démarrage ---------------- */
   syncBeatUI(); renderStyle(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
-  if (S.folder) listFolder(S.folder).then(function (r) { if (r.ok) loadFolder(r); });
+  folderUI(); refreshPresets(true);
+  setInterval(function () { refreshPresets(false); }, 3000);
+  window.addEventListener('focus', function () { refreshPresets(false); });
   if (!cep && location.hash === '#demo') {
-    jsx('cp_pickFolder').then(loadFolder);
+    S.folder = 'D:/Presets/Carlly'; refreshPresets(true); folderUI();
     $('btn-comp').click(); setTimeout(function () { $('btn-beats').click(); }, 30);
   }
 })();
