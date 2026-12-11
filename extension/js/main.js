@@ -696,6 +696,7 @@
       var t = b.getAttribute('data-tab');
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
+      document.body.classList.toggle('meadow', t !== 'graphs');
       if (t !== 'graphs') { S.tab = t; setStage(S.stage); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };

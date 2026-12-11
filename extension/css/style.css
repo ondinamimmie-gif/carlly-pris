@@ -462,3 +462,85 @@ body.tab-slides .wgh span{color:#C6DDCD}
 .tg.on{border-color:rgba(255,143,200,.55);color:var(--ink);background:linear-gradient(135deg,rgba(255,143,200,.16),rgba(157,212,170,.08))}
 .tg.on .sw2{background:linear-gradient(90deg,#FF7AB8,#E95BC9)}
 .tg.on .sw2::after{left:13px;background:#fff}
+
+/* v4.9 : prairie dessin animé (onglet Velo) */
+.sc-meadow svg{position:absolute;inset:0;width:100%;height:100%}
+body.meadow .sc-velo{opacity:0}
+body.meadow .sc-meadow{opacity:1}
+body.meadow{background:#BFE1F3}
+.sc-meadow *{transform-box:fill-box}
+.sc-meadow .rays{transform-box:view-box;transform-origin:300px 170px;animation:mspin 80s linear infinite}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.sc-meadow .sun{animation:mglow 5s ease-in-out infinite alternate}
+@keyframes mglow{to{opacity:.85}}
+.sc-meadow .cloud{animation:mcloud 26s ease-in-out infinite alternate}
+.sc-meadow .cloud.c2{animation-duration:34s;animation-direction:alternate-reverse}
+.sc-meadow .cloud.c3{animation-duration:42s}
+@keyframes mcloud{from{translate:-22px 0}to{translate:22px 0}}
+.sc-meadow .tree{transform-origin:50% 100%;animation:mtree 5s ease-in-out infinite alternate}
+@keyframes mtree{from{rotate:-1.5deg}to{rotate:1.5deg}}
+.sc-meadow .gb{transform-origin:50% 100%;animation:mgrass 2.8s ease-in-out infinite alternate}
+@keyframes mgrass{from{rotate:-8deg}to{rotate:8deg}}
+.sc-meadow .flw{transform-origin:50% 100%;animation:mflw 3.4s ease-in-out infinite alternate}
+@keyframes mflw{from{rotate:-6deg}to{rotate:6deg}}
+/* personnages : saut avec étirement / écrasement */
+.sc-meadow .hop{transform-origin:50% 100%;animation:mhop 1.9s cubic-bezier(.45,0,.55,1) infinite}
+.sc-meadow .kitty .hop{animation-delay:-.95s}
+@keyframes mhop{0%{transform:translateY(0) scale(1.08,.92)}12%{transform:translateY(0) scale(.94,1.07)}38%{transform:translateY(-22px) scale(.98,1.03)}50%{transform:translateY(-24px) scale(1,1)}78%{transform:translateY(0) scale(1.02,.98)}88%{transform:translateY(0) scale(1.1,.9)}100%{transform:translateY(0) scale(1.08,.92)}}
+.sc-meadow .shadow{transform-origin:50% 50%;animation:mshadow 1.9s cubic-bezier(.45,0,.55,1) infinite}
+.sc-meadow .kitty .shadow{animation-delay:-.95s}
+@keyframes mshadow{0%,12%,78%,100%{transform:scale(1);opacity:.28}50%{transform:scale(.62);opacity:.14}}
+.sc-meadow .eyes{transform-origin:50% 50%;animation:mblink 4.2s infinite}
+.sc-meadow .kitty .eyes{animation-delay:-2.1s}
+@keyframes mblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.sc-meadow .bunny .earL{transform-origin:70% 100%;animation:mearL 1.9s ease-in-out infinite}
+.sc-meadow .bunny .earR{transform-origin:30% 100%;animation:mearR 1.9s ease-in-out infinite}
+@keyframes mearL{0%,100%{rotate:4deg}50%{rotate:-10deg}}
+@keyframes mearR{0%,100%{rotate:-4deg}50%{rotate:12deg}}
+.sc-meadow .kitty .earL,.sc-meadow .kitty .earR{transform-origin:50% 100%;animation:mtwitch 3.6s ease-in-out infinite}
+.sc-meadow .kitty .earR{animation-delay:-1.4s}
+@keyframes mtwitch{0%,86%,100%{rotate:0deg}90%{rotate:-9deg}94%{rotate:4deg}}
+.sc-meadow .tailK{transform-origin:0% 90%;animation:mtail 1.6s ease-in-out infinite alternate}
+@keyframes mtail{from{rotate:-10deg}to{rotate:12deg}}
+.sc-meadow .tailB{transform-origin:50% 50%;animation:mpuff 1.9s ease-in-out infinite}
+@keyframes mpuff{50%{transform:scale(1.15)}}
+.sc-meadow .wave{transform-origin:0% 100%;animation:mwave 1.2s ease-in-out infinite alternate}
+@keyframes mwave{from{rotate:10deg}to{rotate:-38deg}}
+.sc-meadow .pawB{animation:mwave 1.4s ease-in-out infinite alternate-reverse;transform-origin:100% 100%}
+.sc-meadow .heart{transform-origin:50% 100%;animation:mheart 3.8s ease-in-out infinite}
+@keyframes mheart{0%{opacity:0;transform:translateY(8px) scale(.6)}25%{opacity:1;transform:translateY(-6px) scale(1.05)}40%{transform:translateY(-10px) scale(.95)}100%{opacity:0;transform:translateY(-40px) scale(1)}}
+/* papillons */
+.sc-meadow .bfl-in{animation:mbfly 7s ease-in-out infinite alternate}
+.sc-meadow .bfly:nth-of-type(2n) .bfl-in{animation-duration:9s}
+@keyframes mbfly{0%{translate:0 0}25%{translate:30px -24px}50%{translate:60px 6px}75%{translate:24px 22px}100%{translate:-20px -10px}}
+.sc-meadow .wing{transform-origin:100% 50%;animation:mflap .22s ease-in-out infinite alternate}
+.sc-meadow .wing.wr{transform-origin:0% 50%}
+@keyframes mflap{to{transform:scaleX(.25)}}
+.sc-meadow .wing.wr{animation-name:mflapR}
+@keyframes mflapR{from{transform:scale(-1,1)}to{transform:scale(-.25,1)}}
+/* oiseau */
+.sc-meadow .birdpath{transform-box:view-box;animation:mbird 16s linear infinite}
+@keyframes mbird{0%{transform:translate(-40px,380px)}25%{transform:translate(80px,350px)}50%{transform:translate(200px,372px)}75%{transform:translate(320px,340px)}100%{transform:translate(450px,360px)}}
+.sc-meadow .bird{animation:mbob .5s ease-in-out infinite alternate}
+@keyframes mbob{to{translate:0 -3px}}
+.sc-meadow .bwing{transform-origin:60% 100%;animation:mbw .16s ease-in-out infinite alternate}
+@keyframes mbw{to{transform:scaleY(-.6)}}
+.sc-meadow .spk{transform-origin:50% 50%;animation:mspk 2.4s ease-in-out infinite}
+@keyframes mspk{0%,100%{opacity:0;scale:.3}50%{opacity:.95;scale:1}}
+.sc-meadow .pt{animation:mpet 13s linear infinite}
+@keyframes mpet{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.95}100%{transform:translate(-140px,520px) rotate(420deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sc-meadow *{animation:none!important}}
+/* cartes en verre sur la prairie */
+body.meadow .step,body.meadow .mode,body.meadow .pill{background:rgba(22,48,34,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(255,255,255,.22);box-shadow:0 8px 26px -14px rgba(30,60,40,.6)}
+body.meadow .step.open{background:linear-gradient(180deg,rgba(26,56,40,.72),rgba(20,44,32,.68))}
+body.meadow .step.active{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,143,200,.3) inset,0 10px 34px -12px var(--pink-glow)}
+body.meadow .mode.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset,0 6px 22px -8px var(--pink-glow)}
+body.meadow h1{color:#16302A;text-shadow:none}
+body.meadow h1 em{background:linear-gradient(90deg,#E8509A,#3E8F5A,#E8509A);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%}
+body.meadow .tag{color:#2C4E3B}
+body.meadow .dock{background:linear-gradient(180deg,rgba(95,163,111,0) 0,rgba(80,145,96,.8) 22px)}
+body.meadow .foot{color:#16302A}
+body.meadow .stages .sg{background:rgba(22,48,34,.7)}
+body.meadow .st p,body.meadow .mode small{color:#D3EBD9}
+body.meadow .step.ok .st p{color:#C9F0D2}
+body.meadow .hint{color:#C6DDCD}
