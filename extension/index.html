@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carlly - Pris</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="aura a1"></div><div class="aura a2"></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="orb"><span></span></div>
+    <div><h1>Carlly<em>—</em>Pris</h1><p class="tag">VELOCITY · ZOOMS · ON BEAT · <span id="ver"></span></p></div>
+  </div>
+  <div class="hr"><button class="upd" id="upd"></button><div class="pill" id="status"><i></i><span>Prêt</span></div></div>
+</header>
+
+<div class="modes">
+  <button class="mode on"><span class="mi">⚡</span><b>Velo</b><small>Vitesse, zooms et tes effets</small></button>
+  <button class="mode soon" disabled><span class="mi">▦</span><b>Slides <em>Bientôt</em></b><small>Chaque clip glisse</small></button>
+</div>
+
+<main id="steps">
+  <!-- 1 -->
+  <section class="step open" data-s="1">
+    <div class="sh"><span class="sn">1</span><div class="st"><h2>Ouvre ta compo</h2><p id="s1-sum">Aucune compo pour l'instant</p></div><span class="chev">⌄</span></div>
+    <div class="sb">
+      <button class="btn accent" id="btn-comp">🎬 Utiliser la compo ouverte</button>
+      <p class="hint">Mets ta musique et tes clips dans une compo, ouvre-la, puis appuie. Tu veux seulement certains clips ? Sélectionne-les d'abord.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="step" data-s="2">
+    <div class="sh"><span class="sn">2</span><div class="st"><h2>Qui marque les beats ?</h2><p id="s2-sum">Toi, ou Carlly les trouve</p></div><span class="chev">⌄</span></div>
+    <div class="sb">
+      <div class="radios">
+        <label class="radio" data-v="me"><i></i><span>✋ Je les marque moi-même</span></label>
+        <label class="radio on" data-v="auto"><i></i><span>✦ Carlly les trouve</span></label>
+      </div>
+      <div class="row-l" id="sens-row"><span class="lbl">Quels beats</span>
+        <div class="seg" id="sens"><button data-v="low" class="on">Les gros</button><button data-v="normal">Normal</button><button data-v="high">Tous</button></div>
+      </div>
+      <button class="btn soft" id="btn-beats">Trouver les beats</button>
+      <p class="okmsg" id="beats-ok"></p>
+      <div class="tl" id="tl"><div class="tl-h"><span id="tl-comp">Compo</span><span id="tl-n"></span></div><div class="tl-track" id="tl-track"></div></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="step" data-s="3">
+    <div class="sh"><span class="sn">3</span><div class="st"><h2>Choisis le style</h2><p>Vitesse, zooms, blur, fade</p></div><span class="chev">⌄</span></div>
+    <div class="sb" id="style"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="step" data-s="4">
+    <div class="sh"><span class="sn">4</span><div class="st"><h2>Tes effets &amp; où ils vont</h2><p id="s4-sum">Tes presets .ffx, beat par beat</p></div><span class="chev">⌄</span></div>
+    <div class="sb">
+      <div class="chips"><button class="chip" id="btn-folder">＋ Ajouter mes effets (.ffx)</button><button class="chip" id="btn-allon">Tout on</button><button class="chip" id="btn-alloff">Tout off</button></div>
+      <div class="cards" id="cards"></div>
+      <div class="where">
+        <p class="wh"><b>📍 Où ils vont</b> — touche un beat pour y mettre l'effet. ⭐ = là où Carlly le mettrait.</p>
+        <div class="chips"><button class="chip star" id="btn-keep">⭐ Garder ceux-là</button><button class="chip" id="btn-pick">🎲 Laisse Carlly choisir</button><button class="chip ghost" id="btn-wipe">Vider</button></div>
+        <div id="grids"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="step" data-s="5">
+    <div class="sh"><span class="sn">5</span><div class="st"><h2>Finitions <small>(quand ton edit est fini)</small></h2><p>Motion blur, étalonnage, outro, fondu du son</p></div><span class="chev">⌄</span></div>
+    <div class="sb" id="finish"></div>
+  </section>
+
+  <section class="done" id="done">
+    <button class="x" id="done-x">✕</button>
+    <h3>🎉 C'est fait ! Les effets sont sur « <span id="d-comp"></span> ».</h3>
+    <p id="d-txt"></p>
+    <div class="dline" id="d-line"></div>
+    <button class="chip ghost" id="btn-take">↺ Tout retirer</button>
+  </section>
+</main>
+
+<footer class="dock">
+  <div class="stages"><span class="sg on" data-g="fx"><i></i>✦ Effets</span><b>›</b><span class="sg" data-g="fin"><i></i>Finitions</span><b>›</b><span class="sg" data-g="exp"><i></i>Export</span></div>
+  <button class="btn main" id="btn-main">✦ Ajouter les effets</button>
+  <p class="foot" id="foot">Ctrl+Z annule tout d'un coup.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="js/update.js"></script>
+<script src="js/beats.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+﻿/*  Carlly - Pris v2  |  moteur After Effects (ExtendScript)  */
+
+var CP_TAG = "carlly-pris";
+
+function cp_s(v) {
+    if (v === null || v === undefined) return 'null';
+    var t = typeof v;
+    if (t === 'number') return isFinite(v) ? String(v) : 'null';
+    if (t === 'boolean') return v ? 'true' : 'false';
+    if (t === 'string') return '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r') + '"';
+    var i, a = [];
+    if (v instanceof Array) { for (i = 0; i < v.length; i++) a.push(cp_s(v[i])); return '[' + a.join(',') + ']'; }
+    for (i in v) { if (v.hasOwnProperty(i)) a.push(cp_s(i) + ':' + cp_s(v[i])); }
+    return '{' + a.join(',') + '}';
+}
+function cp_err(m) { return cp_s({ ok: false, err: m }); }
+function cp_comp() { var c = app.project.activeItem; return (c && c instanceof CompItem) ? c : null; }
+function cp_dec(enc) { return eval('(' + decodeURIComponent(enc) + ')'); }
+function cp_ours(l) { return l.comment && l.comment.indexOf(CP_TAG) === 0 && l.comment !== CP_TAG + "-clip"; }
+function cp_layer(c, ref) {
+    if (!ref) return null;
+    if (ref.index >= 1 && ref.index <= c.numLayers && c.layer(ref.index).name === ref.name) return c.layer(ref.index);
+    for (var i = 1; i <= c.numLayers; i++) if (c.layer(i).name === ref.name) return c.layer(i);
+    return null;
+}
+function cp_isClip(l) {
+    if (!(l instanceof AVLayer) || !l.hasVideo || l.adjustmentLayer || l.nullLayer || l.guideLayer || !l.enabled) return false;
+    if (cp_ours(l)) return false;
+    try { if (l.source && l.source.mainSource instanceof SolidSource) return false; } catch (e) { }
+    return true;
+}
+function cp_isAudio(l) { return (l instanceof AVLayer) && l.hasAudio && !l.hasVideo; }
+
+/* ---------- 1 · Compo ---------- */
+function cp_scan() {
+    try {
+        var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo (double-clic dessus) puis réessaie.");
+        var i, l, sel = c.selectedLayers, clips = [], A = null;
+        for (i = 0; i < sel.length; i++) { if (!A && cp_isAudio(sel[i])) A = sel[i]; if (cp_isClip(sel[i])) clips.push(sel[i]); }
+        if (!A) for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { A = c.layer(i); break; }
+        if (!clips.length) for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i));
+        if (!clips.length) return cp_err("Aucun clip vidéo dans la compo.");
+        clips.sort(function (a, b) { return a.inPoint - b.inPoint; });
+        var out = [];
+        for (i = 0; i < clips.length; i++) out.push({ index: clips[i].index, name: clips[i].name, inPoint: clips[i].inPoint, outPoint: clips[i].outPoint });
+        var audio = null, markers = [], mk = null;
+        if (A) {
+            var path = null;
+            try { if (A.source && A.source.file) path = A.source.file.fsName; } catch (e) { }
+            audio = { index: A.index, name: A.name, path: path, startTime: A.startTime, stretch: A.stretch, inPoint: A.inPoint, outPoint: A.outPoint };
+            mk = A.marker;
+        }
+        if ((!mk || mk.numKeys === 0) && c.markerProperty) mk = c.markerProperty;
+        if (mk) for (i = 1; i <= mk.numKeys; i++) markers.push(mk.keyTime(i));
+        return cp_s({ ok: true, comp: { name: c.name, fps: c.frameRate, duration: c.duration, width: c.width, height: c.height },
+            audio: audio, clips: out, markers: markers, partial: sel.length > 0 });
+    } catch (e) { return cp_err(e.toString()); }
+}
+
+/* ---------- 2 · Beats -> marqueurs ---------- */
+function cp_setMarkers(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var p = cp_dec(enc), A = cp_layer(c, p.audio), mk, i;
+    mk = A ? A.marker : c.markerProperty;
+    if (!mk) return cp_err("Pas de calque audio trouvé.");
+    app.beginUndoGroup("Carlly - Pris : beats");
+    if (p.replace) for (i = mk.numKeys; i >= 1; i--) mk.removeKey(i);
+    for (i = 0; i < p.times.length; i++) mk.setValueAtTime(p.times[i], new MarkerValue(""));
+    app.endUndoGroup();
+    return cp_s({ ok: true, count: p.times.length });
+}
+
+/* ---------- Presets ---------- */
+function cp_collect(folder, out, depth) {
+    var f = folder.getFiles(), i;
+    for (i = 0; i < f.length; i++) {
+        if (f[i] instanceof Folder) { if (depth < 3) cp_collect(f[i], out, depth + 1); }
+        else if (/\.ffx$/i.test(f[i].name)) out.push({ name: decodeURI(f[i].name).replace(/\.ffx$/i, ''), path: f[i].fsName });
+    }
+}
+function cp_listFolder(enc) {
+    try {
+        var fo = new Folder(decodeURIComponent(enc));
+        if (!fo.exists) return cp_err("Dossier introuvable.");
+        var out = []; cp_collect(fo, out, 0);
+        out.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+        return cp_s({ ok: true, folder: fo.fsName, presets: out });
+    } catch (e) { return cp_err(e.toString()); }
+}
+function cp_pickFolder() {
+    var fo = Folder.selectDialog("Carlly - Pris : ton dossier de presets (.ffx)");
+    if (!fo) return cp_s({ ok: false, cancel: true });
+    return cp_listFolder(encodeURIComponent(fo.fsName));
+}
+function cp_pickFile() {
+    var f = File.openDialog("Carlly - Pris : choisis un preset (.ffx)", "*.ffx");
+    if (!f) return cp_s({ ok: false, cancel: true });
+    return cp_s({ ok: true, path: f.fsName, name: decodeURI(f.name).replace(/\.ffx$/i, '') });
+}
+
+/* ---------- outils ---------- */
+function cp_copyKeys(src, dst) {
+    var i, k;
+    if (src.propertyType === PropertyType.PROPERTY) {
+        if (src.numKeys < 1 || !dst.canVaryOverTime) return;
+        for (k = 1; k <= src.numKeys; k++) {
+            var idx = dst.addKey(src.keyTime(k));
+            dst.setValueAtKey(idx, src.keyValue(k));
+            try {
+                dst.setInterpolationTypeAtKey(idx, src.keyInInterpolationType(k), src.keyOutInterpolationType(k));
+                if (src.keyInInterpolationType(k) === KeyframeInterpolationType.BEZIER || src.keyOutInterpolationType(k) === KeyframeInterpolationType.BEZIER)
+                    dst.setTemporalEaseAtKey(idx, src.keyInTemporalEase(k), src.keyOutTemporalEase(k));
+            } catch (e) { }
+        }
+        return;
+    }
+    for (i = 1; i <= src.numProperties; i++) {
+        var sp = src.property(i), dp = null;
+        try { dp = dst.property(sp.matchName); } catch (e) { }
+        if (!dp) try { dp = dst.property(i); } catch (e2) { }
+        if (dp) cp_copyKeys(sp, dp);
+    }
+}
+function cp_prop(group, names, idx) {
+    for (var i = 0; i < names.length; i++) { try { var p = group.property(names[i]); if (p) return p; } catch (e) { } }
+    try { return group.property(idx); } catch (e2) { return null; }
+}
+function cp_ease(prop, k, inInf, outInf, inSpd, outSpd) {
+    prop.setInterpolationTypeAtKey(k, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER);
+    var n = prop.propertyValueType === PropertyValueType.TwoD ? 2 : (prop.propertyValueType === PropertyValueType.ThreeD ? 3 : 1);
+    var ei = [], eo = [];
+    for (var j = 0; j < n; j++) { ei.push(new KeyframeEase(inSpd || 0, Math.max(0.1, inInf))); eo.push(new KeyframeEase(outSpd || 0, Math.max(0.1, outInf))); }
+    prop.setTemporalEaseAtKey(k, ei, eo);
+}
+/* pose une liste de clés {t,v,i,o} (fusionnées par frame) */
+function cp_keys(prop, list, fd) {
+    list.sort(function (a, b) { return a.t - b.t; });
+    var m = [], i;
+    for (i = 0; i < list.length; i++) {
+        var last = m.length ? m[m.length - 1] : null;
+        if (last && Math.abs(last.t - list[i].t) < fd * 0.5) { if (list[i].i !== undefined) last.i = list[i].i; if (list[i].o !== undefined) last.o = list[i].o; }
+        else m.push(list[i]);
+    }
+    var ks = [];
+    for (i = 0; i < m.length; i++) { var k = prop.addKey(m[i].t); prop.setValueAtKey(k, m[i].v); }
+    for (i = 0; i < m.length; i++) {
+        var kk = prop.nearestKeyIndex(m[i].t);
+        cp_ease(prop, kk, m[i].i === undefined ? 33 : m[i].i, m[i].o === undefined ? 33 : m[i].o, m[i].si, m[i].so);
+    }
+}
+function cp_adj(c, name, L, t0, t1, label) {
+    var a = c.layers.addSolid([1, 1, 1], name, c.width, c.height, c.pixelAspect, c.duration);
+    a.adjustmentLayer = true; a.label = label || 9; a.comment = CP_TAG;
+    a.moveBefore(L); a.inPoint = t0; a.outPoint = t1;
+    return a;
+}
+
+/* ---------- Velocity : remappage temporel ---------- */
+function cp_velo(L, beats, v, p) {
+    var c = L.containingComp, fd = c.frameDuration, pts = [L.inPoint], i;
+    for (i = 0; i < beats.length; i++) {
+        var b = beats[i];
+        if (b > L.inPoint + 3 * fd && b < L.outPoint - 3 * fd && b - pts[pts.length - 1] > 3 * fd) pts.push(b);
+    }
+    pts.push(L.outPoint);
+    var tr = L.property("ADBE Time Remapping"), had = L.timeRemapEnabled, vals = [];
+    for (i = 0; i < pts.length; i++) {
+        /* temps de la source à ce moment de la compo (sans Layer.sourceTime, absent de certaines versions) */
+        if (had && tr.numKeys > 0) vals.push(tr.valueAtTime(pts[i], false));
+        else vals.push((pts[i] - L.startTime) * 100 / L.stretch);
+    }
+    L.timeRemapEnabled = true;
+    while (tr.numKeys > 0) tr.removeKey(1);
+    for (i = 0; i < pts.length; i++) { var k = tr.addKey(pts[i]); tr.setValueAtKey(k, vals[i]); }
+    for (i = 1; i <= tr.numKeys; i++) {
+        var end = (i === 1 || i === tr.numKeys);
+        cp_ease(tr, i, end ? 16 : p, end ? 16 : p, end ? 1 : v, end ? 1 : v);
+    }
+    return pts.length - 2;
+}
+
+/* ---------- 3+4 · Tout appliquer ---------- */
+function cp_apply(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
+    var st = P.style, fd = c.frameDuration, prevT = c.time;
+    var R = { clips: 0, beats: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    app.beginUndoGroup("Carlly - Pris : effets");
+    try {
+        for (var ci = 0; ci < P.clips.length; ci++) {
+            var cl = P.clips[ci], L = cp_layer(c, cl.ref);
+            if (!L) { R.missing.push(cl.ref.name); continue; }
+            var B = cl.beats; B.sort(function (a, b) { return a - b; });
+            var i, b;
+            R.clips++; R.beats += B.length;
+            if (!L.comment) L.comment = CP_TAG + "-clip";
+
+            /* velocity */
+            if (st.velo && B.length) R.velo += cp_velo(L, B, st.velo.v, st.velo.p);
+
+            /* fade sur le clip */
+            if (st.fade && B.length) {
+                var op = L.property("ADBE Transform Group").property("ADBE Opacity"), fl = [];
+                for (i = 0; i < B.length; i++) {
+                    b = B[i];
+                    fl.push({ t: Math.max(L.inPoint, b - fd), v: 100 }, { t: b, v: 100 - st.fade, i: 10, o: 10 }, { t: Math.min(L.outPoint - fd, b + 4 * fd), v: 100 });
+                }
+                cp_keys(op, fl, fd);
+            }
+
+            /* zoom + blur : un calque d'effet au-dessus du clip */
+            var top = L;
+            if ((st.zoom || st.blur) && B.length) {
+                var adj = cp_adj(c, "✦ Carlly · " + L.name, L, L.inPoint, L.outPoint, 9);
+                adj.motionBlur = true;
+                top = adj;
+                var fx = adj.property("ADBE Effect Parade");
+                if (st.zoom) {
+                    var tf = fx.addProperty("ADBE Geometry2"); tf.name = "CP · Zoom";
+                    var sc = cp_prop(tf, ["ADBE Geometry2-0003"], 4), zl = [], z = st.zoom;
+                    for (i = 0; i < B.length; i++) {
+                        b = B[i];
+                        var pv = i > 0 ? (B[i - 1] + b) / 2 : L.inPoint, nx = i < B.length - 1 ? (B[i + 1] + b) / 2 : L.outPoint - fd;
+                        var t0 = Math.max(b - z.inS, pv), t2 = Math.min(b + z.outS, nx);
+                        if (b - t0 < fd || t2 - b < fd) continue;
+                        zl.push({ t: t0, v: 100, o: z.a }, { t: b, v: 100 + z.size, i: z.b, o: z.b }, { t: t2, v: 100, i: z.a });
+                        R.zooms++;
+                    }
+                    cp_keys(sc, zl, fd);
+                    if (st.center === 'perso') {
+                        var nl = c.layers.addNull(c.duration);
+                        nl.name = "✦ Centre · " + L.name; nl.comment = CP_TAG; nl.label = 11;
+                        nl.inPoint = L.inPoint; nl.outPoint = L.outPoint; nl.moveBefore(adj);
+                        nl.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height / 2]);
+                        var ex = 'var n=thisComp.layer("' + nl.name.replace(/"/g, '\\"') + '");n.toComp(n.anchorPoint);';
+                        cp_prop(tf, ["ADBE Geometry2-0001"], 1).expression = ex;
+                        cp_prop(tf, ["ADBE Geometry2-0002"], 2).expression = ex;
+                    }
+                }
+                if (st.blur) {
+                    var gb = fx.addProperty("ADBE Gaussian Blur 2"); gb.name = "CP · Blur";
+                    try { cp_prop(gb, ["ADBE Gaussian Blur 2-0003"], 3).setValue(1); } catch (e) { }
+                    var bl = [];
+                    for (i = 0; i < B.length; i++) {
+                        b = B[i];
+                        bl.push({ t: Math.max(L.inPoint, b - 2 * fd), v: 0 }, { t: b, v: st.blur, i: 20, o: 20 }, { t: Math.min(L.outPoint - fd, b + 4 * fd), v: 0 });
+                    }
+                    cp_keys(cp_prop(gb, ["ADBE Gaussian Blur 2-0001"], 1), bl, fd);
+                }
+            }
+
+            /* mes presets, beat par beat */
+            var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
+            for (i = 0; i < it.length; i++) {
+                var x = it[i], f = new File(x.path);
+                if (!f.exists) { R.missing.push(x.name); continue; }
+                var start = Math.max(L.inPoint, x.t - x.offset * fd), dest = L, j;
+                if (x.mode === 'adjust') {
+                    var nextT = L.outPoint;
+                    for (j = 0; j < B.length; j++) if (B[j] > x.t + fd * 0.5) { nextT = Math.max(start + 2 * fd, B[j] - x.offset * fd); break; }
+                    dest = cp_adj(c, "✦ " + x.name + " · " + (x.beatNo < 10 ? "0" : "") + x.beatNo, L, start, Math.min(nextT, L.outPoint), 13);
+                    dest.moveBefore(top);
+                }
+                var fxp = dest.property("ADBE Effect Parade"), before = [];
+                for (j = 1; j <= fxp.numProperties; j++) before.push(fxp.property(j).matchName);
+                var s = c.selectedLayers, ss = []; for (j = 0; j < s.length; j++) ss.push(s[j]);
+                for (j = 0; j < ss.length; j++) ss[j].selected = false;
+                dest.selected = true; c.time = start;
+                dest.applyPreset(f); R.presets++;
+                if (x.mode !== 'adjust') {
+                    fxp = dest.property("ADBE Effect Parade");
+                    for (j = fxp.numProperties; j > before.length; j--) {
+                        var ne = fxp.property(j), old = null, q;
+                        for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
+                        if (old) { cp_copyKeys(ne, old); ne.remove(); R.merged++; }
+                        else ne.name = "CP · " + ne.name;
+                    }
+                }
+            }
+        }
+    } catch (e) {
+        c.time = prevT; app.endUndoGroup();
+        return cp_err("Erreur : " + e.toString() + (e.line ? " (ligne " + e.line + ")" : ""));
+    }
+    c.time = prevT;
+    app.endUndoGroup();
+    R.ok = true;
+    return cp_s(R);
+}
+
+/* ---------- 5 · Finitions ---------- */
+function cp_finish(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), i, l, done = [];
+    app.beginUndoGroup("Carlly - Pris : finitions");
+    try {
+        if (P.motionBlur) {
+            c.motionBlur = true;
+            for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (l instanceof AVLayer && (cp_isClip(l) || cp_ours(l))) l.motionBlur = true; }
+            done.push("motion blur");
+        }
+        if (P.grade) {
+            var g = cp_adj(c, "✦ Étalonnage", c.layer(1), 0, c.duration, 11);
+            g.moveToBeginning();
+            var s = c.selectedLayers, ss = []; for (i = 0; i < s.length; i++) ss.push(s[i]);
+            for (i = 0; i < ss.length; i++) ss[i].selected = false;
+            g.selected = true; var pt = c.time; c.time = 0; g.applyPreset(new File(P.grade)); c.time = pt;
+            done.push("étalonnage");
+        }
+        if (P.outro) {
+            var bk = c.layers.addSolid([0, 0, 0], "✦ Outro", c.width, c.height, c.pixelAspect, c.duration);
+            bk.comment = CP_TAG; bk.label = 13; bk.moveToBeginning();
+            bk.inPoint = Math.max(0, c.duration - P.outro);
+            var o = bk.property("ADBE Transform Group").property("ADBE Opacity");
+            o.setValueAtTime(bk.inPoint, 0); o.setValueAtTime(c.duration, 100);
+            cp_ease(o, 1, 33, 60); cp_ease(o, 2, 33, 33);
+            done.push("outro");
+        }
+        if (P.audioFade) {
+            var A = cp_layer(c, P.audio);
+            if (A) {
+                var lv = A.property("ADBE Audio Group").property("ADBE Audio Levels");
+                var end = Math.min(c.duration, A.outPoint);
+                lv.setValueAtTime(Math.max(0, end - P.audioFade), [0, 0]); lv.setValueAtTime(end, [-48, -48]);
+                done.push("fondu du son");
+            }
+        }
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, done: done });
+}
+
+/* ---------- Export ---------- */
+function cp_export() {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    try { app.project.renderQueue.items.add(c); }
+    catch (e) { return cp_err(e.toString()); }
+    try { app.project.renderQueue.showWindow(true); } catch (e2) { }
+    return cp_s({ ok: true, comp: c.name });
+}
+
+/* ---------- Retirer ---------- */
+function cp_takeBack() {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var i, j, n = 0;
+    app.beginUndoGroup("Carlly - Pris : retirer");
+    for (i = c.numLayers; i >= 1; i--) { var l = c.layer(i); if (cp_ours(l)) { l.remove(); n++; } }
+    for (i = 1; i <= c.numLayers; i++) {
+        var L = c.layer(i);
+        if (L.comment !== CP_TAG + "-clip") continue;
+        try { if (L.timeRemapEnabled) L.timeRemapEnabled = false; } catch (e) { }
+        var op = L.property("ADBE Transform Group").property("ADBE Opacity");
+        while (op.numKeys > 0) op.removeKey(1); op.setValue(100);
+        var fx = L.property("ADBE Effect Parade");
+        for (j = fx.numProperties; j >= 1; j--) if (fx.property(j).name.indexOf("CP · ") === 0) fx.property(j).remove();
+        L.comment = ""; n++;
+    }
+    app.endUndoGroup();
+    return cp_s({ ok: true, count: n });
+}
