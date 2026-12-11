@@ -99,7 +99,7 @@
       S.markers = r.markers;
       status('Prêt');
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ' · pas d\'audio'));
-      openStep(2); renderTL(); renderGrids(); renderZoom();
+      openStep(2); renderTL(); renderGrids(); renderZoom(); renderSolids();
     });
   };
 
@@ -123,7 +123,7 @@
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
     okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(3);
-    renderTL(); renderGrids(); renderZoom(); status('Prêt');
+    renderTL(); renderGrids(); renderZoom(); renderSolids(); status('Prêt');
   }
   $('btn-beats').onclick = function () {
     if (!S.comp) return toast('Commence par l\'étape 1 : utilise ta compo ouverte.', true);
@@ -284,6 +284,43 @@
   }
   $('btn-zall').onclick = function () { S.clips.forEach(function (c, ci) { var n = clipBeats(c).length; S.place[key(ci, ZOOM)] = Array.apply(null, Array(n)).map(function (_, i) { return i; }); }); renderZoom(); };
   $('btn-zwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.place[key(ci, ZOOM)] = []; }); renderZoom(); };
+  /* ---------------- 5 · solids ---------------- */
+  var SOLIDS = [
+    { path: '__sol_rl__', kind: 'rl', name: 'Droite → Gauche', desc: 'Moitié droite l\'image avant le beat, puis moitié gauche', pic: '<i class="sp r"></i><b>→</b><i class="sp l"></i>' },
+    { path: '__sol_lr__', kind: 'lr', name: 'Gauche → Droite', desc: 'Moitié gauche l\'image avant le beat, puis moitié droite', pic: '<i class="sp l"></i><b>→</b><i class="sp r"></i>' },
+    { path: '__sol_one__', kind: 'one', name: 'Flash blanc', desc: 'Plein écran, 1 image juste après le beat', pic: '<i class="sp f"></i>' }
+  ];
+  function renderSolids() {
+    var sc = $('scards');
+    sc.innerHTML = SOLIDS.map(function (p) {
+      return '<div class="scard"><div class="spic">' + p.pic + '</div><div><b>' + p.name + '</b><small>' + p.desc + '</small></div></div>';
+    }).join('');
+    var box = $('sgrids');
+    if (!S.clips.length || !S.beats.length) { box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Étape 1 d\'abord : ta compo.' : 'Étape 2 d\'abord : les beats.') + '</div>'; return; }
+    var h = '', tot = 0;
+    S.clips.forEach(function (c, ci) {
+      var B = clipBeats(c);
+      h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
+      if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p></div>'; return; }
+      SOLIDS.forEach(function (p) {
+        var k = key(ci, p), on = S.place[k] || [];
+        tot += on.length;
+        h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '">' + p.name + '</button><div class="cells">';
+        B.forEach(function (_, bi) { h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on w' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>'; });
+        h += '</div></div>';
+      });
+      h += '</div>';
+    });
+    box.innerHTML = h;
+    $('s5-sum').textContent = tot ? tot + ' solid' + (tot > 1 ? 's' : '') + ' placé' + (tot > 1 ? 's' : '') : 'Solids blancs, pile sur tes beats';
+    box.querySelectorAll('.gname').forEach(function (el) {
+      el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), n = +el.getAttribute('data-n'), a = S.place[k] || []; S.place[k] = a.length >= n ? [] : Array.apply(null, Array(n)).map(function (_, i) { return i; }); renderSolids(); };
+    });
+    box.querySelectorAll('.cell').forEach(function (el) {
+      el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), b = +el.getAttribute('data-b'), a = S.place[k] || (S.place[k] = []), i = a.indexOf(b); if (i >= 0) a.splice(i, 1); else a.push(b); renderSolids(); };
+    });
+  }
+  $('btn-swipe').onclick = function () { Object.keys(S.place).forEach(function (k) { if (k.indexOf('|__sol_') > 0) delete S.place[k]; }); renderSolids(); };
   function zoomCard() {
     var z = S.z, d = document.createElement('div');
     d.className = 'card zcard' + (z.on ? ' on' : '');
@@ -338,6 +375,7 @@
   function keepSug(silent, keepZoom) {
     var old = S.place; S.place = {};
     Object.keys(S.sug).forEach(function (k) { S.place[k] = (keepZoom && k.indexOf('|__zoom__') > 0 && old[k]) ? old[k] : S.sug[k].slice(); });
+    if (keepZoom) Object.keys(old).forEach(function (k) { if (k.indexOf('|__sol_') > 0) S.place[k] = old[k]; });
     if (!silent) { renderGrids(); toast('⭐ Suggestions gardées'); }
   }
   function countPlaced() {
@@ -345,7 +383,7 @@
   }
   $('btn-keep').onclick = function () { keepSug(false, true); };
   $('btn-pick').onclick = function () { S.seed++; makeSug(); keepSug(true, true); renderGrids(); toast('🎲 Carlly a choisi'); };
-  $('btn-wipe').onclick = function () { Object.keys(S.place).forEach(function (k) { if (k.indexOf('|__zoom__') < 0) delete S.place[k]; }); renderGrids(); };
+  $('btn-wipe').onclick = function () { Object.keys(S.place).forEach(function (k) { if (k.indexOf('|__zoom__') < 0 && k.indexOf('|__sol_') < 0) delete S.place[k]; }); renderGrids(); };
   function renderGrids() {
     var box = $('grids'), E = enabled();
     if (!S.clips.length || !S.beats.length || !E.length) {
@@ -414,8 +452,8 @@
     document.querySelectorAll('.sg').forEach(function (s) { var i = order.indexOf(s.getAttribute('data-g')); s.className = 'sg' + (i < gi ? ' ok' : i === gi ? ' on' : ''); });
     var b = $('btn-main'); b.classList.remove('done');
     b.textContent = g === 'fx' ? '✦ Ajouter les effets' : g === 'fin' ? '✦ Ajouter les finitions' : '⇪ Exporter';
-    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 5).' : 'Ajoute ta compo à la file de rendu.';
-    if (g === 'fin') openStep(5);
+    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 6).' : 'Ajoute ta compo à la file de rendu.';
+    if (g === 'fin') openStep(6);
   }
   document.querySelectorAll('.sg').forEach(function (s) { s.onclick = function () { setStage(s.getAttribute('data-g')); }; });
 
@@ -550,15 +588,18 @@
         var k = cfg(p);
         (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
       });
+      var sol = [];
+      SOLIDS.forEach(function (p) { (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) sol.push({ t: B[bi], kind: p.kind }); }); });
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
-      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom };
+      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom, solids: sol };
     });
     return { style: style, clips: clips, fxFollow: S.z.on && S.z.center === 'auto' && S.z.fx !== 'non' };
   }
   function summary(plan) {
     var parts = [];
     var n = 0, z = 0; plan.clips.forEach(function (c) { n += c.presets.length; if (c.zoom) z += c.zoom.moves.length; });
-    if (z) parts.push('🔍 ' + z + ' zooms'); if (n) parts.push('✦ ' + n + ' de tes effets');
+    var so = 0; plan.clips.forEach(function (c) { so += (c.solids || []).length; });
+    if (z) parts.push('🔍 ' + z + ' zooms'); if (n) parts.push('✦ ' + n + ' de tes effets'); if (so) parts.push('⬜ ' + so + ' solids');
     return plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ' · ' + (parts.join(', ') || 'aucun effet placé');
   }
 
@@ -578,7 +619,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
@@ -590,7 +631,7 @@
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
-        okStep(5, '✓ ' + (r.done.join(', ') || 'aucune'));
+        okStep(6, '✓ ' + (r.done.join(', ') || 'aucune'));
         setStage('exp');
       });
     } else {
@@ -630,7 +671,7 @@
   loadHost(); checkUpdate(false);
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); renderZoom(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  syncBeatUI(); renderZoom(); renderSolids(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });

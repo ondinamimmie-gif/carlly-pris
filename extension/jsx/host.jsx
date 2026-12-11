@@ -485,12 +485,44 @@ function cp_zoomClip(c, L, Z, R, ci) {
     return faceName;
 }
 
+/* ================= SOLIDS BLANCS =================
+   rl : droite (image avant le beat) puis gauche (image du beat) · lr : l'inverse · one : plein écran 1 image après le beat */
+function cp_solidItem(c, w, h, name) {
+    for (var i = 1; i <= app.project.numItems; i++) {
+        var it = app.project.item(i);
+        try { if (it instanceof FootageItem && it.mainSource instanceof SolidSource && it.name === name && it.width === w && it.height === h) return it; } catch (e) { }
+    }
+    return null;
+}
+function cp_solidLayer(c, full, t0, t1, side, label) {
+    var W = c.width, H = c.height, w = full ? W : Math.ceil(W / 2), name = full ? "✦ Solid blanc" : "✦ Solid blanc ½";
+    var it = cp_solidItem(c, w, H, name), l;
+    if (it) l = c.layers.add(it); else { l = c.layers.addSolid([1, 1, 1], name, w, H, c.pixelAspect, c.duration); }
+    l.comment = CP_TAG; l.label = 15;
+    l.startTime = 0; l.inPoint = t0; l.outPoint = t1;
+    l.property("ADBE Transform Group").property("ADBE Position").setValue([full ? W / 2 : (side === 'r' ? W - w / 2 : w / 2), H / 2]);
+    l.moveToBeginning();
+    l.name = label;
+    return l;
+}
+function cp_solids(c, L, list, R) {
+    var fd = c.frameDuration, i;
+    for (i = 0; i < list.length; i++) {
+        var b = cp_snap(list[i].t, fd), k = list[i].kind;
+        if (k === 'one') { cp_solidLayer(c, true, b, b + fd, null, "✦ Flash · " + L.name); R.solids++; continue; }
+        var first = k === 'rl' ? 'r' : 'l', second = k === 'rl' ? 'l' : 'r';
+        if (b - fd >= L.inPoint - 1e-6) cp_solidLayer(c, false, b - fd, b, first, "✦ Solid " + (first === 'r' ? "droite" : "gauche") + " · " + L.name);
+        cp_solidLayer(c, false, b, b + fd, second, "✦ Solid " + (second === 'r' ? "droite" : "gauche") + " · " + L.name);
+        R.solids++;
+    }
+}
+
 /* ---------- 3+4 · Tout appliquer ---------- */
 function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { zoomClips: 0, zoomSkip: 0, tracked: 0, followed: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { solids: 0, zoomClips: 0, zoomSkip: 0, tracked: 0, followed: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -606,6 +638,9 @@ function cp_apply(enc) {
                     }
                 }
             }
+            /* solids blancs (au-dessus de tout) */
+            if (cl.solids && cl.solids.length) cp_solids(c, L, cl.solids, R);
+
             /* Twixtor : Input Frame Rate = FPS du clip */
             var fps = cp_clipFps(L);
             R.twixFps += cp_twixFps(L, fps);

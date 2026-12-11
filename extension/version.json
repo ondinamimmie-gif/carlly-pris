@@ -1,8 +1,8 @@
 {
- "version": "3.5.0",
- "notes": "La cl\u00e9 la plus forte (positive OU n\u00e9gative) tombe sur le beat : parfait pour le warp squeeze",
+ "version": "3.6.0",
+ "notes": "Nouvelle \u00e9tape Solid : Droite\u2192Gauche, Gauche\u2192Droite et Flash blanc, sur tes beats",
  "files": {
-  "index.html": "9c4efb964b914564dc61f945e41381ed73aee5bc",
+  "index.html": "54c90d2c4df63e34d56a83a7c43fd31dd12e6594",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "models/blazeface.bin": "3151355fcffc6ba51a90992d207fa7aa0e4f3faa",
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
@@ -15,12 +15,12 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "1fdeea0ec05db0a2229c83b24457df99973bde1a",
+  "css/style.css": "6b87addb66d4c27415258d501b10e3a4f2c97894",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
-  "js/main.js": "398469b3217cddd10091cd45ccb844b01736f3ab",
+  "js/main.js": "ce9f40142bdbb626c61003a7f4bea810ddecf747",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "2a615ebc57b7e5374b3627e29a3b312605fd419d"
+  "jsx/host.jsx": "6b20e836a41e43ca893931bee7fecda0955abb30"
  }
 }
