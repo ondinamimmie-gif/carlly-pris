@@ -99,7 +99,7 @@
       S.markers = r.markers;
       status('Prêt');
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ' · pas d\'audio'));
-      openStep(2); renderTL(); renderGrids();
+      openStep(2); renderTL(); renderGrids(); renderZoom();
     });
   };
 
@@ -123,7 +123,7 @@
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
     okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(3);
-    renderTL(); renderGrids(); status('Prêt');
+    renderTL(); renderGrids(); renderZoom(); status('Prêt');
   }
   $('btn-beats').onclick = function () {
     if (!S.comp) return toast('Commence par l\'étape 1 : utilise ta compo ouverte.', true);
@@ -193,12 +193,11 @@
   var ZOOM = { name: 'Zoom velocity', path: '__zoom__', zoom: true };
   var ZINF = { douce: 70, normale: 85, seche: 95 };
   function cfg(p) { if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false }; var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
-  function enabled() { return (S.z.on ? [ZOOM] : []).concat(S.presets.filter(function (p) { return cfg(p).on; })); }
+  function enabled() { return S.presets.filter(function (p) { return cfg(p).on; }); }
   function initials(n) { return n.replace(/[^a-z0-9 ]/gi, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
   function renderCards() {
     var box = $('cards');
     box.innerHTML = '';
-    box.appendChild(zoomCard());
     if (!S.presets.length) { var em = document.createElement('div'); em.className = 'empty'; em.textContent = 'Ajoute ton dossier de presets .ffx pour les voir ici ✦'; box.appendChild(em); renderCardsSum(); return; }
     S.presets.forEach(function (p, i) {
       var c = cfg(p), hu = HUES[i % HUES.length], d = document.createElement('div');
@@ -256,6 +255,35 @@
     $('folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.presets.length + ' preset' + (S.presets.length > 1 ? 's' : '') + ' · <span class="live">● se met à jour tout seul</span>'
       : 'Choisis le dossier où tu ranges tes .ffx. <b>Une seule fois</b> : ensuite, ajoute tes presets dans ce dossier et ils apparaissent ici tout seuls.';
   }
+  function renderZoom() {
+    var zc = $('zcard'); zc.innerHTML = ''; zc.appendChild(zoomCard());
+    var box = $('zgrids');
+    if (!S.z.on) { box.innerHTML = '<div class="empty" style="margin-top:8px">Zoom désactivé (touche la vignette pour l\'activer).</div>'; $('s3-sum').textContent = 'Désactivé'; return; }
+    if (!S.clips.length || !S.beats.length) { box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Étape 1 d\'abord : ta compo.' : 'Étape 2 d\'abord : les beats.') + '</div>'; return; }
+    var h = '', tot = 0;
+    S.clips.forEach(function (c, ci) {
+      var B = clipBeats(c), k = key(ci, ZOOM), on = (S.place[k] || []).slice().sort(function (a, b) { return a - b; });
+      h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
+      if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p></div>'; return; }
+      h += '<div class="cells">';
+      B.forEach(function (_, bi) {
+        var pos = on.indexOf(bi), cls = pos < 0 ? '' : (pos % 2 === 0 ? ' on z' : ' on zo');
+        h += '<button class="cell' + cls + '" data-c="' + ci + '" data-b="' + bi + '" title="' + (pos < 0 ? 'Pas de zoom' : pos % 2 === 0 ? 'Zoom avant' : 'Zoom arrière') + '">' + (pos < 0 ? bi + 1 : (pos % 2 === 0 ? '↗' : '↘')) + '</button>';
+      });
+      h += '</div></div>'; tot += on.length;
+    });
+    box.innerHTML = h;
+    $('s3-sum').textContent = tot + ' zoom' + (tot > 1 ? 's' : '') + ' · ' + S.z.size + ' % · ' + (S.z.center === 'auto' ? 'sur la personne' : 'au milieu');
+    box.querySelectorAll('.cell').forEach(function (el) {
+      el.onclick = function () {
+        var k = key(+el.getAttribute('data-c'), ZOOM), b = +el.getAttribute('data-b'), a = S.place[k] || (S.place[k] = []), i = a.indexOf(b);
+        if (i >= 0) a.splice(i, 1); else a.push(b);
+        renderZoom();
+      };
+    });
+  }
+  $('btn-zall').onclick = function () { S.clips.forEach(function (c, ci) { var n = clipBeats(c).length; S.place[key(ci, ZOOM)] = Array.apply(null, Array(n)).map(function (_, i) { return i; }); }); renderZoom(); };
+  $('btn-zwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.place[key(ci, ZOOM)] = []; }); renderZoom(); };
   function zoomCard() {
     var z = S.z, d = document.createElement('div');
     d.className = 'card zcard' + (z.on ? ' on' : '');
@@ -265,9 +293,9 @@
       '<div class="zrow"><span class="al">Zoom</span><label class="off-in"><input type="number" min="105" max="250" value="' + z.size + '">%</label>' + seg('curve', [['douce', 'Doux'], ['normale', 'Normal'], ['seche', 'Sec']]) + '</div>' +
       '<div class="zrow"><span class="al">Centré</span>' + seg('center', [['auto', '✦ Sur la personne'], ['mid', 'Milieu']]) + '</div>' +
       '<div class="stx zx">Zoom avant · arrière · avant… le pic de vitesse pile sur le beat</div></div>';
-    d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderCards(); renderGrids(); };
-    d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderCards(); };
-    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { z[b.getAttribute('data-k')] = b.getAttribute('data-v'); store('zoom', z); renderCards(); }; });
+    d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderZoom(); };
+    d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderZoom(); };
+    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { z[b.getAttribute('data-k')] = b.getAttribute('data-v'); store('zoom', z); renderZoom(); }; });
     return d;
   }
   function anchorUI(p, c) {
@@ -305,17 +333,17 @@
       });
     });
   }
-  function keepSug(silent) {
-    S.place = {};
-    Object.keys(S.sug).forEach(function (k) { S.place[k] = S.sug[k].slice(); });
+  function keepSug(silent, keepZoom) {
+    var old = S.place; S.place = {};
+    Object.keys(S.sug).forEach(function (k) { S.place[k] = (keepZoom && k.indexOf('|__zoom__') > 0 && old[k]) ? old[k] : S.sug[k].slice(); });
     if (!silent) { renderGrids(); toast('⭐ Suggestions gardées'); }
   }
   function countPlaced() {
     var n = 0; S.clips.forEach(function (c, ci) { enabled().forEach(function (p) { n += (S.place[key(ci, p)] || []).length; }); }); return n;
   }
-  $('btn-keep').onclick = function () { keepSug(false); };
-  $('btn-pick').onclick = function () { S.seed++; makeSug(); keepSug(true); renderGrids(); toast('🎲 Carlly a choisi'); };
-  $('btn-wipe').onclick = function () { S.place = {}; renderGrids(); };
+  $('btn-keep').onclick = function () { keepSug(false, true); };
+  $('btn-pick').onclick = function () { S.seed++; makeSug(); keepSug(true, true); renderGrids(); toast('🎲 Carlly a choisi'); };
+  $('btn-wipe').onclick = function () { Object.keys(S.place).forEach(function (k) { if (k.indexOf('|__zoom__') < 0) delete S.place[k]; }); renderGrids(); };
   function renderGrids() {
     var box = $('grids'), E = enabled();
     if (!S.clips.length || !S.beats.length || !E.length) {
@@ -384,8 +412,8 @@
     document.querySelectorAll('.sg').forEach(function (s) { var i = order.indexOf(s.getAttribute('data-g')); s.className = 'sg' + (i < gi ? ' ok' : i === gi ? ' on' : ''); });
     var b = $('btn-main'); b.classList.remove('done');
     b.textContent = g === 'fx' ? '✦ Ajouter les effets' : g === 'fin' ? '✦ Ajouter les finitions' : '⇪ Exporter';
-    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 4).' : 'Ajoute ta compo à la file de rendu.';
-    if (g === 'fin') openStep(4);
+    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 5).' : 'Ajoute ta compo à la file de rendu.';
+    if (g === 'fin') openStep(5);
   }
   document.querySelectorAll('.sg').forEach(function (s) { s.onclick = function () { setStage(s.getAttribute('data-g')); }; });
 
@@ -478,7 +506,7 @@
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
-        okStep(4, '✓ ' + (r.done.join(', ') || 'aucune'));
+        okStep(5, '✓ ' + (r.done.join(', ') || 'aucune'));
         setStage('exp');
       });
     } else {
@@ -518,7 +546,7 @@
   loadHost(); checkUpdate(false);
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  syncBeatUI(); renderZoom(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });

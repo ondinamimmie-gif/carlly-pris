@@ -267,3 +267,10 @@ button.gname:hover{color:var(--sage)}
 .zrow .off-in input{width:44px}
 .zx{color:var(--sage)}
 .cell.on.z{background:linear-gradient(160deg,var(--sage),var(--pink));border-color:var(--pink);color:#2A0E1E;box-shadow:0 0 10px var(--pink-glow)}
+
+/* v3.1 : étape zoom séparée */
+#zcard .zcard{margin-bottom:10px}
+.cell.on.zo{background:linear-gradient(160deg,var(--pink),var(--sage));border-color:var(--sage);color:#14301E;box-shadow:0 0 10px var(--sage-glow)}
+.cell.on.z::before,.cell.on.zo::before{display:none}
+.wh .zi{color:var(--pink)}.wh .zo{color:var(--sage)}
+.cell.on.z,.cell.on.zo{font-size:14px;font-weight:700;font-family:"SG",sans-serif}
