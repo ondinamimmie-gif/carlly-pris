@@ -17,9 +17,27 @@
 </header>
 
 <div class="modes">
-  <button class="mode on"><span class="mi">⚡</span><b>Velo</b><small>Tes effets, pile sur tes beats</small></button>
+  <button class="mode on" data-tab="velo"><span class="mi">⚡</span><b>Velo</b><small>Tes effets, pile sur tes beats</small></button>
   <button class="mode soon" disabled><span class="mi">▦</span><b>Slides <em>Bientôt</em></b><small>Chaque clip glisse</small></button>
+  <button class="mode" data-tab="graphs"><span class="mi">〽</span><b>Graphs</b><small>Courbes en 1 clic</small></button>
 </div>
+
+<section class="gpanel" id="graphs">
+  <div class="gedit">
+    <svg id="gsvg" viewBox="0 0 300 230"></svg>
+    <div class="gvals"><button class="gbtn" id="g-read" title="Lire la courbe des clés sélectionnées dans After Effects">⇥ Lire</button>
+      <input id="g-in" spellcheck="false"><button class="gbtn" id="g-save" title="Enregistrer dans Mes graphs">☆ Garder</button></div>
+    <div class="gsave" id="g-saverow"><input id="g-name" placeholder="Nom de ton graph" maxlength="24"><button class="gbtn ok" id="g-saveok">Enregistrer</button></div>
+    <button class="btn main gapply" id="g-apply">Appliquer aux clés sélectionnées</button>
+    <p class="foot">Sélectionne tes clés dans la timeline, puis touche une courbe : elle s'applique tout de suite.</p>
+  </div>
+  <div class="glib">
+    <div class="glh"><b>★ Mes graphs</b><span id="g-mycount"></span></div>
+    <div class="ggrid" id="g-mine"></div>
+    <div class="glh"><b>Courbes de base</b></div>
+    <div class="ggrid" id="g-base"></div>
+  </div>
+</section>
 
 <main id="steps">
   <!-- 1 -->
@@ -117,5 +135,6 @@
 <script src="js/ffx.js"></script>
 <script src="js/beats.js"></script>
 <script src="js/main.js"></script>
+<script src="js/graphs.js"></script>
 </body>
 </html>

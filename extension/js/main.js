@@ -71,7 +71,8 @@
     cp_apply: function (a) { window.__lastPlan = a; return { ok: true, clips: 3, beats: 22, velo: 19, zooms: 22, presets: 9, merged: 1, missing: [] }; },
     cp_finish: function () { return { ok: true, done: ['motion blur', 'outro', 'fondu du son'] }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
-    cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; }
+    cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
+    cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
   };
 
   /* ---------------- ui utils ---------------- */
@@ -669,6 +670,17 @@
   }
   $('ver').onclick = function () { checkUpdate(true); };
   loadHost(); checkUpdate(false);
+
+  /* ---------------- onglets Velo / Graphs ---------------- */
+  document.querySelectorAll('.mode[data-tab]').forEach(function (b) {
+    b.onclick = function () {
+      var t = b.getAttribute('data-tab');
+      document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.body.classList.toggle('tab-graphs', t === 'graphs');
+      if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
+    };
+  });
+  window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc };
 
   /* ---------------- démarrage ---------------- */
   syncBeatUI(); renderZoom(); renderSolids(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);

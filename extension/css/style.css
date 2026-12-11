@@ -287,3 +287,47 @@ button.gname:hover{color:var(--sage)}
 .sp.f{width:34px}
 .cell.on.w{background:#F4F7F5;border-color:#fff;color:#14301E;box-shadow:0 0 10px rgba(255,255,255,.45)}
 .cell.on.w::before{display:none}
+
+/* v3.7 : onglet Graphs */
+.modes{grid-template-columns:1fr 1fr 1fr}
+.mode{grid-template-columns:1fr;row-gap:2px;padding:9px}
+.mode .mi{grid-row:auto;width:26px;height:26px;font-size:13px;margin-bottom:3px}
+.mode small{white-space:normal;line-height:1.25}
+.gpanel{display:none;position:relative;z-index:1}
+body.tab-graphs .gpanel{display:block}
+body.tab-graphs #steps,body.tab-graphs .dock{display:none}
+body.tab-graphs{padding-bottom:20px}
+.gedit{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:10px;margin-bottom:10px}
+#gsvg{width:100%;display:block;background:var(--bg);border-radius:12px;border:1px solid var(--line);touch-action:none}
+#gsvg .grid{stroke:var(--line);stroke-width:1}
+#gsvg .box{fill:none;stroke:var(--line2);stroke-width:1}
+#gsvg .arm{stroke-width:2}
+#gsvg .curve{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}
+#gsvg .h{cursor:grab;stroke:var(--bg);stroke-width:2}
+#gsvg .h:active{cursor:grabbing}
+.gvals{display:flex;gap:6px;margin-top:8px;align-items:center}
+.gvals input{flex:1;min-width:0;text-align:center;background:var(--bg);border:1px solid var(--line2);border-radius:9px;color:var(--ink);font-family:"JBM",monospace;font-size:11px;padding:7px 4px}
+.gvals input:focus,.gsave input:focus{outline:none;border-color:var(--sage)}
+.gbtn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-size:10.5px;font-weight:600;padding:7px 9px;border-radius:9px;white-space:nowrap}
+.gbtn:hover{border-color:var(--sage);color:var(--sage)}
+.gbtn.ok{background:var(--pink);color:#3A0D24;border-color:var(--pink)}
+.gsave{display:none;gap:6px;margin-top:7px}
+.gsave.show{display:flex}
+.gsave input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:9px;color:var(--ink);font-size:11px;padding:7px 9px;font-family:inherit}
+.gapply{margin-top:9px}
+.glib{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.glh{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin:2px 0 7px}
+.glh span{font-size:9.5px;color:var(--ink3)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-bottom:12px}
+.gt{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 3px 3px;text-align:center;cursor:pointer;transition:.12s}
+.gt:hover{border-color:var(--sage)}
+.gt.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset}
+.gt svg{width:100%;height:34px;display:block}
+.gt svg path{fill:none;stroke:var(--ink2);stroke-width:2.4}
+.gt.mine svg path{stroke:var(--pink)}
+.gt.on svg path{stroke:var(--ink)}
+.gt span{display:block;font-size:9px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt .del{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;border:1px solid var(--line2);background:var(--elev);color:var(--ink3);font-size:9px;line-height:15px;padding:0;display:none}
+.gt:hover .del{display:block}
+.gt .del:hover{background:#FF5A6E;color:#fff}
+.gempty{grid-column:1/-1;font-size:10.5px;color:var(--ink3);padding:9px;border:1px dashed var(--line2);border-radius:10px;text-align:center}

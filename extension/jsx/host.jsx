@@ -728,3 +728,81 @@ function cp_takeBack() {
     app.endUndoGroup();
     return cp_s({ ok: true, count: n });
 }
+
+
+/* ================= GRAPHS (courbes de vitesse, façon Flow) =================
+   courbe cubic-bezier (x1,y1,x2,y2) entre deux clés A -> B :
+   départ de A : influence = x1, vitesse = (y1/x1)·Δ/T ; arrivée sur B : influence = 1-x2, vitesse = ((1-y2)/(1-x2))·Δ/T */
+function cp_gSelected() {
+    var c = cp_comp(); if (!c) return null;
+    var out = [], sp = c.selectedProperties, i;
+    for (i = 0; i < sp.length; i++) {
+        var p = sp[i];
+        if (p.propertyType !== PropertyType.PROPERTY || !p.canVaryOverTime || p.numKeys < 2) continue;
+        var ks = p.selectedKeys; if (!ks || !ks.length) continue;
+        var segs = [], j, sorted = ks.slice().sort(function (a, b) { return a - b; });
+        if (sorted.length === 1) { if (sorted[0] < p.numKeys) segs.push(sorted[0]); else segs.push(sorted[0] - 1); }
+        else for (j = 0; j < sorted.length - 1; j++) if (sorted[j + 1] === sorted[j] + 1) segs.push(sorted[j]);
+        if (segs.length) out.push({ p: p, segs: segs });
+    }
+    return out;
+}
+function cp_gDims(p) {
+    var t = p.propertyValueType;
+    if (t === PropertyValueType.TwoD_SPATIAL || t === PropertyValueType.ThreeD_SPATIAL) return 0; /* spatial : 1 seul ease */
+    if (t === PropertyValueType.TwoD) return 2;
+    if (t === PropertyValueType.ThreeD) return 3;
+    return 1;
+}
+function cp_gDelta(p, a, b, dim) {
+    var va = p.keyValue(a), vb = p.keyValue(b);
+    if (dim === 0) { var q = 0; for (var i = 0; i < va.length; i++) q += (vb[i] - va[i]) * (vb[i] - va[i]); return [Math.sqrt(q)]; }
+    if (dim === 1) return [(typeof vb === 'number' ? vb - va : 0)];
+    var o = []; for (var k = 0; k < dim; k++) o.push(vb[k] - va[k]); return o;
+}
+function cp_graphApply(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var G = cp_dec(enc), list = cp_gSelected();
+    if (!list || !list.length) return cp_err("Sélectionne au moins 2 clés qui se suivent (dans la timeline).");
+    var x1 = Math.max(0.001, Math.min(1, G.x1)), x2 = Math.max(0, Math.min(0.999, G.x2)), y1 = G.y1, y2 = G.y2, n = 0, i, j, d;
+    app.beginUndoGroup("Carlly - Pris : graph");
+    try {
+        for (i = 0; i < list.length; i++) {
+            var p = list[i].p, dim = cp_gDims(p), spatial = dim === 0;
+            for (j = 0; j < list[i].segs.length; j++) {
+                var a = list[i].segs[j], b = a + 1, T = p.keyTime(b) - p.keyTime(a);
+                if (T <= 0) continue;
+                var D = cp_gDelta(p, a, b, dim);
+                var outA = p.keyOutTemporalEase(a), inB = p.keyInTemporalEase(b), na = [], nb = [];
+                for (d = 0; d < D.length; d++) {
+                    var s1 = (x1 > 0.0005 ? y1 / x1 : 0) * D[d] / T, s2 = ((1 - x2) > 0.0005 ? (1 - y2) / (1 - x2) : 0) * D[d] / T;
+                    if (spatial) { s1 = Math.max(0, s1); s2 = Math.max(0, s2); }
+                    na.push(new KeyframeEase(s1, Math.max(0.1, Math.min(100, x1 * 100))));
+                    nb.push(new KeyframeEase(s2, Math.max(0.1, Math.min(100, (1 - x2) * 100))));
+                }
+                p.setInterpolationTypeAtKey(a, p.keyInInterpolationType(a), KeyframeInterpolationType.BEZIER);
+                p.setInterpolationTypeAtKey(b, KeyframeInterpolationType.BEZIER, p.keyOutInterpolationType(b));
+                p.setTemporalEaseAtKey(a, p.keyInTemporalEase(a), na);
+                p.setTemporalEaseAtKey(b, nb, p.keyOutTemporalEase(b));
+                n++;
+            }
+        }
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, segments: n });
+}
+/* lit la courbe du premier segment sélectionné */
+function cp_graphRead() {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var list = cp_gSelected();
+    if (!list || !list.length) return cp_err("Sélectionne 2 clés qui se suivent pour lire leur courbe.");
+    var p = list[0].p, a = list[0].segs[0], b = a + 1, T = p.keyTime(b) - p.keyTime(a), dim = cp_gDims(p), D = cp_gDelta(p, a, b, dim), d = 0;
+    for (var k = 0; k < D.length; k++) if (Math.abs(D[k]) > Math.abs(D[d])) d = k;
+    if (Math.abs(D[d]) < 1e-9 || T <= 0) return cp_err("Ces 2 clés ont la même valeur : pas de courbe à lire.");
+    if (p.keyOutInterpolationType(a) !== KeyframeInterpolationType.BEZIER && p.keyInInterpolationType(b) !== KeyframeInterpolationType.BEZIER) return cp_s({ ok: true, x1: 0, y1: 0, x2: 1, y2: 1 });
+    var oa = p.keyOutTemporalEase(a)[spatialIdx(d, dim)], ib = p.keyInTemporalEase(b)[spatialIdx(d, dim)];
+    var x1 = oa.influence / 100, x2 = 1 - ib.influence / 100;
+    var y1 = oa.speed * x1 * T / D[d], y2 = 1 - ib.speed * (1 - x2) * T / D[d];
+    return cp_s({ ok: true, x1: x1, y1: y1, x2: x2, y2: y2 });
+}
+function spatialIdx(d, dim) { return dim === 0 ? 0 : d; }
