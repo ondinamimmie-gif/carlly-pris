@@ -389,6 +389,31 @@ function cp_restoreLayers() {
     CP_HIDDEN = [];
     return cp_s({ ok: true });
 }
+/* capture image par image (fiable) : début / une image / fin */
+var CP_GRAB = null;
+function cp_grabStart() {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    if (typeof c.saveFrameToPng !== 'function') return cp_err("Ta version d'After Effects ne permet pas de capturer les images.");
+    CP_HIDDEN = [];
+    for (var i = 1; i <= c.numLayers; i++) { var hl = c.layer(i); if (cp_ours(hl) && hl.adjustmentLayer && hl.enabled) { hl.enabled = false; CP_HIDDEN.push(hl.name); } }
+    CP_GRAB = { res: c.resolutionFactor, time: c.time };
+    try { c.resolutionFactor = [2, 2]; } catch (e) { }
+    return cp_s({ ok: true, w: c.width, h: c.height });
+}
+function cp_grabOne(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), f = new File(P.file);
+    try { if (!f.parent.exists) f.parent.create(); } catch (e0) { }
+    if (f.exists) f.remove();
+    c.time = P.t;
+    c.saveFrameToPng(P.t, f);
+    return cp_s({ ok: true, file: f.fsName });
+}
+function cp_grabEnd() {
+    var c = cp_comp(); if (!c) return cp_s({ ok: true });
+    if (CP_GRAB) { try { c.resolutionFactor = CP_GRAB.res; } catch (e) { } try { c.time = CP_GRAB.time; } catch (e2) { } CP_GRAB = null; }
+    return cp_restoreLayers();
+}
 /* capture des images de la compo aux moments demandés (pour trouver la personne) */
 function cp_grabFrames(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

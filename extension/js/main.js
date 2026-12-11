@@ -473,7 +473,7 @@
       var xs = w.map(function (q) { return q.x; }).sort(function (x, y) { return x - y; }), ys = w.map(function (q) { return q.y; }).sort(function (x, y) { return x - y; });
       return { t: p.t, x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
     });
-    var al = 0.3, f = med.map(function (p) { return { t: p.t, x: p.x, y: p.y }; });
+    var al = 0.55, f = med.map(function (p) { return { t: p.t, x: p.x, y: p.y }; });
     for (i = 1; i < n; i++) { f[i].x = f[i - 1].x + al * (f[i].x - f[i - 1].x); f[i].y = f[i - 1].y + al * (f[i].y - f[i - 1].y); }
     for (i = n - 2; i >= 0; i--) { f[i].x = f[i + 1].x + al * (f[i].x - f[i + 1].x); f[i].y = f[i + 1].y + al * (f[i].y - f[i + 1].y); }
     return f.map(function (p) { return [+p.t.toFixed(5), +p.x.toFixed(2), +p.y.toFixed(2)]; });
@@ -497,18 +497,22 @@
       if (S.z.center !== 'auto' || !cep || !r.canGrab) return { total: 0, found: 0 };
       var all = []; jobs.forEach(function (j) { j.times.forEach(function (t) { all.push(t); }); });
       var dir = CPUpdate.sysPath('userData') + '/Carlly-Pris/frames', stamp = Date.now();
-      progress('◌ Capture de ' + all.length + ' images…');
-      return jsx('cp_grabFrames', { dir: dir, stamp: stamp, times: all }).then(function (g) {
+      return jsx('cp_grabStart').then(function (g) {
         if (!g.ok) throw new Error(g.err);
-        var res = [], found = 0, i = 0, models = CPUpdate.extDir() + '/models';
+        var res = [], found = 0, i = 0, models = CPUpdate.extDir() + '/models', t0 = Date.now();
+        /* une image à la fois : on place la tête de lecture, on capture, on attend que l'image existe vraiment */
         function next() {
           if (i >= all.length) return Promise.resolve();
-          var idx = i++, f = g.files[idx].replace(/\\/g, '/');
-          progress('◌ Suivi du visage ' + (idx + 1) + '/' + all.length + '…');
-          return waitFor(function () { return !window.cep.fs.stat(f).err; }, 90000).then(function () {
+          var idx = i++, f = (dir + '/cp_' + stamp + '_' + idx + '.png').replace(/\\/g, '/');
+          var left = idx ? Math.round((Date.now() - t0) / idx * (all.length - idx) / 1000) : 0;
+          progress('◌ Suivi du visage ' + (idx + 1) + '/' + all.length + (left ? ' · ~' + left + ' s' : '') + '…');
+          return jsx('cp_grabOne', { t: all[idx], file: f }).then(function (r1) {
+            if (!r1.ok) throw new Error(r1.err);
+            return waitFor(function () { return !window.cep.fs.stat(f).err; }, 90000, 60);
+          }).then(function () {
             var tries = 0;
             return (function attempt() {
-              return CPFocus.find(f, models).catch(function (e) { if (++tries > 20) throw e; return new Promise(function (r2) { setTimeout(r2, 250); }).then(attempt); });
+              return CPFocus.find(f, models).catch(function (e) { if (++tries > 30) throw e; return new Promise(function (r2) { setTimeout(r2, 150); }).then(attempt); });
             })();
           }).then(function (p) {
             var kx = g.w / p.w, ky = g.h / p.h;
@@ -518,7 +522,7 @@
             return next();
           });
         }
-        return next().then(function () { return jsx('cp_restoreLayers'); }, function (e) { return jsx('cp_restoreLayers').then(function () { throw e; }); }).then(function () {
+        return next().then(function () { return jsx('cp_grabEnd'); }, function (e) { return jsx('cp_grabEnd').then(function () { throw e; }); }).then(function () {
           var o = 0;
           jobs.forEach(function (j) {
             var pts = chooseSubject(res.slice(o, o + j.times.length), g.w, g.h); o += j.times.length;
