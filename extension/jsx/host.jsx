@@ -221,11 +221,14 @@ function cp_keyTimes(fxList) {
     return out;
 }
 /* 1ère clé -> T0 (le beat), dernière -> T1 (beat suivant), le reste en proportion ; avec 3 clés, le milieu pile au centre */
-function cp_stretch(fxList, T0, T1, FD) {
+function cp_stretch(fxList, T0, T1, FD, exact) {
     var ts = cp_keyTimes(fxList);
     if (ts.length < 2 || T1 - T0 < 1e-4) return 0;
     var tmin = ts[0], tmax = ts[ts.length - 1], f = (T1 - T0) / (tmax - tmin);
-    cp_retime(fxList, function (t, k, n) { return (n === 3 && k === 1) ? (T0 + T1) / 2 : T0 + (t - tmin) * f; }, f, FD);
+    if (exact) {
+        /* forme intacte : tout est allongé en proportion ; 1ère et dernière clé pile sur T0 et T1 */
+        cp_retime(fxList, function (t) { return Math.abs(t - tmin) < 1e-6 ? T0 : (Math.abs(t - tmax) < 1e-6 ? T1 : T0 + (t - tmin) * f); }, f, null);
+    } else cp_retime(fxList, function (t, k, n) { return (n === 3 && k === 1) ? (T0 + T1) / 2 : T0 + (t - tmin) * f; }, f, FD);
     return 1;
 }
 /* adapte les points des effets (Tile Center, centres…) à la taille du calque :
@@ -582,7 +585,7 @@ function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { slides: 0, solids: 0, zoomClips: 0, zoomSkip: 0, tracked: 0, followed: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { fitted: 0, slides: 0, solids: 0, zoomClips: 0, zoomSkip: 0, tracked: 0, followed: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -652,6 +655,7 @@ function cp_apply(enc) {
             /* zoom velocity */
             var faceName = cl.zoom ? cp_zoomClip(c, L, cl.zoom, R, ci) : null;
             if (cl.slide) cp_slideClip(c, L, cl.slide, R);
+            if (cl.mute) { try { if (L.hasAudio) L.audioEnabled = false; } catch (em) { } }
 
             /* mes presets, beat par beat */
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
@@ -660,6 +664,7 @@ function cp_apply(enc) {
                 if (!f.exists) { R.missing.push(x.name); continue; }
                 var dest = L, j, T1 = L.outPoint;
                 for (j = 0; j < B.length; j++) if (B[j] > x.t + fd * 0.5) { T1 = B[j]; break; }
+                if (x.fit === 'clip') { x.t = cp_snap(L.inPoint, fd); T1 = cp_snap(L.outPoint, fd); x.stretch = true; }
                 var start = x.t;
                 if (x.mode === 'adjust') {
                     var endT = Math.max(start + 2 * fd, T1);
@@ -676,7 +681,8 @@ function cp_apply(enc) {
                 var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
                 for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
                 R.tiles += cp_fixTiles(nl2, dest);
-                if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
+                if (x.fit === 'clip') R.fitted += cp_stretch(nl2, x.t, T1, null, true);
+                else if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
                 else {
                     var span = cp_peakOnBeat(nl2, x.t, fd);
                     /* le calque d'effet doit couvrir les clés d'avant le beat */
@@ -690,7 +696,7 @@ function cp_apply(enc) {
                     fxp = dest.property("ADBE Effect Parade");
                     for (j = fxp.numProperties; j > before.length; j--) {
                         var ne = fxp.property(j), old = null, q;
-                        for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
+                        if (x.fit !== 'clip') for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
                         if (old) {
                             if (!cleared[old.matchName]) { cp_clearKeys(old, L.inPoint, L.outPoint); cleared[old.matchName] = 1; }
                             cp_copyKeys(ne, old); ne.remove(); R.merged++;
