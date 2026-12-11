@@ -248,3 +248,9 @@ button.gname:hover{color:var(--sage)}
 .kd.on{color:var(--pink);text-shadow:0 0 8px var(--pink-glow);transform:scale(1.25)}
 .kd.on::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:1px;background:var(--pink);opacity:.6}
 .anc select{padding:3px 5px;font-size:10px;border-radius:7px;background:var(--card2);color:var(--ink);border:1px solid var(--line2);flex:none}
+
+/* v2.7 : taille d'origine des presets */
+.ref{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:10.5px;color:var(--ink2);margin-bottom:9px;padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.ref input{width:52px;background:var(--card2);border:1px solid var(--line2);border-radius:7px;color:var(--ink);font-family:"JBM",monospace;font-size:10.5px;padding:3px;text-align:center}
+.ref input:focus{outline:none;border-color:var(--sage)}
+.ref small{flex-basis:100%;color:var(--sage);font-size:9.5px}

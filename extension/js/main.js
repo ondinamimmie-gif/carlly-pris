@@ -31,6 +31,7 @@
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
+    ref: load('ref', { w: 1080, h: 1080 }),
     stage: 'fx'
   };
 
@@ -64,7 +65,7 @@
     return new Promise(function (res) { cep.evalScript('cp_listFolder("' + encodeURIComponent(path) + '")', function (r) { try { res(JSON.parse(r)); } catch (e) { res({ ok: false }); } }); });
   }
   var MOCK = {
-    cp_scan: function () { return { ok: true, comp: { name: 'Comp 1', fps: 30, duration: 9 }, audio: { index: 4, name: 'Silly Watch.mp3', path: null, startTime: 0, stretch: 100, inPoint: 0, outPoint: 9 },
+    cp_scan: function () { return { ok: true, comp: { name: 'Comp 1', fps: 30, duration: 9, width: 1440, height: 1080 }, audio: { index: 4, name: 'Silly Watch.mp3', path: null, startTime: 0, stretch: 100, inPoint: 0, outPoint: 9 },
       clips: [{ index: 1, name: 'Pink bag dance', inPoint: 0, outPoint: 3.4 }, { index: 2, name: 'Hallway walk', inPoint: 3.4, outPoint: 6.1 }, { index: 3, name: 'Mirror', inPoint: 6.1, outPoint: 9 }], markers: [] }; },
     cp_pickFolder: function () { return { ok: true, folder: 'D:/Presets/Carlly', presets: ['beat fades', 'beat rays', 'beat shakes 1', 'carlly - twix 2', 'warp for zoom in', 'warp for zoom out'].map(function (n) { return { name: n, path: 'D:/Presets/Carlly/' + n + '.ffx' }; }) }; },
     cp_apply: function () { return { ok: true, clips: 3, beats: 22, velo: 19, zooms: 22, presets: 9, merged: 1, missing: [] }; },
@@ -98,7 +99,7 @@
       S.markers = r.markers;
       status('Prêt');
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ' · pas d\'audio'));
-      openStep(2); renderTL(); renderGrids();
+      openStep(2); renderTL(); renderGrids(); refUI();
     });
   };
 
@@ -245,6 +246,15 @@
     S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI();
     if (!silent && !first && added.length) toast('✦ ' + (added.length > 1 ? added.length + ' nouveaux presets : ' : 'Nouveau preset : ') + added.join(', '));
   }
+  function refUI() {
+    var w = $('ref-w'), h = $('ref-h'); w.value = S.ref.w; h.value = S.ref.h;
+    var c = S.comp, tip = $('ref-tip');
+    if (c && c.width) {
+      var same = c.width === S.ref.w && c.height === S.ref.h;
+      tip.textContent = same ? '= ta compo, rien à adapter' : '→ adaptés à ta compo ' + c.width + '×' + c.height + ' (ex. ' + S.ref.w / 2 + ',' + S.ref.h / 2 + ' → ' + c.width / 2 + ',' + c.height / 2 + ')';
+    } else tip.textContent = 'adaptés automatiquement à la taille de ta compo';
+    w.onchange = h.onchange = function () { S.ref = { w: Math.max(1, +w.value || 1080), h: Math.max(1, +h.value || 1080) }; store('ref', S.ref); refUI(); };
+  }
   function folderUI() {
     var has = !!S.folder, short = has ? S.folder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
     $('btn-folder').textContent = has ? 'Changer de dossier' : '📁 Choisir mon dossier de presets';
@@ -382,7 +392,7 @@
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
       return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip };
     });
-    return { style: style, clips: clips };
+    return { style: style, clips: clips, ref: S.ref };
   }
   function summary(plan) {
     var parts = [];
@@ -403,7 +413,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.points ? ' ' + r.points + ' point(s) adapté(s) à ta compo.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
@@ -454,7 +464,7 @@
   loadHost(); checkUpdate(false);
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  syncBeatUI(); refUI(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });

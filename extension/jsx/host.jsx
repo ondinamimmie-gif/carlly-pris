@@ -224,6 +224,21 @@ function cp_stretch(fxList, T0, T1, FD) {
     cp_retime(fxList, function (t, k, n) { return (n === 3 && k === 1) ? (T0 + T1) / 2 : T0 + (t - tmin) * f; }, f, FD);
     return 1;
 }
+/* adapte les points des effets (Tile Center, centres…) à la taille du calque :
+   un point fait pour une compo refW×refH est remis au même endroit relatif. */
+function cp_scalePoints(g, sx, sy) {
+    if (g.propertyType === PropertyType.PROPERTY) {
+        var vt = g.propertyValueType;
+        if (vt !== PropertyValueType.TwoD_SPATIAL && vt !== PropertyValueType.ThreeD_SPATIAL) return 0;
+        try { if (g.expressionEnabled) return 0; } catch (e) { }
+        var sc = function (v) { var o = v.slice(); o[0] = v[0] * sx; o[1] = v[1] * sy; return o; }, k;
+        if (g.numKeys > 0) for (k = 1; k <= g.numKeys; k++) g.setValueAtKey(k, sc(g.keyValue(k)));
+        else g.setValue(sc(g.value));
+        return 1;
+    }
+    var n = 0; for (var i = 1; i <= g.numProperties; i++) n += cp_scalePoints(g.property(i), sx, sy);
+    return n;
+}
 /* le moment du pic : la clé avec la valeur la plus haute.
    Si plusieurs paramètres sont animés, chacun est ramené de 0 à 1 et on additionne : le moment le plus haut gagne. */
 function cp_peakTime(fxList) {
@@ -286,7 +301,7 @@ function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -374,6 +389,10 @@ function cp_apply(enc) {
                 dest.applyPreset(f); R.presets++;
                 var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
                 for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
+                if (P.ref && P.ref.w > 0 && P.ref.h > 0) {
+                    var sx = dest.width / P.ref.w, sy = dest.height / P.ref.h;
+                    if (Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6) for (j = 0; j < nl2.length; j++) R.points += cp_scalePoints(nl2[j], sx, sy);
+                }
                 if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
                 else {
                     var span = cp_peakOnBeat(nl2, x.t, fd);
