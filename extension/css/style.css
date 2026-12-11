@@ -381,7 +381,7 @@ body.tab-slides .sc-slides{opacity:1}
 @keyframes twinkle{from{opacity:.6}to{opacity:1}}
 /* cartes en verre dépoli sur la prairie */
 body,.step,.card,.pill,.mode,.dock,.where,.slcat,.empty{transition:background .9s ease,border-color .9s ease,box-shadow .9s ease}
-body.tab-slides{background:#07110C}
+
 body.tab-slides .step,body.tab-slides .mode,body.tab-slides .pill{background:rgba(10,22,16,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(157,212,170,.18)}
 body.tab-slides .step.open{background:linear-gradient(180deg,rgba(20,40,30,.66),rgba(10,22,16,.6))}
 body.tab-slides .step.active{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,143,200,.3) inset,0 10px 34px -12px var(--pink-glow)}
@@ -392,3 +392,31 @@ body.tab-slides .dock{background:linear-gradient(180deg,rgba(7,17,12,0) 0,rgba(7
 body.tab-slides h1 em{background:linear-gradient(90deg,var(--pink),var(--sage),var(--pink));-webkit-background-clip:text;background-size:200% 100%}
 @media (prefers-reduced-motion:reduce){.sc-slides *{animation:none!important}}
 .sc-slides .flowers{animation:sway 7s ease-in-out infinite alternate-reverse;transform-origin:200px 800px}
+
+/* v4.3 : prairie pastel + mascottes Carlly & Pris */
+body.tab-slides{background:#B7D9EE}
+.sc-slides .clouds.cb{animation:drift 60s linear infinite alternate}
+.sc-slides .clouds.cf{animation:drift 40s linear infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+.sc-slides .fl{animation:sway 6s ease-in-out infinite alternate;transform-origin:200px 800px}
+.sc-slides .petal{animation:petal 10s linear infinite}
+@keyframes petal{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(-90px,160px) rotate(260deg);opacity:0}}
+.sc-slides .mascot{animation:bob 2.6s ease-in-out infinite}
+.sc-slides .m2{animation-delay:-1.3s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.sc-slides .eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.sc-slides .m2 .eyes{animation-delay:-2s}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.sc-slides .heart{fill:#FF5FAE;animation:heart 3s ease-in-out infinite}
+@keyframes heart{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+/* cartes : verre vert profond, lisible sur le pastel */
+body.tab-slides .step,body.tab-slides .mode,body.tab-slides .pill{background:rgba(22,48,34,.62);border-color:rgba(255,255,255,.22);box-shadow:0 8px 26px -14px rgba(30,60,40,.6)}
+body.tab-slides .step.open{background:linear-gradient(180deg,rgba(26,56,40,.7),rgba(20,44,32,.66))}
+body.tab-slides .tag,body.tab-slides h1{text-shadow:0 1px 8px rgba(20,40,30,.45)}
+body.tab-slides .tag{color:#2C4E3B}
+body.tab-slides h1{color:#16302A;text-shadow:none}
+body.tab-slides .dock{background:linear-gradient(180deg,rgba(140,200,141,0) 0,rgba(118,180,122,.75) 22px)}
+body.tab-slides .foot{color:#16302A}
+body.tab-slides .stages .sg{background:rgba(22,48,34,.7)}
+body.tab-slides .st p{color:#D3EBD9}body.tab-slides .step.ok .st p{color:#C9F0D2}
+body.tab-slides .mode small{color:#D3EBD9}body.tab-slides .hint,body.tab-slides .srow-h span{color:#C6DDCD}
