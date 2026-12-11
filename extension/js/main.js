@@ -187,7 +187,7 @@
 
   /* ---------------- 4 · mes effets ---------------- */
   var HUES = [['#9DD4AA', '#3E7A52'], ['#FF8FC8', '#8C2A5E'], ['#B9E3C2', '#FF8FC8'], ['#FFB3D9', '#4E8F64'], ['#7FC495', '#1E3A2A'], ['#FF6FB7', '#2A1520']];
-  function cfg(p) { if (!S.pcfg[p.path]) S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }; return S.pcfg[p.path]; }
+  function cfg(p) { var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
   function enabled() { return S.presets.filter(function (p) { return cfg(p).on; }); }
   function initials(n) { return n.replace(/[^a-z0-9 ]/gi, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
   function renderCards() {
@@ -199,9 +199,12 @@
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
       d.innerHTML = '<div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="badge">' + (c.on ? 'On' : 'Off') + '</span>' + initials(p.name) + '</div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
-        '<label class="off-in" title="Démarre X frames avant le beat, pour que le pic tombe dessus">−<input type="number" min="0" value="' + c.offset + '">f</label></div></div>';
+        '<button class="st' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
+        '<label class="off-in' + (c.stretch ? ' hide' : '') + '" title="Démarre X frames avant le beat, pour que le pic tombe dessus">−<input type="number" min="0" value="' + c.offset + '">f</label></div>' +
+        (c.stretch ? '<div class="stx">↔ étiré d\'un beat au suivant</div>' : '') + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); }; });
+      d.querySelector('.st').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); };
       d.querySelector('input').onchange = function (e) { c.offset = Math.max(0, parseInt(e.target.value, 10) || 0); store('pcfg', S.pcfg); };
       box.appendChild(d);
     });
@@ -291,13 +294,20 @@
       if (!B.length) { g.innerHTML = h + '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p>'; box.appendChild(g); return; }
       E.forEach(function (p) {
         var k = key(ci, p), on = S.place[k] || [], sg = S.sug[k] || [], clip = cfg(p).mode === 'clip';
-        h += '<div class="grow"><span class="gname" title="' + esc(p.name) + '">' + esc(p.name) + '</span><div class="cells">';
+        h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '" title="Clique : ' + esc(p.name) + ' sur tous les beats de ce clip (re-clique pour enlever)">' + esc(p.name) + '</button><div class="cells">';
         B.forEach(function (_, bi) {
           h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on' + (clip ? ' p' : '') : '') + (sg.indexOf(bi) >= 0 ? ' sug' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>';
         });
         h += '</div></div>';
       });
       g.innerHTML = h; box.appendChild(g);
+    });
+    box.querySelectorAll('.gname').forEach(function (el) {
+      el.onclick = function () {
+        var k = decodeURIComponent(el.getAttribute('data-k')), n = +el.getAttribute('data-n'), a = S.place[k] || [];
+        S.place[k] = a.length >= n ? [] : Array.apply(null, Array(n)).map(function (_, i) { return i; });
+        renderGrids();
+      };
     });
     box.querySelectorAll('.cell').forEach(function (el) {
       el.onclick = function () {
@@ -355,9 +365,10 @@
       var B = clipBeats(c), pr = [];
       E.forEach(function (p) {
         var k = cfg(p);
-        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: k.offset, mode: k.mode, beatNo: bi + 1 }); });
+        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: k.offset, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
       });
-      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr };
+      var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
+      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip };
     });
     return { style: style, clips: clips };
   }
@@ -381,7 +392,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Les zooms et tes effets sont sur des calques ✦ au-dessus de chaque clip.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Les zooms et tes effets sont sur des calques ✦ au-dessus de chaque clip.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.twix ? ' Velocity laissé au Twixtor sur ' + r.twix + ' clip(s).' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);

@@ -104,12 +104,19 @@ function cp_copyKeys(src, dst) {
     if (src.propertyType === PropertyType.PROPERTY) {
         if (src.numKeys < 1 || !dst.canVaryOverTime) return;
         for (k = 1; k <= src.numKeys; k++) {
-            var idx = dst.addKey(src.keyTime(k));
+            var t = src.keyTime(k), keep = null;
+            /* une clé existe déjà à ce moment (fin du beat précédent) : on garde son arrivée, on prend le départ du nouveau */
+            if (dst.numKeys > 0) {
+                var ex = dst.nearestKeyIndex(t);
+                if (Math.abs(dst.keyTime(ex) - t) < 0.0005) try { keep = { it: dst.keyInInterpolationType(ex), ie: dst.keyInTemporalEase(ex) }; } catch (e0) { }
+            }
+            var idx = dst.addKey(t);
             dst.setValueAtKey(idx, src.keyValue(k));
             try {
-                dst.setInterpolationTypeAtKey(idx, src.keyInInterpolationType(k), src.keyOutInterpolationType(k));
-                if (src.keyInInterpolationType(k) === KeyframeInterpolationType.BEZIER || src.keyOutInterpolationType(k) === KeyframeInterpolationType.BEZIER)
-                    dst.setTemporalEaseAtKey(idx, src.keyInTemporalEase(k), src.keyOutTemporalEase(k));
+                var it = keep ? keep.it : src.keyInInterpolationType(k), ot = src.keyOutInterpolationType(k);
+                dst.setInterpolationTypeAtKey(idx, it, ot);
+                if (it === KeyframeInterpolationType.BEZIER || ot === KeyframeInterpolationType.BEZIER)
+                    dst.setTemporalEaseAtKey(idx, keep ? keep.ie : src.keyInTemporalEase(k), src.keyOutTemporalEase(k));
             } catch (e) { }
         }
         return;
@@ -155,6 +162,51 @@ function cp_adj(c, name, L, t0, t1, label) {
     return a;
 }
 
+/* ---------- Étirer un preset entre 2 beats ---------- */
+function cp_animProps(g, out) {
+    if (g.propertyType === PropertyType.PROPERTY) { if (g.numKeys > 0) out.push(g); return out; }
+    for (var i = 1; i <= g.numProperties; i++) cp_animProps(g.property(i), out);
+    return out;
+}
+/* 1ère clé -> T0 (le beat), dernière clé -> T1 (le beat suivant), le reste en proportion.
+   Avec 3 clés, celle du milieu va pile au centre des 2 beats. */
+function cp_stretch(fxList, T0, T1) {
+    var props = [], i, j, k;
+    for (i = 0; i < fxList.length; i++) cp_animProps(fxList[i], props);
+    var tmin = 1e9, tmax = -1e9;
+    for (i = 0; i < props.length; i++) for (k = 1; k <= props[i].numKeys; k++) { var t = props[i].keyTime(k); if (t < tmin) tmin = t; if (t > tmax) tmax = t; }
+    if (!props.length || tmax - tmin < 1e-4 || T1 - T0 < 1e-4) return 0;
+    var f = (T1 - T0) / (tmax - tmin);
+    for (i = 0; i < props.length; i++) {
+        var P = props[i], snap = [], n = P.numKeys;
+        for (k = 1; k <= n; k++) {
+            var o = { t: P.keyTime(k), v: null, ii: null, oi: null, ie: null, oe: null };
+            try { o.v = P.keyValue(k); } catch (e) { }
+            try { o.ii = P.keyInInterpolationType(k); o.oi = P.keyOutInterpolationType(k); } catch (e) { }
+            try { o.ie = P.keyInTemporalEase(k); o.oe = P.keyOutTemporalEase(k); } catch (e) { }
+            snap.push(o);
+        }
+        if (snap[0].v === null) continue;
+        while (P.numKeys > 0) P.removeKey(1);
+        for (k = 0; k < snap.length; k++) {
+            var nt = T0 + (snap[k].t - tmin) * f;
+            if (n === 3 && k === 1) nt = (T0 + T1) / 2;
+            var idx = P.addKey(nt);
+            P.setValueAtKey(idx, snap[k].v);
+            try {
+                if (snap[k].ii !== null) P.setInterpolationTypeAtKey(idx, snap[k].ii, snap[k].oi);
+                if (snap[k].ie && (snap[k].ii === KeyframeInterpolationType.BEZIER || snap[k].oi === KeyframeInterpolationType.BEZIER)) {
+                    var a = [], b = [];
+                    for (j = 0; j < snap[k].ie.length; j++) a.push(new KeyframeEase(snap[k].ie[j].speed / f, snap[k].ie[j].influence));
+                    for (j = 0; j < snap[k].oe.length; j++) b.push(new KeyframeEase(snap[k].oe[j].speed / f, snap[k].oe[j].influence));
+                    P.setTemporalEaseAtKey(idx, a, b);
+                }
+            } catch (e) { }
+        }
+    }
+    return 1;
+}
+
 /* ---------- Velocity : remappage temporel ---------- */
 function cp_velo(L, beats, v, p) {
     var c = L.containingComp, fd = c.frameDuration, pts = [L.inPoint], i;
@@ -184,7 +236,7 @@ function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { clips: 0, beats: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -196,7 +248,8 @@ function cp_apply(enc) {
             if (!L.comment) L.comment = CP_TAG + "-clip";
 
             /* velocity */
-            if (st.velo && B.length) R.velo += cp_velo(L, B, st.velo.v, st.velo.p);
+            if (st.velo && B.length && !cl.skipVelo) R.velo += cp_velo(L, B, st.velo.v, st.velo.p);
+            if (cl.skipVelo) R.twix++;
 
             /* fade sur le clip */
             if (st.fade && B.length) {
@@ -254,11 +307,12 @@ function cp_apply(enc) {
             for (i = 0; i < it.length; i++) {
                 var x = it[i], f = new File(x.path);
                 if (!f.exists) { R.missing.push(x.name); continue; }
-                var start = Math.max(L.inPoint, x.t - x.offset * fd), dest = L, j;
+                var dest = L, j, T1 = L.outPoint;
+                for (j = 0; j < B.length; j++) if (B[j] > x.t + fd * 0.5) { T1 = B[j]; break; }
+                var start = x.stretch ? x.t : Math.max(L.inPoint, x.t - x.offset * fd);
                 if (x.mode === 'adjust') {
-                    var nextT = L.outPoint;
-                    for (j = 0; j < B.length; j++) if (B[j] > x.t + fd * 0.5) { nextT = Math.max(start + 2 * fd, B[j] - x.offset * fd); break; }
-                    dest = cp_adj(c, "✦ " + x.name + " · " + (x.beatNo < 10 ? "0" : "") + x.beatNo, L, start, Math.min(nextT, L.outPoint), 13);
+                    var endT = x.stretch ? T1 : Math.max(start + 2 * fd, T1 - x.offset * fd);
+                    dest = cp_adj(c, "\u2726 " + x.name + " \u00b7 " + (x.beatNo < 10 ? "0" : "") + x.beatNo, L, start, Math.min(endT, L.outPoint), 13);
                     dest.moveBefore(top);
                 }
                 var fxp = dest.property("ADBE Effect Parade"), before = [];
@@ -267,6 +321,11 @@ function cp_apply(enc) {
                 for (j = 0; j < ss.length; j++) ss[j].selected = false;
                 dest.selected = true; c.time = start;
                 dest.applyPreset(f); R.presets++;
+                if (x.stretch) {
+                    var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
+                    for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
+                    R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint));
+                }
                 if (x.mode !== 'adjust') {
                     fxp = dest.property("ADBE Effect Parade");
                     for (j = fxp.numProperties; j > before.length; j--) {

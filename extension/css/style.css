@@ -206,3 +206,11 @@ h1 em{background:linear-gradient(90deg,var(--sage),var(--pink),var(--sage));back
 .fline{font-size:10.5px;color:var(--ink2);line-height:1.5;margin-bottom:8px}.fline b{color:var(--ink)}
 .fline .live{color:var(--sage)}
 .chip.first{background:linear-gradient(100deg,var(--sage),#C3E6CB);color:#0D2316;border:none;font-weight:600;padding:8px 12px}
+
+/* v2.3 : étirer entre 2 beats */
+.st{border:1px solid var(--line2);background:var(--card2);color:var(--ink3);font-size:11px;width:24px;height:22px;border-radius:6px;padding:0;flex:none}
+.st.on{background:var(--pink);border-color:var(--pink);color:#3A0D24;box-shadow:0 0 8px var(--pink-glow)}
+.off-in.hide{display:none}
+.stx{font-size:9px;color:var(--pink);margin-top:5px}
+button.gname{border:none;background:none;text-align:left;padding:0;font-family:inherit;cursor:pointer}
+button.gname:hover{color:var(--sage)}
