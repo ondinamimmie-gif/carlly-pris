@@ -199,12 +199,12 @@
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
       d.innerHTML = '<div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="badge">' + (c.on ? 'On' : 'Off') + '</span>' + initials(p.name) + '</div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
-        '<button class="st' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
+        '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
         '<label class="off-in' + (c.stretch ? ' hide' : '') + '" title="Démarre X frames avant le beat, pour que le pic tombe dessus">−<input type="number" min="0" value="' + c.offset + '">f</label></div>' +
         (c.stretch ? '<div class="stx">↔ étiré d\'un beat au suivant</div>' : '') + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); }; });
-      d.querySelector('.st').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); };
+      d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); };
       d.querySelector('input').onchange = function (e) { c.offset = Math.max(0, parseInt(e.target.value, 10) || 0); store('pcfg', S.pcfg); };
       box.appendChild(d);
     });

@@ -1,6 +1,6 @@
 {
- "version": "2.3.0",
- "notes": "Twixtor \u00e9tir\u00e9 entre 2 beats (milieu pile au centre) ; clic sur le nom d'une ligne = tous les beats",
+ "version": "2.3.1",
+ "notes": "Textes r\u00e9par\u00e9s : titres lisibles, plus rien de coup\u00e9",
  "files": {
   "index.html": "90fdd41e33c42a8e6d85dc75026a8f28e9327dd1",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -9,9 +9,9 @@
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
   "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
-  "css/style.css": "d66c8d3f9cae7d0e17ba5b5f23affd2769fc5404",
+  "css/style.css": "dfa50697a4f5ab9b648d50aebf83770f67cb6175",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
-  "js/main.js": "d9c12934f57daa101d8f3ee6522aaeed6f4becce",
+  "js/main.js": "4b7ec5801d4590d5adb7bc3afa2159e274c82ee3",
   "js/update.js": "29baef2ac64cf2d5b40585ac31894b1968d95430",
   "jsx/host.jsx": "0b017e7da89309c111767448a839f48382c63c0a"
  }
