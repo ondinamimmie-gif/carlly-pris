@@ -656,6 +656,13 @@ function cp_apply(enc) {
             var faceName = cl.zoom ? cp_zoomClip(c, L, cl.zoom, R, ci) : null;
             if (cl.slide) cp_slideClip(c, L, cl.slide, R);
             if (cl.mute) { try { if (L.hasAudio) L.audioEnabled = false; } catch (em) { } }
+            if (cl.blend) { try { L.frameBlendingType = FrameBlendingType.FRAME_MIX; c.frameBlending = true; } catch (eb) { } }
+            if (cl.tile) {
+                var fxL = L.property("ADBE Effect Parade"), hasT = false;
+                for (var qt = 1; qt <= fxL.numProperties; qt++) if (fxL.property(qt).name === "CP \u00b7 Motion Tile") hasT = true;
+                if (!hasT) { var mt2 = fxL.addProperty("ADBE Tile"); mt2.name = "CP \u00b7 Motion Tile";
+                    try { cp_findP(mt2, ["ADBE Tile-0004"], /output width|largeur de sortie/i).setValue(300); cp_findP(mt2, ["ADBE Tile-0005"], /output height|hauteur de sortie/i).setValue(300); cp_findP(mt2, ["ADBE Tile-0006"], /mirror edges|bords en miroir/i).setValue(1); } catch (et) { } }
+            }
 
             /* mes presets, beat par beat */
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
@@ -795,6 +802,7 @@ function cp_takeBack() {
         var fx = L.property("ADBE Effect Parade");
         for (j = fx.numProperties; j >= 1; j--) if (fx.property(j).name.indexOf("CP · ") === 0) fx.property(j).remove();
         try { if (L.hasAudio && !L.audioEnabled) L.audioEnabled = true; } catch (e5) { }
+        try { L.frameBlendingType = FrameBlendingType.NO_FRAME_BLEND; } catch (e6) { }
         L.comment = ""; n++;
     }
     app.endUndoGroup();

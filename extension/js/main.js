@@ -31,7 +31,7 @@
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
-    sl: load('slides', { dur: 'normal', blur: 'normal', fade: 'normal', flash: 'normal', mirror: 'oui', mute: 'oui', fx: [] }),
+    sl: load('slides2', { on: { twix: true, flash: true, blur: true, fade: true, zoom: true, shake: true, pan: false, tile: true, mute: true, blend: true }, zoom: 'z_inout' }),
     sides: {}, tab: 'velo',
     z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
     stage: 'fx'
@@ -324,50 +324,42 @@
       $('s3s-sum').textContent = S.clips.length + ' clips · ' + S.clips.map(function (_, ci) { return clipSet(ci).in === 'g' ? '←' : '→'; }).join('');
     }
     t.innerHTML = h;
-    /* --- ce qui va dessus : zoom + effets à cocher, clip par clip --- */
-    var box = $('slib'); h = '';
-    if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
-    else {
-      var n = 0;
-      S.clips.forEach(function (c, ci) {
-        var s = clipSet(ci);
-        n += (s.zoom ? 1 : 0) + Object.keys(s.fx).filter(function (k) { return s.fx[k]; }).length;
-        h += '<div class="slclip"><div class="slct"><b>Clip ' + (ci + 1) + '</b><small>' + esc(c.name) + ' · ' + mmss(c.inPoint) + '</small></div>' +
-          '<div class="slrow"><span class="al">Zoom</span>' + segBtns('zoom', ci, s.zoom, ZO) + '</div>' +
-          '<div class="slfx">' + FX.map(function (f) { return '<button class="slp' + (s.fx[f[0]] ? ' on' : '') + '" data-fx="' + f[0] + '" data-c="' + ci + '">' + f[1] + ' ' + PID[f[0]].label + '</button>'; }).join('') + '</div></div>';
-      });
-      $('s4s-sum').textContent = n ? n + ' effet' + (n > 1 ? 's' : '') + ' sur ' + S.clips.length + ' clips' : 'Zoom et effets, clip par clip';
-    }
+    /* --- ce qui va dessus : interrupteurs pour tous les clips (comme Kaz) --- */
+    var ON = S.sl.on, box = $('slib');
+    var TG = [['twix', '🏃', 'Velocity'], ['flash', '⚡', 'Flash'], ['blur', '⬜', 'Blur'], ['fade', '◐', 'Fade'], ['zoom', '🔍', 'Zooms'], ['shake', '〰', 'Shakes'],
+      ['tile', '⬡', 'Motion Tile'], ['mute', '🔇', 'Clip sound off'], ['blend', '▦', 'Frame Blending'], ['pan', '↔', 'Panning']];
+    h = '<div class="wgo"><div class="wgh">🍀 <b>What goes on</b> <span>Décoche ce que tu ne veux pas</span></div><div class="tgs">' +
+      TG.map(function (t) { return '<button class="tg' + (ON[t[0]] ? ' on' : '') + '" data-t="' + t[0] + '"><span class="ti">' + t[1] + '</span><span class="tn">' + t[2] + '</span><i class="sw2"></i></button>'; }).join('') + '</div></div>';
+    if (ON.zoom) h += '<div class="srow"><div class="srow-h"><b>🔍 Zooms</b><span>Ton preset de zoom sur chaque clip</span></div><div class="seg">' +
+      ZO.map(function (o) { return '<button data-zs="' + o[0] + '" class="' + (S.sl.zoom === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     box.innerHTML = h;
-    document.querySelectorAll('#sl-table .slseg button, #slib .slseg button').forEach(function (b) {
-      b.onclick = function () { var s = clipSet(+b.getAttribute('data-c')), k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); s[k] = (k === 'zoom' && s[k] === v) ? '' : v; renderSlides(); };
+    var cnt = TG.filter(function (t) { return ON[t[0]]; }).length;
+    $('s4s-sum').textContent = cnt + ' activé' + (cnt > 1 ? 's' : '') + ' · sur tous les clips';
+    box.querySelectorAll('.tg').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-t'); ON[k] = !ON[k]; store('slides2', S.sl); renderSlides(); }; });
+    box.querySelectorAll('[data-zs]').forEach(function (b) { b.onclick = function () { S.sl.zoom = b.getAttribute('data-zs'); store('slides2', S.sl); renderSlides(); }; });
+    document.querySelectorAll('#sl-table .slseg button').forEach(function (b) {
+      b.onclick = function () { var s = clipSet(+b.getAttribute('data-c')); s[b.getAttribute('data-k')] = b.getAttribute('data-v'); renderSlides(); };
     });
-    box.querySelectorAll('.slp[data-fx]').forEach(function (b) {
-      b.onclick = function () { var s = clipSet(+b.getAttribute('data-c')), f = b.getAttribute('data-fx'); s.fx[f] = !s.fx[f]; renderSlides(); };
-    });
-    var st = '<div class="srow"><div class="srow-h"><b>Son des clips</b><span>Seule ta musique s\'entend</span></div><div class="seg">' +
-      [['oui', 'Couper'], ['non', 'Garder']].map(function (o) { return '<button data-v="' + o[0] + '" class="' + (S.sl.mute === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    $('sl-style').innerHTML = st;
-    $('sl-style').querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { S.sl.mute = b.getAttribute('data-v'); store('slides', S.sl); renderSlides(); }; });
+    if (!$('sl-style')) return;
   }
   function libPath(p) { return (cep ? CPUpdate.extDir() : '.') + '/slides-lib/' + p.file; }
   function buildSlidesPlan() {
-    var fps = (S.comp && S.comp.fps) || 30;
+    var fps = (S.comp && S.comp.fps) || 30, ON = S.sl.on;
     var clips = S.clips.map(function (c, ci) {
       var s = clipSet(ci), t = Math.round(c.inPoint * fps) / fps, ids = [];
-      if (s.in) ids.push(s.in === 'g' ? 'in_g' : 'in_d');
-      if (s.out) ids.push(s.out === 'g' ? 'out_g' : 'out_d');
-      if (s.zoom) ids.push(s.zoom);
-      FX.forEach(function (f) { if (s.fx[f[0]]) ids.push(f[0]); });
+      ids.push(s.in === 'd' ? 'in_d' : 'in_g'); ids.push(s.out === 'd' ? 'out_d' : 'out_g');
+      if (ON.zoom && S.sl.zoom) ids.push(S.sl.zoom);
+      ['twix', 'fade', 'blur', 'flash', 'shake', 'pan'].forEach(function (k) { if (ON[k]) ids.push(k); });
       var pr = ids.map(function (id) {
         var p = PID[id];
         return { t: t, path: libPath(p), name: p.label, offset: 0, mode: p.mode, stretch: true, fit: 'ref', layerProps: p.layerProps,
           ref: { k0: p.k0, k1: p.k1, r0: LIB.r0, r1: LIB.r1, full: !!p.full }, beatNo: ci + 1 };
       });
-      return { ref: { index: c.index, name: c.name }, beats: [t], presets: pr, skipVelo: true, zoom: null, solids: [], mute: S.sl.mute === 'oui' };
+      return { ref: { index: c.index, name: c.name }, beats: [t], presets: pr, skipVelo: true, zoom: null, solids: [], mute: !!ON.mute, tile: !!ON.tile, blend: !!ON.blend };
     });
     return { style: { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 }, clips: clips, fxFollow: false };
   }
+
 
   /* ---------------- 5 · solids ---------------- */
   var SOLIDS = [
