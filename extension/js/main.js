@@ -99,7 +99,7 @@
       S.markers = r.markers;
       status('Prêt');
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ' · pas d\'audio'));
-      openStep(2); renderTL(); renderGrids(); refUI();
+      openStep(2); renderTL(); renderGrids();
     });
   };
 
@@ -246,15 +246,6 @@
     S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI();
     if (!silent && !first && added.length) toast('✦ ' + (added.length > 1 ? added.length + ' nouveaux presets : ' : 'Nouveau preset : ') + added.join(', '));
   }
-  function refUI() {
-    var w = $('ref-w'), h = $('ref-h'); w.value = S.ref.w; h.value = S.ref.h;
-    var c = S.comp, tip = $('ref-tip');
-    if (c && c.width) {
-      var same = c.width === S.ref.w && c.height === S.ref.h;
-      tip.textContent = same ? '= ta compo, rien à adapter' : '→ adaptés à ta compo ' + c.width + '×' + c.height + ' (ex. ' + S.ref.w / 2 + ',' + S.ref.h / 2 + ' → ' + c.width / 2 + ',' + c.height / 2 + ')';
-    } else tip.textContent = 'adaptés automatiquement à la taille de ta compo';
-    w.onchange = h.onchange = function () { S.ref = { w: Math.max(1, +w.value || 1080), h: Math.max(1, +h.value || 1080) }; store('ref', S.ref); refUI(); };
-  }
   function folderUI() {
     var has = !!S.folder, short = has ? S.folder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
     $('btn-folder').textContent = has ? 'Changer de dossier' : '📁 Choisir mon dossier de presets';
@@ -392,7 +383,7 @@
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
       return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip };
     });
-    return { style: style, clips: clips, ref: S.ref };
+    return { style: style, clips: clips };
   }
   function summary(plan) {
     var parts = [];
@@ -413,7 +404,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.points ? ' ' + r.points + ' point(s) adapté(s) à ta compo.' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
@@ -464,7 +455,7 @@
   loadHost(); checkUpdate(false);
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); refUI(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  syncBeatUI(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });

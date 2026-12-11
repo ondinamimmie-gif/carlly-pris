@@ -239,6 +239,26 @@ function cp_scalePoints(g, sx, sy) {
     var n = 0; for (var i = 1; i <= g.numProperties; i++) n += cp_scalePoints(g.property(i), sx, sy);
     return n;
 }
+/* Motion Tile : le Tile Center va au milieu du calque, quelle que soit la taille de l'edit.
+   Le centre d'origine du preset (ex. 540,540 = fait en 1080x1080) sert aussi à replacer
+   les autres points du même preset (centres des autres effets) au même endroit relatif. */
+function cp_fixTiles(fxList, layer) {
+    var W = layer.width, H = layer.height, ref = null, n = 0, i, k;
+    for (i = 0; i < fxList.length; i++) {
+        var e = fxList[i]; if (e.matchName !== "ADBE Tile") continue;
+        var p = null; try { p = e.property("ADBE Tile-0001"); } catch (x) { }
+        if (!p) try { p = e.property(2); } catch (x2) { }
+        if (!p) continue;
+        var old = p.numKeys > 0 ? p.keyValue(1) : p.value, dx = W / 2 - old[0], dy = H / 2 - old[1];
+        if (!ref && old[0] > 0 && old[1] > 0) ref = { w: old[0] * 2, h: old[1] * 2 };
+        if (p.numKeys > 0) for (k = 1; k <= p.numKeys; k++) { var v = p.keyValue(k); p.setValueAtKey(k, [v[0] + dx, v[1] + dy]); }
+        else p.setValue([W / 2, H / 2]);
+        n++;
+    }
+    if (ref && (Math.abs(ref.w - W) > 0.5 || Math.abs(ref.h - H) > 0.5))
+        for (i = 0; i < fxList.length; i++) if (fxList[i].matchName !== "ADBE Tile") cp_scalePoints(fxList[i], W / ref.w, H / ref.h);
+    return n;
+}
 /* FPS du clip : ceux de sa source (vidéo ou pré-compo), sinon ceux de la compo */
 function cp_clipFps(L) {
     try { if (L.source && L.source.frameRate > 0) return L.source.frameRate; } catch (e) { }
@@ -321,7 +341,7 @@ function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -409,10 +429,7 @@ function cp_apply(enc) {
                 dest.applyPreset(f); R.presets++;
                 var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
                 for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
-                if (P.ref && P.ref.w > 0 && P.ref.h > 0) {
-                    var sx = dest.width / P.ref.w, sy = dest.height / P.ref.h;
-                    if (Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6) for (j = 0; j < nl2.length; j++) R.points += cp_scalePoints(nl2[j], sx, sy);
-                }
+                R.tiles += cp_fixTiles(nl2, dest);
                 if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
                 else {
                     var span = cp_peakOnBeat(nl2, x.t, fd);

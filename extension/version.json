@@ -1,8 +1,8 @@
 {
- "version": "2.8.0",
- "notes": "Twixtor : Input Frame Rate r\u00e9gl\u00e9 tout seul sur les FPS du clip",
+ "version": "2.8.1",
+ "notes": "Motion Tile centr\u00e9 tout seul sur ton edit, plus rien \u00e0 r\u00e9gler",
  "files": {
-  "index.html": "ffde899a45ad40f9de35e9080d9091f2e4908d1e",
+  "index.html": "8a2a9ffd304f1dd0ed242a8a2021aa94dee776af",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
@@ -12,8 +12,8 @@
   "css/style.css": "da0c9b050cbb78ba712e264d34aafb8db165c58d",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "75bcbad89ac0b1092dba5c3b6b998b18719fbb24",
-  "js/main.js": "48207b9ab474e15ccbf2a63030e91a08178d32fd",
+  "js/main.js": "f6f30d0493f94f5ca581a2281fa69b38fefa46e7",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "3ff308988f70eb033c8e775f35fc241deddb6420"
+  "jsx/host.jsx": "4138b24a1a35d31e0f9e098cd7cad22b5baf10fa"
  }
 }
