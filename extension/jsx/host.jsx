@@ -239,6 +239,26 @@ function cp_scalePoints(g, sx, sy) {
     var n = 0; for (var i = 1; i <= g.numProperties; i++) n += cp_scalePoints(g.property(i), sx, sy);
     return n;
 }
+/* FPS du clip : ceux de sa source (vidéo ou pré-compo), sinon ceux de la compo */
+function cp_clipFps(L) {
+    try { if (L.source && L.source.frameRate > 0) return L.source.frameRate; } catch (e) { }
+    return L.containingComp.frameRate;
+}
+/* règle « Input: Frame Rate » de chaque Twixtor du calque sur les FPS du clip */
+function cp_twixFps(layer, fps) {
+    var fx = layer.property("ADBE Effect Parade"), n = 0, i;
+    for (i = 1; i <= fx.numProperties; i++) {
+        var e = fx.property(i);
+        if (!/twixtor/i.test(e.matchName)) continue;
+        var p = null;
+        try { p = e.property(e.matchName + "-0009"); } catch (x) { }
+        if (!p) try { p = e.property("Input: Frame Rate"); } catch (x2) { }
+        if (!p) for (var j = 1; j <= e.numProperties; j++) { try { if (/input.*frame\s*rate/i.test(e.property(j).name)) { p = e.property(j); break; } } catch (x3) { } }
+        if (!p) continue;
+        try { if (p.numKeys > 0) { while (p.numKeys > 0) p.removeKey(1); } p.setValue(fps); n++; } catch (x4) { }
+    }
+    return n;
+}
 /* le moment du pic : la clé avec la valeur la plus haute.
    Si plusieurs paramètres sont animés, chacun est ramené de 0 à 1 et on additionne : le moment le plus haut gagne. */
 function cp_peakTime(fxList) {
@@ -301,7 +321,7 @@ function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -416,6 +436,11 @@ function cp_apply(enc) {
                     }
                 }
             }
+            /* Twixtor : Input Frame Rate = FPS du clip */
+            var fps = cp_clipFps(L);
+            R.twixFps += cp_twixFps(L, fps);
+            for (var aj = 1; aj <= c.numLayers; aj++) { var al = c.layer(aj); if (cp_ours(al) && al.inPoint < L.outPoint && al.outPoint > L.inPoint) R.twixFps += cp_twixFps(al, fps); }
+            if (R.twixFps) R.fps = fps;
         }
     } catch (e) {
         c.time = prevT; app.endUndoGroup();
