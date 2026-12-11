@@ -68,7 +68,7 @@
     cp_scan: function () { return { ok: true, comp: { name: 'Comp 1', fps: 30, duration: 9, width: 1440, height: 1080 }, audio: { index: 4, name: 'Silly Watch.mp3', path: null, startTime: 0, stretch: 100, inPoint: 0, outPoint: 9 },
       clips: [{ index: 1, name: 'Pink bag dance', inPoint: 0, outPoint: 3.4 }, { index: 2, name: 'Hallway walk', inPoint: 3.4, outPoint: 6.1 }, { index: 3, name: 'Mirror', inPoint: 6.1, outPoint: 9 }], markers: [] }; },
     cp_pickFolder: function () { return { ok: true, folder: 'D:/Presets/Carlly', presets: ['beat fades', 'beat rays', 'beat shakes 1', 'carlly - twix 2', 'warp for zoom in', 'warp for zoom out'].map(function (n) { return { name: n, path: 'D:/Presets/Carlly/' + n + '.ffx' }; }) }; },
-    cp_apply: function () { return { ok: true, clips: 3, beats: 22, velo: 19, zooms: 22, presets: 9, merged: 1, missing: [] }; },
+    cp_apply: function (a) { window.__lastPlan = a; return { ok: true, clips: 3, beats: 22, velo: 19, zooms: 22, presets: 9, merged: 1, missing: [] }; },
     cp_finish: function () { return { ok: true, done: ['motion blur', 'outro', 'fondu du son'] }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; }
@@ -417,40 +417,94 @@
   }
   document.querySelectorAll('.sg').forEach(function (s) { s.onclick = function () { setStage(s.getAttribute('data-g')); }; });
 
+  /* fenêtres des zooms : clés à égale distance avant/après le beat (pic de vitesse pile sur le beat) */
+  function zoomWindows(c, beats) {
+    var fps = (S.comp && S.comp.fps) || 30, fd = 1 / fps, out = [], i;
+    var sn = function (t) { return Math.round(t * fps) / fps; };
+    beats = beats.map(sn).sort(function (a, b) { return a - b; });
+    for (i = 0; i < beats.length; i++) {
+      var b = beats[i], gp = i > 0 ? b - beats[i - 1] : b - c.inPoint, gn = i < beats.length - 1 ? beats[i + 1] - b : c.outPoint - fd - b;
+      var d = Math.round(Math.min(0.6, Math.min(gp, gn) / 2) * fps) / fps;
+      if (d < 2 * fd) continue;
+      out.push({ t: b, t0: sn(b - d), t1: sn(b + d), zin: out.length % 2 === 0 });
+    }
+    return out;
+  }
+  /* moments où l'image est zoomée : du début d'un zoom avant à la fin du zoom arrière suivant */
+  function zoomSpans(c, mv) {
+    var sp = [], i;
+    for (i = 0; i < mv.length; i++) if (mv[i].zin) sp.push([mv[i].t0, mv[i + 1] ? mv[i + 1].t1 : c.outPoint - 1 / ((S.comp && S.comp.fps) || 30)]);
+    return sp;
+  }
+  /* bouche les trous et lisse le suivi (pas de tremblement) */
+  function smoothTrack(pts) {
+    var n = pts.length, i, k, ok = pts.filter(function (p) { return p.ok; });
+    if (!ok.length) return null;
+    for (i = 0; i < n; i++) if (!pts[i].ok) {
+      var a = null, b = null;
+      for (k = i - 1; k >= 0; k--) if (pts[k].ok) { a = pts[k]; break; }
+      for (k = i + 1; k < n; k++) if (pts[k].ok) { b = pts[k]; break; }
+      if (a && b) { var u = (pts[i].t - a.t) / (b.t - a.t); pts[i].x = a.x + u * (b.x - a.x); pts[i].y = a.y + u * (b.y - a.y); }
+      else { var r = a || b; pts[i].x = r.x; pts[i].y = r.y; }
+    }
+    var med = pts.map(function (p, j) {
+      var w = pts.slice(Math.max(0, j - 1), Math.min(n, j + 2));
+      var xs = w.map(function (q) { return q.x; }).sort(function (x, y) { return x - y; }), ys = w.map(function (q) { return q.y; }).sort(function (x, y) { return x - y; });
+      return { t: p.t, x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
+    });
+    var al = 0.45, f = med.map(function (p) { return { t: p.t, x: p.x, y: p.y }; });
+    for (i = 1; i < n; i++) { f[i].x = f[i - 1].x + al * (f[i].x - f[i - 1].x); f[i].y = f[i - 1].y + al * (f[i].y - f[i - 1].y); }
+    for (i = n - 2; i >= 0; i--) { f[i].x = f[i + 1].x + al * (f[i].x - f[i + 1].x); f[i].y = f[i + 1].y + al * (f[i].y - f[i + 1].y); }
+    return f.map(function (p) { return [+p.t.toFixed(5), +p.x.toFixed(2), +p.y.toFixed(2)]; });
+  }
   /* zoom centré sur la personne : capture une image à chaque beat de zoom avant, et y trouve la personne */
   function waitFor(fn, ms, every) {
     return new Promise(function (res, rej) { var t = Date.now(); (function loop() { var v = fn(); if (v) return res(v); if (Date.now() - t > ms) return rej(new Error('délai dépassé')); setTimeout(loop, every || 150); })(); });
   }
   function analyseZoom(plan, progress) {
-    var todo = [];
-    plan.clips.forEach(function (c) { if (c.zoom) c.zoom.moves.forEach(function (m, i) { if (i % 2 === 0) todo.push(m); }); });
-    if (!todo.length) return Promise.resolve({ total: 0, found: 0 });
+    var jobs = [], fps = (S.comp && S.comp.fps) || 30, step = 2 / fps;
+    plan.clips.forEach(function (c) {
+      if (!c.zoom) return;
+      var ts = [];
+      c.zoom.spans.forEach(function (sp) { for (var t = sp[0]; t <= sp[1] + 1e-6; t += step) ts.push(+t.toFixed(5)); ts.push(+sp[1].toFixed(5)); });
+      var seen = {}; ts = ts.filter(function (t) { var k = Math.round(t * fps); if (seen[k]) return false; seen[k] = 1; return true; }).sort(function (x, y) { return x - y; });
+      jobs.push({ clip: c, times: ts });
+    });
+    if (!jobs.length) return Promise.resolve({ total: 0, found: 0 });
     return jsx('cp_zoomPrep').then(function (r) {
       if (!r.ok) throw new Error(r.err);
-      if (S.z.center !== 'auto' || !cep || !r.canGrab) return { total: todo.length, found: 0 };
+      if (S.z.center !== 'auto' || !cep || !r.canGrab) return { total: 0, found: 0 };
+      var all = []; jobs.forEach(function (j) { j.times.forEach(function (t) { all.push(t); }); });
       var dir = CPUpdate.sysPath('userData') + '/Carlly-Pris/frames', stamp = Date.now();
-      progress('◌ Capture des images…');
-      return jsx('cp_grabFrames', { dir: dir, stamp: stamp, times: todo.map(function (m) { return m.t; }) }).then(function (g) {
+      progress('◌ Capture de ' + all.length + ' images…');
+      return jsx('cp_grabFrames', { dir: dir, stamp: stamp, times: all }).then(function (g) {
         if (!g.ok) throw new Error(g.err);
-        var found = 0, i = 0, models = CPUpdate.extDir() + '/models';
+        var res = [], found = 0, i = 0, models = CPUpdate.extDir() + '/models';
         function next() {
-          if (i >= todo.length) return Promise.resolve({ total: todo.length, found: found });
+          if (i >= all.length) return Promise.resolve();
           var idx = i++, f = g.files[idx].replace(/\\/g, '/');
-          progress('◌ Je cherche la personne ' + (idx + 1) + '/' + todo.length + '…');
-          return waitFor(function () { return !window.cep.fs.stat(f).err; }, 60000).then(function () {
+          progress('◌ Suivi du visage ' + (idx + 1) + '/' + all.length + '…');
+          return waitFor(function () { return !window.cep.fs.stat(f).err; }, 90000).then(function () {
             var tries = 0;
             return (function attempt() {
               return CPFocus.find(f, models).catch(function (e) { if (++tries > 20) throw e; return new Promise(function (r2) { setTimeout(r2, 250); }).then(attempt); });
             })();
           }).then(function (p) {
-            var sx = g.w / p.w, sy = g.h / p.h;
-            todo[idx].F = [p.x * sx, p.y * sy];
-            if (p.how !== 'milieu') found++;
+            var ok = p.how === 'visage' || p.how === 'tête';
+            res[idx] = { t: all[idx], x: p.x * g.w / p.w, y: p.y * g.h / p.h, ok: ok };
+            if (ok) found++;
             try { window.cep.fs.deleteFile(f); } catch (e) { }
             return next();
           });
         }
-        return next();
+        return next().then(function () {
+          var o = 0;
+          jobs.forEach(function (j) {
+            var pts = res.slice(o, o + j.times.length); o += j.times.length;
+            j.clip.zoom.track = smoothTrack(pts);
+          });
+          return { total: all.length, found: found };
+        });
       });
     });
   }
@@ -460,7 +514,11 @@
     var clips = S.clips.map(function (c, ci) {
       var B = clipBeats(c), pr = [];
       var zb = S.z.on ? (S.place[key(ci, ZOOM)] || []).slice().sort(function (a, b) { return a - b; }) : [];
-      var zoom = zb.length ? { moves: zb.filter(function (bi) { return B[bi] !== undefined; }).map(function (bi) { return { t: B[bi], F: null }; }), size: S.z.size, infl: ZINF[S.z.curve] || 85 } : null;
+      var zoom = null;
+      if (zb.length) {
+        var mv = zoomWindows(c, zb.filter(function (bi) { return B[bi] !== undefined; }).map(function (bi) { return B[bi]; }));
+        if (mv.length) zoom = { moves: mv, size: S.z.size, infl: ZINF[S.z.curve] || 85, track: null, spans: zoomSpans(c, mv) };
+      }
       E.forEach(function (p) {
         if (p.zoom) return;
         var k = cfg(p);
@@ -494,7 +552,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (S.lastFocus && S.lastFocus.found ? ', personne trouvée ' + S.lastFocus.found + '/' + S.lastFocus.total : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);

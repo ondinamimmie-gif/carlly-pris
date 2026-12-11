@@ -355,19 +355,20 @@ function cp_velo(L, beats, v, p) {
    Le zoom est ancré sur la personne : son visage reste à sa place, tout grossit autour (jamais de bords noirs). */
 var CP_ZOOM = CP_TAG + "-zoom";
 function cp_isZoomNull(l) { return l.comment && l.comment.indexOf(CP_ZOOM) === 0; }
-/* enlève proprement les anciens nulls de zoom (remet le clip comme avant) */
+/* enlève proprement les anciens nulls de zoom / visage (remet le clip comme avant) */
 function cp_zoomReset(c) {
-    var n = 0, i, j;
-    for (i = c.numLayers; i >= 1; i--) {
+    var n = 0, i, j, W = c.width, H = c.height;
+    for (i = 1; i <= c.numLayers; i++) {
         var z = c.layer(i); if (!cp_isZoomNull(z)) continue;
-        var sc = z.property("ADBE Transform Group").property("ADBE Scale"), ps = z.property("ADBE Transform Group").property("ADBE Position");
-        var rest = ps.numKeys > 0 ? ps.keyValue(1) : ps.value;
+        var tg = z.property("ADBE Transform Group"), sc = tg.property("ADBE Scale"), ps = tg.property("ADBE Position");
+        try { ps.expression = ""; } catch (e) { }
         while (sc.numKeys > 0) sc.removeKey(1);
         while (ps.numKeys > 0) ps.removeKey(1);
-        var one = sc.value; for (j = 0; j < one.length; j++) one[j] = 100; sc.setValue(one); ps.setValue(rest);
-        for (j = 1; j <= c.numLayers; j++) { var ch = c.layer(j); try { if (ch.parent && ch.parent.index === z.index) ch.parent = null; } catch (e) { } }
-        z.remove(); n++;
+        var one = sc.value; for (j = 0; j < one.length; j++) one[j] = 100; sc.setValue(one);
+        var pv = ps.value; pv[0] = W / 2; pv[1] = H / 2; ps.setValue(pv);
+        for (j = 1; j <= c.numLayers; j++) { var ch = c.layer(j); try { if (ch.parent && ch.parent.index === z.index) ch.parent = null; } catch (e2) { } }
     }
+    for (i = c.numLayers; i >= 1; i--) if (cp_isZoomNull(c.layer(i))) { c.layer(i).remove(); n++; }
     return n;
 }
 function cp_zoomPrep() {
@@ -391,41 +392,56 @@ function cp_grabFrames(enc) {
     }
     return cp_s({ ok: true, files: files, w: c.width, h: c.height });
 }
-function cp_zoomClip(c, L, Z, R) {
+/* Z = {moves:[{t0,t1,zin}], size, infl, track:[[t,x,y],...] | null} */
+function cp_zoomClip(c, L, Z, R, ci) {
     var fd = c.frameDuration, mv = Z.moves, i;
     if (!mv || !mv.length) return;
     if (L.parent) { R.zoomSkip++; return; }
-    mv.sort(function (a, b) { return a.t - b.t; });
-    var N0 = [c.width / 2, c.height / 2];
+    var W = c.width, H = c.height;
     var nz = c.layers.addNull(c.duration);
-    nz.name = "✦ Zoom · " + L.name; nz.comment = CP_ZOOM; nz.label = 9;
+    nz.name = "✦ Zoom · " + (ci + 1) + " · " + L.name; nz.comment = CP_ZOOM; nz.label = 9;
     nz.inPoint = L.inPoint; nz.outPoint = L.outPoint; nz.moveBefore(L);
     var tg = nz.property("ADBE Transform Group"), pz = tg.property("ADBE Position"), sz = tg.property("ADBE Scale");
-    var pv = pz.value, sv = sz.value, dimP = pv.length, dimS = sv.length;
-    var P3 = function (x, y) { return dimP === 3 ? [x, y, 0] : [x, y]; }, S3 = function (s) { return dimS === 3 ? [s, s, s] : [s, s]; };
-    pz.setValue(P3(N0[0], N0[1])); sz.setValue(S3(100));
+    var pv = pz.value; pv[0] = W / 2; pv[1] = H / 2; pz.setValue(pv);
+    var sv = sz.value, S3 = function (s) { var o = []; for (var k = 0; k < sv.length; k++) o.push(s); return o; };
+    sz.setValue(S3(100));
     L.parent = nz;
-    var PL = [], SL = [], inf = Z.infl, F = null, maxD = 0.6;
+    /* taille : clés avec ease, le pic de vitesse au milieu = sur le beat */
+    var SL = [], inf = Z.infl;
     for (i = 0; i < mv.length; i++) {
-        var b = cp_snap(mv[i].t, fd);
-        var gp = i > 0 ? b - cp_snap(mv[i - 1].t, fd) : b - L.inPoint, gn = i < mv.length - 1 ? cp_snap(mv[i + 1].t, fd) - b : L.outPoint - fd - b;
-        var d = Math.min(maxD, Math.min(gp, gn) / 2);
-        d = Math.round(d / fd) * fd; if (d < 2 * fd) continue;
-        var zin = (i % 2 === 0);
-        if (zin) F = mv[i].F ? [mv[i].F[0], mv[i].F[1]] : [N0[0], N0[1]];
-        var s0 = zin ? 100 : Z.size, s1 = zin ? Z.size : 100, t0 = b - d, t1 = b + d;
-        var Np = function (s) { var k = s / 100; return P3(F[0] + k * (N0[0] - F[0]), F[1] + k * (N0[1] - F[1])); };
-        SL.push({ t: t0, v: S3(s0), i: inf, o: inf }, { t: t1, v: S3(s1), i: inf, o: inf });
-        PL.push({ t: t0, v: Np(s0), i: inf, o: inf }, { t: t1, v: Np(s1), i: inf, o: inf });
+        var m = mv[i];
+        SL.push({ t: m.t0, v: S3(m.zin ? 100 : Z.size), i: inf, o: inf }, { t: m.t1, v: S3(m.zin ? Z.size : 100), i: inf, o: inf });
         R.zooms++;
     }
-    if (!SL.length) { L.parent = null; nz.remove(); return; }
-    cp_keys(sz, SL, fd); cp_keys(pz, PL, fd);
-    /* trajectoire droite : position et taille avancent exactement ensemble -> le visage ne bouge pas */
-    var zero = dimP === 3 ? [0, 0, 0] : [0, 0];
-    for (i = 1; i <= pz.numKeys; i++) {
-        try { pz.setSpatialAutoBezierAtKey(i, false); pz.setSpatialContinuousAtKey(i, false); pz.setSpatialTangentsAtKey(i, zero, zero); } catch (e) { }
+    cp_keys(sz, SL, fd);
+    /* suivi du visage : un null qui suit le visage image par image */
+    var faceName = null;
+    if (Z.track && Z.track.length) {
+        var fn = c.layers.addNull(c.duration);
+        faceName = "✦ Visage · " + (ci + 1) + " · " + L.name;
+        fn.name = faceName; fn.comment = CP_ZOOM + "-face"; fn.label = 13;
+        fn.inPoint = L.inPoint; fn.outPoint = L.outPoint; fn.moveBefore(nz);
+        try { fn.guideLayer = true; } catch (e0) { }
+        var fp = fn.property("ADBE Transform Group").property("ADBE Position"), fv = fp.value, times = [], vals = [];
+        for (i = 0; i < Z.track.length; i++) {
+            var q = fv.slice(); q[0] = Z.track[i][1]; q[1] = Z.track[i][2];
+            times.push(Z.track[i][0]); vals.push(q);
+        }
+        fp.setValuesAtTimes(times, vals);
+        for (i = 1; i <= fp.numKeys; i++) {
+            try { fp.setInterpolationTypeAtKey(i, KeyframeInterpolationType.LINEAR, KeyframeInterpolationType.LINEAR); fp.setSpatialAutoBezierAtKey(i, true); } catch (e1) { }
+        }
+        R.tracked++;
     }
+    /* position du null de zoom : le visage glisse vers le centre à mesure que ça zoome, sans bords noirs */
+    var ex = 'var Z=' + (Z.size / 100) + ',W=thisComp.width,H=thisComp.height,C=[W/2,H/2];\n' +
+        'var s=transform.scale[0]/100;\n' +
+        (faceName ? 'var F=thisComp.layer("' + faceName.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '").transform.position;\n' : 'var F=C;\n') +
+        'var p=Z>1.0001?clamp((s-1)/(Z-1),0,1):0;\n' +
+        'var A=[F[0]+p*(C[0]-F[0]),F[1]+p*(C[1]-F[1])];\n' +
+        'A=[clamp(A[0],W-s*(W-F[0]),s*F[0]),clamp(A[1],H-s*(H-F[1]),s*F[1])];\n' +
+        '[A[0]+s*(C[0]-F[0]),A[1]+s*(C[1]-F[1])]';
+    pz.expression = ex;
     R.zoomClips++;
 }
 
@@ -434,7 +450,7 @@ function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { zoomClips: 0, zoomSkip: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { zoomClips: 0, zoomSkip: 0, tracked: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -502,7 +518,7 @@ function cp_apply(enc) {
             }
 
             /* zoom velocity */
-            if (cl.zoom) cp_zoomClip(c, L, cl.zoom, R);
+            if (cl.zoom) cp_zoomClip(c, L, cl.zoom, R, ci);
 
             /* mes presets, beat par beat */
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
