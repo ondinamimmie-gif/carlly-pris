@@ -287,70 +287,75 @@
   }
   $('btn-zall').onclick = function () { S.clips.forEach(function (c, ci) { var n = clipBeats(c).length; S.place[key(ci, ZOOM)] = Array.apply(null, Array(n)).map(function (_, i) { return i; }); }); renderZoom(); };
   $('btn-zwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.place[key(ci, ZOOM)] = []; }); renderZoom(); };
-  /* ---------------- SLIDES : bibliothèque fixe (dans l'extension), un effet par catégorie et par clip ---------------- */
-  var CATS = [['twixtor', '🌀', 'Twixtor'], ['shakes', '〰', 'Shakes'], ['zoom', '🔍', 'Zoom'], ['slides', '⇆', 'Slides'], ['panning', '↔', 'Panning'], ['cc', '🎨', 'CC'], ['fades', '◐', 'Fades']];
-  S.slib = []; S.slpick = {};
-  function loadSlib() {
-    var out = [];
-    if (cep && window.cep && window.cep.fs) {
-      var root = CPUpdate.extDir() + '/slides-lib', r = window.cep.fs.readdir(root);
-      if (!r.err) r.data.forEach(function (dir) {
-        var cat = dir.toLowerCase().replace(/[^a-z]/g, ''), p = root + '/' + dir, st = window.cep.fs.stat(p);
-        if (st.err || !st.data.isDirectory()) return;
-        var rr = window.cep.fs.readdir(p); if (rr.err) return;
-        rr.data.filter(function (n) { return /\.ffx$/i.test(n); }).sort().forEach(function (n) { out.push({ cat: cat, name: n.replace(/\.ffx$/i, ''), path: p + '/' + n }); });
-      });
-    } else if (location.hash === '#demo') {
-      [['slides', 'slide gauche'], ['slides', 'slide droite'], ['twixtor', 'twix slide'], ['shakes', 'shake doux'], ['zoom', 'zoom in'], ['cc', 'cc froid'], ['fades', 'fade blanc']].forEach(function (x) { out.push({ cat: x[0], name: x[1], path: '/lib/' + x[0] + '/' + x[1] + '.ffx' }); });
-    }
-    S.slib = out;
+  /* ---------------- SLIDES : bibliothèque fixe (dans l'extension), réglée clip par clip, comme Kaz ---------------- */
+  var LIB = window.CP_SLIB || { r0: -512, r1: 20992, presets: [] };
+  var PID = {}; LIB.presets.forEach(function (p) { PID[p.id] = p; });
+  var FX = [['twix', '🌀'], ['fade', '◐'], ['blur', '💧'], ['flash', '⚡'], ['shake', '〰'], ['pan', '↔']];
+  var ZO = [['', 'Aucun'], ['z_in', 'In'], ['z_out', 'Out'], ['z_inout', 'In→Out'], ['z_outin', 'Out→In']];
+  S.cl = {}; /* réglages par clip : {in:'g'|'d'|'', out:'g'|'d'|'', zoom:'', fx:{twix:true,...}} */
+  function loadSlib() {}
+  function clipSet(ci) {
+    var c = S.clips[ci], k = c ? c.name + '#' + ci : ci;
+    if (!S.cl[k]) S.cl[k] = { in: ci % 2 === 0 ? 'g' : 'd', out: ci % 2 === 0 ? 'g' : 'd', zoom: '', fx: {} };
+    return S.cl[k];
   }
-  function catOf(c) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === c) return CATS[i]; return [c, '✦', c]; }
+  function segBtns(kind, ci, cur, opts) { return '<div class="slseg">' + opts.map(function (o) { return '<button data-k="' + kind + '" data-c="' + ci + '" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function renderSlides() {
     if (!$('slib')) return;
     var box = $('slib'), h = '';
-    if (!S.slib.length) h = '<div class="empty">Les presets Slides ne sont pas encore dans l\'extension.<br>Envoie-les à Claude : ils arriveront ici par une mise à jour ✦</div>';
+    if (!LIB.presets.length) h = '<div class="empty">Les presets Slides ne sont pas encore dans l\'extension.</div>';
     else if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
     else {
-      var cats = CATS.map(function (c) { return c[0]; }); S.slib.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
-      var n = 0;
-      cats.forEach(function (cat) {
-        var list = S.slib.filter(function (p) { return p.cat === cat; }); if (!list.length) return;
-        var C = catOf(cat), pick = S.slpick[cat] || (S.slpick[cat] = {});
-        h += '<div class="slcat"><div class="slch"><b>' + C[1] + ' ' + C[2] + '</b><span><button class="chip mini2" data-alt="' + cat + '">Alterner</button><button class="chip ghost mini2" data-clear="' + cat + '">Vider</button></span></div>';
-        list.forEach(function (p) {
-          h += '<div class="grow"><button class="gname" data-all="' + encodeURIComponent(p.path) + '" data-cat="' + cat + '" title="Sur tous les clips">' + esc(p.name) + '</button><div class="cells">';
-          S.clips.forEach(function (c, ci) { var on = pick[ci] === p.path; if (on) n++; h += '<button class="cell' + (on ? ' on s' : '') + '" data-cat="' + cat + '" data-p="' + encodeURIComponent(p.path) + '" data-c="' + ci + '" title="Clip ' + (ci + 1) + ' · ' + esc(c.name) + '">' + (ci + 1) + '</button>'; });
-          h += '</div></div>';
-        });
-        h += '</div>';
+      var all = function (fn) { return S.clips.every(function (_, ci) { return fn(clipSet(ci)); }); };
+      var allSame = function (k) { var v = clipSet(0)[k]; return all(function (s) { return s[k] === v; }) ? v : null; };
+      /* ligne « tous les clips » */
+      h += '<div class="slclip allc"><div class="slct"><b>✦ Tous les clips</b><button class="chip mini2" id="sl-alt">Alterner G / D</button></div>' +
+        '<div class="slrow"><span class="al">Entre</span>' + segBtns('in', -1, allSame('in'), [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
+        '<div class="slrow"><span class="al">Sort</span>' + segBtns('out', -1, allSame('out'), [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
+        '<div class="slrow"><span class="al">Zoom</span>' + segBtns('zoom', -1, allSame('zoom'), ZO) + '</div>' +
+        '<div class="slfx">' + FX.map(function (f) { var on = all(function (s) { return s.fx[f[0]]; }); return '<button class="slp' + (on ? ' on' : '') + '" data-fx="' + f[0] + '" data-c="-1">' + f[1] + ' ' + PID[f[0]].label + '</button>'; }).join('') + '</div></div>';
+      S.clips.forEach(function (c, ci) {
+        var s = clipSet(ci);
+        h += '<div class="slclip"><div class="slct"><b>Clip ' + (ci + 1) + '</b><small>' + esc(c.name) + ' · ' + (c.outPoint - c.inPoint).toFixed(2) + ' s</small></div>' +
+          '<div class="slrow"><span class="al">Entre</span>' + segBtns('in', ci, s.in, [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
+          '<div class="slrow"><span class="al">Sort</span>' + segBtns('out', ci, s.out, [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
+          '<div class="slrow"><span class="al">Zoom</span>' + segBtns('zoom', ci, s.zoom, ZO) + '</div>' +
+          '<div class="slfx">' + FX.map(function (f) { return '<button class="slp' + (s.fx[f[0]] ? ' on' : '') + '" data-fx="' + f[0] + '" data-c="' + ci + '">' + f[1] + ' ' + PID[f[0]].label + '</button>'; }).join('') + '</div></div>';
       });
-      $('s3s-sum').textContent = n ? n + ' effet' + (n > 1 ? 's' : '') + ' sur ' + S.clips.length + ' clips' : 'Touche un clip pour lui donner l\'effet';
+      var n = 0; S.clips.forEach(function (_, ci) { var s = clipSet(ci); n += (s.in ? 1 : 0) + (s.out ? 1 : 0) + (s.zoom ? 1 : 0) + Object.keys(s.fx).filter(function (k) { return s.fx[k]; }).length; });
+      $('s3s-sum').textContent = S.clips.length + ' clips · ' + n + ' effets';
     }
     box.innerHTML = h;
-    box.querySelectorAll('.cell').forEach(function (el) {
-      el.onclick = function () { var cat = el.getAttribute('data-cat'), ci = +el.getAttribute('data-c'), p = decodeURIComponent(el.getAttribute('data-p')), pk = S.slpick[cat]; pk[ci] = pk[ci] === p ? null : p; renderSlides(); };
+    var each = function (ci, fn) { if (ci < 0) S.clips.forEach(function (_, i) { fn(clipSet(i)); }); else fn(clipSet(ci)); };
+    box.querySelectorAll('.slseg button').forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); each(+b.getAttribute('data-c'), function (s) { s[k] = v; }); renderSlides(); };
     });
-    box.querySelectorAll('.gname[data-all]').forEach(function (el) {
-      el.onclick = function () { var cat = el.getAttribute('data-cat'), p = decodeURIComponent(el.getAttribute('data-all')), pk = S.slpick[cat], all = S.clips.every(function (_, ci) { return pk[ci] === p; }); S.clips.forEach(function (_, ci) { pk[ci] = all ? null : p; }); renderSlides(); };
+    box.querySelectorAll('.slp[data-fx]').forEach(function (b) {
+      b.onclick = function () {
+        var f = b.getAttribute('data-fx'), ci = +b.getAttribute('data-c');
+        var on = ci < 0 ? !S.clips.every(function (_, i) { return clipSet(i).fx[f]; }) : !clipSet(ci).fx[f];
+        each(ci, function (s) { s.fx[f] = on; }); renderSlides();
+      };
     });
-    box.querySelectorAll('[data-alt]').forEach(function (el) {
-      el.onclick = function () { var cat = el.getAttribute('data-alt'), list = S.slib.filter(function (p) { return p.cat === cat; }); S.clips.forEach(function (_, ci) { S.slpick[cat][ci] = list[ci % list.length].path; }); renderSlides(); };
-    });
-    box.querySelectorAll('[data-clear]').forEach(function (el) { el.onclick = function () { S.slpick[el.getAttribute('data-clear')] = {}; renderSlides(); }; });
+    var alt = $('sl-alt'); if (alt) alt.onclick = function () { S.clips.forEach(function (_, ci) { var s = clipSet(ci), v = ci % 2 === 0 ? 'g' : 'd'; s.in = v; s.out = v; }); renderSlides(); };
     var st = '<div class="srow"><div class="srow-h"><b>Son des clips</b><span>Seule ta musique s\'entend</span></div><div class="seg">' +
       [['oui', 'Couper'], ['non', 'Garder']].map(function (o) { return '<button data-v="' + o[0] + '" class="' + (S.sl.mute === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     $('sl-style').innerHTML = st;
     $('sl-style').querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { S.sl.mute = b.getAttribute('data-v'); store('slides', S.sl); renderSlides(); }; });
   }
+  function libPath(p) { return (cep ? CPUpdate.extDir() : '.') + '/slides-lib/' + p.file; }
   function buildSlidesPlan() {
     var fps = (S.comp && S.comp.fps) || 30;
     var clips = S.clips.map(function (c, ci) {
-      var pr = [], t = Math.round(c.inPoint * fps) / fps;
-      Object.keys(S.slpick).forEach(function (cat) {
-        var p = S.slpick[cat][ci]; if (!p) return;
-        var item = S.slib.filter(function (x) { return x.path === p; })[0]; if (!item) return;
-        pr.push({ t: t, path: p, name: item.name, offset: 0, mode: cat === 'twixtor' ? 'clip' : 'adjust', stretch: true, fit: 'clip', beatNo: ci + 1 });
+      var s = clipSet(ci), t = Math.round(c.inPoint * fps) / fps, ids = [];
+      if (s.in) ids.push(s.in === 'g' ? 'in_g' : 'in_d');
+      if (s.out) ids.push(s.out === 'g' ? 'out_g' : 'out_d');
+      if (s.zoom) ids.push(s.zoom);
+      FX.forEach(function (f) { if (s.fx[f[0]]) ids.push(f[0]); });
+      var pr = ids.map(function (id) {
+        var p = PID[id];
+        return { t: t, path: libPath(p), name: p.label, offset: 0, mode: p.mode, stretch: true, fit: 'ref', layerProps: p.layerProps,
+          ref: { k0: p.k0, k1: p.k1, r0: LIB.r0, r1: LIB.r1, full: !!p.full }, beatNo: ci + 1 };
       });
       return { ref: { index: c.index, name: c.name }, beats: [t], presets: pr, skipVelo: true, zoom: null, solids: [], mute: S.sl.mute === 'oui' };
     });

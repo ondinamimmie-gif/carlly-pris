@@ -420,3 +420,17 @@ body.tab-slides .foot{color:#16302A}
 body.tab-slides .stages .sg{background:rgba(22,48,34,.7)}
 body.tab-slides .st p{color:#D3EBD9}body.tab-slides .step.ok .st p{color:#C9F0D2}
 body.tab-slides .mode small{color:#D3EBD9}body.tab-slides .hint,body.tab-slides .srow-h span{color:#C6DDCD}
+
+/* v4.4 : Slides comme Kaz */
+.slclip{border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:9px;margin-bottom:7px}
+body.tab-slides .slclip{background:rgba(6,14,10,.55)}
+.slclip.allc{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,143,200,.25) inset}
+.slct{display:flex;align-items:baseline;gap:7px;margin-bottom:6px}
+.slct b{font-size:12px}.slct small{font-size:9.5px;color:var(--ink3);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slct .chip{margin-left:auto}
+.slrow{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.slrow .al{min-width:36px;font-size:10px}
+.slrow .slseg{flex:1}
+.slrow .slseg button{font-size:9.5px;padding:5px 1px}
+.slfx{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.slfx .slp{font-size:10px;padding:5px 8px}

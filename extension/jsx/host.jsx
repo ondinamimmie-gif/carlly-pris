@@ -664,7 +664,10 @@ function cp_apply(enc) {
                 if (!f.exists) { R.missing.push(x.name); continue; }
                 var dest = L, j, T1 = L.outPoint;
                 for (j = 0; j < B.length; j++) if (B[j] > x.t + fd * 0.5) { T1 = B[j]; break; }
-                if (x.fit === 'clip') { x.t = cp_snap(L.inPoint, fd); T1 = cp_snap(L.outPoint, fd); x.stretch = true; }
+                if (x.fit === 'clip' || x.fit === 'ref') { x.t = cp_snap(L.inPoint, fd); T1 = cp_snap(L.outPoint, fd); x.stretch = true; }
+                /* preset qui anime le calque lui-même (ex. opacité du fade) : on vide d'abord ces clés sur la durée du clip */
+                var lprops = [];
+                if (x.layerProps) for (j = 0; j < x.layerProps.length; j++) { var lp = L.property("ADBE Transform Group").property(x.layerProps[j]); if (lp) { cp_clearKeys(lp, L.inPoint - fd, L.outPoint + fd); lprops.push(lp); } }
                 var start = x.t;
                 if (x.mode === 'adjust') {
                     var endT = Math.max(start + 2 * fd, T1);
@@ -681,7 +684,8 @@ function cp_apply(enc) {
                 var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
                 for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
                 R.tiles += cp_fixTiles(nl2, dest);
-                if (x.fit === 'clip') R.fitted += cp_stretch(nl2, x.t, T1, null, true);
+                if (x.fit === 'ref') R.fitted += cp_fitRef(lprops.length ? lprops : nl2, x.t, T1, x.ref);
+                else if (x.fit === 'clip') R.fitted += cp_stretch(nl2, x.t, T1, null, true);
                 else if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
                 else {
                     var span = cp_peakOnBeat(nl2, x.t, fd);
@@ -696,7 +700,7 @@ function cp_apply(enc) {
                     fxp = dest.property("ADBE Effect Parade");
                     for (j = fxp.numProperties; j > before.length; j--) {
                         var ne = fxp.property(j), old = null, q;
-                        if (x.fit !== 'clip') for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
+                        if (x.fit !== 'clip' && x.fit !== 'ref') for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
                         if (old) {
                             if (!cleared[old.matchName]) { cp_clearKeys(old, L.inPoint, L.outPoint); cleared[old.matchName] = 1; }
                             cp_copyKeys(ne, old); ne.remove(); R.merged++;
