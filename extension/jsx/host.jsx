@@ -264,18 +264,31 @@ function cp_clipFps(L) {
     try { if (L.source && L.source.frameRate > 0) return L.source.frameRate; } catch (e) { }
     return L.containingComp.frameRate;
 }
-/* règle « Input: Frame Rate » de chaque Twixtor du calque sur les FPS du clip */
+/* cherche un paramètre par son nom affiché (dans les groupes aussi) */
+function cp_findByName(g, re) {
+    for (var i = 1; i <= g.numProperties; i++) {
+        var p = g.property(i), nm = "";
+        try { nm = p.name; } catch (e) { }
+        if (re.test(nm)) return p;
+        if (p.propertyType !== PropertyType.PROPERTY) { var r = cp_findByName(p, re); if (r) return r; }
+    }
+    return null;
+}
+function cp_setStatic(p, v) {
+    if (!p) return false;
+    try { while (p.numKeys > 0) p.removeKey(1); } catch (e) { }
+    try { p.setValue(v); return true; } catch (e2) { return false; }
+}
+/* chaque Twixtor du calque : décoche « In FPS is Out FPS », puis « Input: Frame Rate » = FPS du clip */
 function cp_twixFps(layer, fps) {
     var fx = layer.property("ADBE Effect Parade"), n = 0, i;
     for (i = 1; i <= fx.numProperties; i++) {
         var e = fx.property(i);
-        if (!/twixtor/i.test(e.matchName)) continue;
-        var p = null;
-        try { p = e.property(e.matchName + "-0009"); } catch (x) { }
-        if (!p) try { p = e.property("Input: Frame Rate"); } catch (x2) { }
-        if (!p) for (var j = 1; j <= e.numProperties; j++) { try { if (/input.*frame\s*rate/i.test(e.property(j).name)) { p = e.property(j); break; } } catch (x3) { } }
-        if (!p) continue;
-        try { if (p.numKeys > 0) { while (p.numKeys > 0) p.removeKey(1); } p.setValue(fps); n++; } catch (x4) { }
+        if (!/twixtor/i.test(e.matchName) && !/twixtor/i.test(e.name)) continue;
+        cp_setStatic(cp_findByName(e, /in\s*fps\s*is\s*out\s*fps/i), 0);
+        var p = cp_findByName(e, /input\s*:?\s*frame\s*rate/i);
+        if (!p) try { p = e.property(e.matchName + "-0009"); } catch (x) { }
+        if (cp_setStatic(p, fps)) n++;
     }
     return n;
 }
