@@ -1,6 +1,6 @@
 {
- "version": "2.3.1",
- "notes": "Textes r\u00e9par\u00e9s : titres lisibles, plus rien de coup\u00e9",
+ "version": "2.3.2",
+ "notes": "Textes r\u00e9par\u00e9s + mises \u00e0 jour instantan\u00e9es (plus d'attente de 5 min)",
  "files": {
   "index.html": "90fdd41e33c42a8e6d85dc75026a8f28e9327dd1",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -12,7 +12,7 @@
   "css/style.css": "dfa50697a4f5ab9b648d50aebf83770f67cb6175",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/main.js": "4b7ec5801d4590d5adb7bc3afa2159e274c82ee3",
-  "js/update.js": "29baef2ac64cf2d5b40585ac31894b1968d95430",
+  "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
   "jsx/host.jsx": "0b017e7da89309c111767448a839f48382c63c0a"
  }
 }
