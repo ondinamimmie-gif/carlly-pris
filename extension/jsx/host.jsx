@@ -43,7 +43,8 @@ function cp_scan() {
         var i, l, sel = c.selectedLayers, clips = [], A = null;
         for (i = 0; i < sel.length; i++) { if (!A && cp_isAudio(sel[i])) A = sel[i]; if (cp_isClip(sel[i])) clips.push(sel[i]); }
         if (!A) for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { A = c.layer(i); break; }
-        if (!clips.length) for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i));
+        /* 1 seul clip sélectionné (souvent laissé par AE) = on prend TOUS les clips ; 2+ sélectionnés = seulement ceux-là */
+        if (clips.length < 2) { clips = []; for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i)); }
         if (!clips.length) return cp_err("Aucun clip vidéo dans la compo.");
         clips.sort(function (a, b) { return a.inPoint - b.inPoint; });
         var out = [];
@@ -58,7 +59,7 @@ function cp_scan() {
         if ((!mk || mk.numKeys === 0) && c.markerProperty) mk = c.markerProperty;
         if (mk) for (i = 1; i <= mk.numKeys; i++) markers.push(mk.keyTime(i));
         return cp_s({ ok: true, comp: { name: c.name, fps: c.frameRate, duration: c.duration, width: c.width, height: c.height },
-            audio: audio, clips: out, markers: markers, partial: sel.length > 0 });
+            audio: audio, clips: out, markers: markers, partial: out.length > 1 && clips.length < c.numLayers && sel.length > 1 });
     } catch (e) { return cp_err(e.toString()); }
 }
 
@@ -726,10 +727,11 @@ function cp_apply(enc) {
             if (R.twixFps) R.fps = fps;
         }
     } catch (e) {
-        c.time = prevT; app.endUndoGroup();
+        c.time = prevT; try { var ds = c.selectedLayers, dl = []; for (var dq = 0; dq < ds.length; dq++) dl.push(ds[dq]); for (dq = 0; dq < dl.length; dq++) dl[dq].selected = false; } catch (eds) { }
+    app.endUndoGroup();
         return cp_err("Erreur : " + e.toString() + (e.line ? " (ligne " + e.line + ")" : ""));
     }
-    c.time = prevT;
+    c.time = prevT; try { var ds2 = c.selectedLayers, dl2 = []; for (var dq2 = 0; dq2 < ds2.length; dq2++) dl2.push(ds2[dq2]); for (dq2 = 0; dq2 < dl2.length; dq2++) dl2[dq2].selected = false; } catch (eds2) { }
     app.endUndoGroup();
     R.ok = true;
     return cp_s(R);

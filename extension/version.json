@@ -1,6 +1,6 @@
 {
- "version": "4.7.0",
- "notes": "Slides comme Kaz : c\u00f4t\u00e9 par clip + \u00ab What goes on \u00bb (interrupteurs pour tous les clips) avec tes presets",
+ "version": "4.7.1",
+ "notes": "Slides : tous les clips de la compo, m\u00eame si un clip est s\u00e9lectionn\u00e9",
  "files": {
   "index.html": "a605ba5836ea007baf1a4478772c01350c209d0c",
   "slides-lib/manifest.js": "69a5aa962fb304eaf3d5e2cb5617071b7cba36e0",
@@ -37,6 +37,6 @@
   "js/graphs.js": "45725ac11a91ee23288d4f1c610e50b184fa2e15",
   "js/main.js": "0e9fb7adbd888030cc5087fd5e0a42e92904bdae",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "0a5a0784a17e2266824b0c830076e07d174a8864"
+  "jsx/host.jsx": "b43b2e2559a370d8985a012cf2772547e6204a72"
  }
 }
