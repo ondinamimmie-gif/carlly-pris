@@ -291,7 +291,7 @@
   var LIB = window.CP_SLIB || { r0: -512, r1: 20992, presets: [] };
   var PID = {}; LIB.presets.forEach(function (p) { PID[p.id] = p; });
   var FX = [['twix', '🌀'], ['fade', '◐'], ['blur', '💧'], ['flash', '⚡'], ['shake', '〰'], ['pan', '↔']];
-  var ZO = [['', 'Aucun'], ['z_in', 'In'], ['z_out', 'Out'], ['z_inout', 'In→Out'], ['z_outin', 'Out→In']];
+  var ZO = [['z_in', 'In'], ['z_out', 'Out'], ['z_inout', 'In→Out'], ['z_outin', 'Out→In']];
   S.cl = {}; /* réglages par clip : {in:'g'|'d'|'', out:'g'|'d'|'', zoom:'', fx:{twix:true,...}} */
   function loadSlib() {}
   function clipSet(ci) {
@@ -300,44 +300,43 @@
     return S.cl[k];
   }
   function segBtns(kind, ci, cur, opts) { return '<div class="slseg">' + opts.map(function (o) { return '<button data-k="' + kind + '" data-c="' + ci + '" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  function mmss(t) { var s = Math.floor(t + 1e-6); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function renderSlides() {
     if (!$('slib')) return;
-    var box = $('slib'), h = '';
-    if (!LIB.presets.length) h = '<div class="empty">Les presets Slides ne sont pas encore dans l\'extension.</div>';
-    else if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
+    /* --- tableau « comme Kaz » : Entre par / Sort par --- */
+    var t = $('sl-table'), h = '';
+    if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
     else {
-      var all = function (fn) { return S.clips.every(function (_, ci) { return fn(clipSet(ci)); }); };
-      var allSame = function (k) { var v = clipSet(0)[k]; return all(function (s) { return s[k] === v; }) ? v : null; };
-      /* ligne « tous les clips » */
-      h += '<div class="slclip allc"><div class="slct"><b>✦ Tous les clips</b><button class="chip mini2" id="sl-alt">Alterner G / D</button></div>' +
-        '<div class="slrow"><span class="al">Entre</span>' + segBtns('in', -1, allSame('in'), [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
-        '<div class="slrow"><span class="al">Sort</span>' + segBtns('out', -1, allSame('out'), [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
-        '<div class="slrow"><span class="al">Zoom</span>' + segBtns('zoom', -1, allSame('zoom'), ZO) + '</div>' +
-        '<div class="slfx">' + FX.map(function (f) { var on = all(function (s) { return s.fx[f[0]]; }); return '<button class="slp' + (on ? ' on' : '') + '" data-fx="' + f[0] + '" data-c="-1">' + f[1] + ' ' + PID[f[0]].label + '</button>'; }).join('') + '</div></div>';
+      h += '<div class="kh"><span></span><span>Entre par</span><span>Sort par</span></div>';
       S.clips.forEach(function (c, ci) {
         var s = clipSet(ci);
-        h += '<div class="slclip"><div class="slct"><b>Clip ' + (ci + 1) + '</b><small>' + esc(c.name) + ' · ' + (c.outPoint - c.inPoint).toFixed(2) + ' s</small></div>' +
-          '<div class="slrow"><span class="al">Entre</span>' + segBtns('in', ci, s.in, [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
-          '<div class="slrow"><span class="al">Sort</span>' + segBtns('out', ci, s.out, [['g', 'Gauche'], ['d', 'Droite'], ['', '—']]) + '</div>' +
+        h += '<div class="kr"><span class="kn"><b>Clip ' + (ci + 1) + '</b><i>' + mmss(c.inPoint) + '</i></span>' +
+          segBtns('in', ci, s.in, [['g', 'Gauche'], ['d', 'Droite']]) + segBtns('out', ci, s.out, [['g', 'Gauche'], ['d', 'Droite']]) + '</div>';
+      });
+      $('s3s-sum').textContent = S.clips.length + ' clips · ' + S.clips.map(function (_, ci) { return clipSet(ci).in === 'g' ? '←' : '→'; }).join('');
+    }
+    t.innerHTML = h;
+    /* --- ce qui va dessus : zoom + effets à cocher, clip par clip --- */
+    var box = $('slib'); h = '';
+    if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
+    else {
+      var n = 0;
+      S.clips.forEach(function (c, ci) {
+        var s = clipSet(ci);
+        n += (s.zoom ? 1 : 0) + Object.keys(s.fx).filter(function (k) { return s.fx[k]; }).length;
+        h += '<div class="slclip"><div class="slct"><b>Clip ' + (ci + 1) + '</b><small>' + esc(c.name) + ' · ' + mmss(c.inPoint) + '</small></div>' +
           '<div class="slrow"><span class="al">Zoom</span>' + segBtns('zoom', ci, s.zoom, ZO) + '</div>' +
           '<div class="slfx">' + FX.map(function (f) { return '<button class="slp' + (s.fx[f[0]] ? ' on' : '') + '" data-fx="' + f[0] + '" data-c="' + ci + '">' + f[1] + ' ' + PID[f[0]].label + '</button>'; }).join('') + '</div></div>';
       });
-      var n = 0; S.clips.forEach(function (_, ci) { var s = clipSet(ci); n += (s.in ? 1 : 0) + (s.out ? 1 : 0) + (s.zoom ? 1 : 0) + Object.keys(s.fx).filter(function (k) { return s.fx[k]; }).length; });
-      $('s3s-sum').textContent = S.clips.length + ' clips · ' + n + ' effets';
+      $('s4s-sum').textContent = n ? n + ' effet' + (n > 1 ? 's' : '') + ' sur ' + S.clips.length + ' clips' : 'Zoom et effets, clip par clip';
     }
     box.innerHTML = h;
-    var each = function (ci, fn) { if (ci < 0) S.clips.forEach(function (_, i) { fn(clipSet(i)); }); else fn(clipSet(ci)); };
-    box.querySelectorAll('.slseg button').forEach(function (b) {
-      b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); each(+b.getAttribute('data-c'), function (s) { s[k] = v; }); renderSlides(); };
+    document.querySelectorAll('#sl-table .slseg button, #slib .slseg button').forEach(function (b) {
+      b.onclick = function () { var s = clipSet(+b.getAttribute('data-c')), k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); s[k] = (k === 'zoom' && s[k] === v) ? '' : v; renderSlides(); };
     });
     box.querySelectorAll('.slp[data-fx]').forEach(function (b) {
-      b.onclick = function () {
-        var f = b.getAttribute('data-fx'), ci = +b.getAttribute('data-c');
-        var on = ci < 0 ? !S.clips.every(function (_, i) { return clipSet(i).fx[f]; }) : !clipSet(ci).fx[f];
-        each(ci, function (s) { s.fx[f] = on; }); renderSlides();
-      };
+      b.onclick = function () { var s = clipSet(+b.getAttribute('data-c')), f = b.getAttribute('data-fx'); s.fx[f] = !s.fx[f]; renderSlides(); };
     });
-    var alt = $('sl-alt'); if (alt) alt.onclick = function () { S.clips.forEach(function (_, ci) { var s = clipSet(ci), v = ci % 2 === 0 ? 'g' : 'd'; s.in = v; s.out = v; }); renderSlides(); };
     var st = '<div class="srow"><div class="srow-h"><b>Son des clips</b><span>Seule ta musique s\'entend</span></div><div class="seg">' +
       [['oui', 'Couper'], ['non', 'Garder']].map(function (o) { return '<button data-v="' + o[0] + '" class="' + (S.sl.mute === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     $('sl-style').innerHTML = st;
@@ -755,7 +754,7 @@
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
       document.body.classList.toggle('tab-slides', t === 'slides');
-      if (t !== 'graphs') { S.tab = t; setStage(S.stage); renderSlides(); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = t === 'slides' ? '5' : '6'; }
+      if (t !== 'graphs') { S.tab = t; setStage(S.stage); renderSlides(); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
   });

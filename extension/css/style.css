@@ -434,3 +434,14 @@ body.tab-slides .slclip{background:rgba(6,14,10,.55)}
 .slrow .slseg button{font-size:9.5px;padding:5px 1px}
 .slfx{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .slfx .slp{font-size:10px;padding:5px 8px}
+
+/* v4.5 : tableau slides façon Kaz */
+.kt{display:flex;flex-direction:column;gap:5px}
+.kh,.kr{display:grid;grid-template-columns:72px 1fr 1fr;gap:7px;align-items:center}
+.kh span{font-size:10px;color:var(--ink3);text-align:center;padding-bottom:2px;border-bottom:1px solid var(--line)}
+body.tab-slides .kh span{color:#D3EBD9}
+.kn b{font-size:12px;font-weight:700}.kn i{font-style:normal;font-family:"JBM",monospace;font-size:9.5px;color:var(--ink3);margin-left:5px}
+body.tab-slides .kn i{color:#C6DDCD}
+.kr .slseg{background:rgba(6,14,10,.6);border-color:var(--line2)}
+.kr .slseg button{padding:7px 2px;font-size:10.5px}
+.kr .slseg button.on{background:linear-gradient(100deg,#FF7AB8,#E95BC9);color:#fff;box-shadow:0 0 10px var(--pink-glow)}
