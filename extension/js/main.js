@@ -31,7 +31,7 @@
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
-    z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto' }),
+    z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
     stage: 'fx'
   };
 
@@ -292,10 +292,12 @@
       '<div class="cbody"><div class="cname">Zoom velocity <span class="ztag">comme le tuto</span></div>' +
       '<div class="zrow"><span class="al">Zoom</span><label class="off-in"><input type="number" min="105" max="250" value="' + z.size + '">%</label>' + seg('curve', [['douce', 'Doux'], ['normale', 'Normal'], ['seche', 'Sec']]) + '</div>' +
       '<div class="zrow"><span class="al">Centré</span>' + seg('center', [['auto', '✦ Sur la personne'], ['mid', 'Milieu']]) + '</div>' +
+      (z.center === 'auto' ? '<div class="zrow"><span class="al">Vers le centre</span>' + seg('pull', [[0, 'Non'], [30, 'Un peu'], [60, 'Moyen'], [100, 'À fond']]) + '</div>' +
+        '<div class="zrow"><span class="al">Tes effets</span>' + seg('fx', [['oui', '✦ Centrés sur le visage'], ['non', 'Au milieu']]) + '</div>' : '') +
       '<div class="stx zx">Zoom avant · arrière · avant… le pic de vitesse pile sur le beat</div></div>';
     d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderZoom(); };
     d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderZoom(); };
-    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { z[b.getAttribute('data-k')] = b.getAttribute('data-v'); store('zoom', z); renderZoom(); }; });
+    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); z[k] = k === 'pull' ? +v : v; store('zoom', z); renderZoom(); }; });
     return d;
   }
   function anchorUI(p, c) {
@@ -432,9 +434,28 @@
   }
   /* moments où l'image est zoomée : du début d'un zoom avant à la fin du zoom arrière suivant */
   function zoomSpans(c, mv) {
-    var sp = [], i;
-    for (i = 0; i < mv.length; i++) if (mv[i].zin) sp.push([mv[i].t0, mv[i + 1] ? mv[i + 1].t1 : c.outPoint - 1 / ((S.comp && S.comp.fps) || 30)]);
-    return sp;
+    /* on suit le visage sur tout le clip : le zoom ET tes effets peuvent s'y caler à n'importe quel beat */
+    return [[c.inPoint, c.outPoint - 1 / ((S.comp && S.comp.fps) || 30)]];
+  }
+  /* suit UNE seule personne : au départ le plus grand visage du plan, puis le visage le plus proche d'une image à l'autre ;
+     tout point qui saute trop loin est ignoré (rempli ensuite par interpolation) */
+  function chooseSubject(frames, W, H) {
+    var big = [];
+    frames.forEach(function (f) { if (f.cands.length) { var b = f.cands.slice().sort(function (a, c) { return c.size * c.score - a.size * a.score; })[0]; big.push(b); } });
+    var out = frames.map(function (f) { return { t: f.t, x: 0, y: 0, ok: false }; });
+    if (!big.length && !frames.some(function (f) { return f.head; })) return out;
+    var med = function (arr, k) { var v = arr.map(function (q) { return q[k]; }).sort(function (a, b) { return a - b; }); return v[Math.floor(v.length / 2)]; };
+    var ref = big.length ? { x: med(big, 'x'), y: med(big, 'y'), size: med(big, 'size') } : { x: W / 2, y: H / 3, size: W / 6 };
+    var prev = { x: ref.x, y: ref.y }, maxJump = Math.max(ref.size * 1.2, W * 0.08);
+    frames.forEach(function (f, i) {
+      var best = null, bd = 1e9;
+      f.cands.forEach(function (q) { var d = Math.hypot(q.x - prev.x, q.y - prev.y); if (d < bd) { bd = d; best = q; } });
+      if (best && bd <= maxJump) { out[i] = { t: f.t, x: best.x, y: best.y, ok: true }; prev = best; return; }
+      if (f.head) { var dh = Math.hypot(f.head.x - prev.x, f.head.y - prev.y); if (dh <= maxJump) { out[i] = { t: f.t, x: f.head.x, y: f.head.y, ok: true }; prev = f.head; } }
+    });
+    /* garde-fou final : rien en dehors de l'image */
+    out.forEach(function (q) { q.x = Math.max(0, Math.min(W, q.x)); q.y = Math.max(0, Math.min(H, q.y)); });
+    return out;
   }
   /* bouche les trous et lisse le suivi (pas de tremblement) */
   function smoothTrack(pts) {
@@ -452,7 +473,7 @@
       var xs = w.map(function (q) { return q.x; }).sort(function (x, y) { return x - y; }), ys = w.map(function (q) { return q.y; }).sort(function (x, y) { return x - y; });
       return { t: p.t, x: xs[Math.floor(xs.length / 2)], y: ys[Math.floor(ys.length / 2)] };
     });
-    var al = 0.45, f = med.map(function (p) { return { t: p.t, x: p.x, y: p.y }; });
+    var al = 0.3, f = med.map(function (p) { return { t: p.t, x: p.x, y: p.y }; });
     for (i = 1; i < n; i++) { f[i].x = f[i - 1].x + al * (f[i].x - f[i - 1].x); f[i].y = f[i - 1].y + al * (f[i].y - f[i - 1].y); }
     for (i = n - 2; i >= 0; i--) { f[i].x = f[i + 1].x + al * (f[i].x - f[i + 1].x); f[i].y = f[i + 1].y + al * (f[i].y - f[i + 1].y); }
     return f.map(function (p) { return [+p.t.toFixed(5), +p.x.toFixed(2), +p.y.toFixed(2)]; });
@@ -490,17 +511,18 @@
               return CPFocus.find(f, models).catch(function (e) { if (++tries > 20) throw e; return new Promise(function (r2) { setTimeout(r2, 250); }).then(attempt); });
             })();
           }).then(function (p) {
-            var ok = p.how === 'visage' || p.how === 'tête';
-            res[idx] = { t: all[idx], x: p.x * g.w / p.w, y: p.y * g.h / p.h, ok: ok };
-            if (ok) found++;
+            var kx = g.w / p.w, ky = g.h / p.h;
+            res[idx] = { t: all[idx], cands: (p.cands || []).map(function (q) { return { x: q.x * kx, y: q.y * ky, size: q.size * kx, score: q.score }; }),
+              head: p.head ? { x: p.head.x * kx, y: p.head.y * ky } : null };
             try { window.cep.fs.deleteFile(f); } catch (e) { }
             return next();
           });
         }
-        return next().then(function () {
+        return next().then(function () { return jsx('cp_restoreLayers'); }, function (e) { return jsx('cp_restoreLayers').then(function () { throw e; }); }).then(function () {
           var o = 0;
           jobs.forEach(function (j) {
-            var pts = res.slice(o, o + j.times.length); o += j.times.length;
+            var pts = chooseSubject(res.slice(o, o + j.times.length), g.w, g.h); o += j.times.length;
+            pts.forEach(function (q) { if (q.ok) found++; });
             j.clip.zoom.track = smoothTrack(pts);
           });
           return { total: all.length, found: found };
@@ -517,7 +539,7 @@
       var zoom = null;
       if (zb.length) {
         var mv = zoomWindows(c, zb.filter(function (bi) { return B[bi] !== undefined; }).map(function (bi) { return B[bi]; }));
-        if (mv.length) zoom = { moves: mv, size: S.z.size, infl: ZINF[S.z.curve] || 85, track: null, spans: zoomSpans(c, mv) };
+        if (mv.length) zoom = { moves: mv, size: S.z.size, infl: ZINF[S.z.curve] || 85, pull: (S.z.pull == null ? 30 : S.z.pull) / 100, track: null, spans: zoomSpans(c, mv) };
       }
       E.forEach(function (p) {
         if (p.zoom) return;
@@ -527,7 +549,7 @@
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
       return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom };
     });
-    return { style: style, clips: clips };
+    return { style: style, clips: clips, fxFollow: S.z.on && S.z.center === 'auto' && S.z.fx !== 'non' };
   }
   function summary(plan) {
     var parts = [];
@@ -552,7 +574,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);

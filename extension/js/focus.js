@@ -89,8 +89,12 @@ window.CPFocus = (function () {
             c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
             hm.detect(c).then(function (r) {
-              var p = pick(r, c.width, c.height);
-              res({ x: p.x / s, y: p.y / s, how: p.how, w: img.width, h: img.height });
+              var p = pick(r, c.width, c.height), cands = [];
+              (r.face || []).forEach(function (fc) { if (fc.score >= 0.45) cands.push({ x: (fc.box[0] + fc.box[2] / 2) / s, y: (fc.box[1] + fc.box[3] / 2) / s, size: Math.max(fc.box[2], fc.box[3]) / s, score: fc.score }); });
+              var head = null, b = r.body && r.body[0];
+              if (b && b.score > 0.25) { var hp = b.keypoints.filter(function (k) { return k.score > 0.3 && /nose|Eye/.test(k.part); });
+                if (hp.length) head = { x: hp.reduce(function (a, k) { return a + k.position[0]; }, 0) / hp.length / s, y: hp.reduce(function (a, k) { return a + k.position[1]; }, 0) / hp.length / s }; }
+              res({ x: p.x / s, y: p.y / s, how: p.how, w: img.width, h: img.height, cands: cands, head: head });
             }).catch(rej);
           };
           img.onerror = function () { rej(new Error('image illisible')); };

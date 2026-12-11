@@ -1,6 +1,6 @@
 {
- "version": "3.2.0",
- "notes": "Zoom avec vrai suivi du visage image par image (null Visage), le visage glisse au centre pendant le zoom",
+ "version": "3.3.0",
+ "notes": "Suivi verrouill\u00e9 sur une personne, zoom plus doux, tes effets centr\u00e9s sur le visage",
  "files": {
   "index.html": "9c4efb964b914564dc61f945e41381ed73aee5bc",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -18,9 +18,9 @@
   "css/style.css": "1fdeea0ec05db0a2229c83b24457df99973bde1a",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "75bcbad89ac0b1092dba5c3b6b998b18719fbb24",
-  "js/focus.js": "eca11bda0afcc3ad06620f45ed90e73b794a96e8",
-  "js/main.js": "89a67d3248bdc354bd831557cda5a065dfc4f5d2",
+  "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
+  "js/main.js": "5fb01669af44b09dc19c27938edf7de8e43013b9",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "9c5991169cb30c164bb982265c47214cae73471e"
+  "jsx/host.jsx": "1bb71252b9f9918f8c969a43ca22e3d3333a5ae6"
  }
 }
