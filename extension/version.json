@@ -1,6 +1,6 @@
 {
- "version": "2.1.0",
- "notes": "Mises \u00e0 jour automatiques",
+ "version": "2.1.1",
+ "notes": "Test de mise \u00e0 jour : reflet anim\u00e9 sur le titre",
  "files": {
   "index.html": "f2e5250f47c0557d9ad31d1f884ae38241e3b10f",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -9,7 +9,7 @@
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
   "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
-  "css/style.css": "b52ea75b5bdf061b0919ed2b1edcd1eae9472075",
+  "css/style.css": "35657edb60a7cfbfc57b1f93ff72b84d4773f310",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/main.js": "a5e541bd1c37faadbf92e4df4d3609f0b071fcd0",
   "js/update.js": "d62e8353ac60b0ddc1da8675ffb2ee5854cc2ad9",

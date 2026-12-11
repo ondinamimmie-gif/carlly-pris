@@ -198,3 +198,6 @@ h2{font-size:13.5px;font-weight:600}h2 small{font-weight:400;color:var(--ink3);f
 .upd:disabled{animation:none;opacity:.8}
 @keyframes glow{to{box-shadow:0 0 4px var(--pink-glow)}}
 #ver{cursor:pointer;color:var(--sage)}
+/* v2.1.1 : reflet animé sur le titre */
+h1 em{background:linear-gradient(90deg,var(--sage),var(--pink),var(--sage));background-size:200% 100%;-webkit-background-clip:text;color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
