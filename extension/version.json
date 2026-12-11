@@ -1,19 +1,26 @@
 {
- "version": "2.8.2",
- "notes": "Twixtor : d\u00e9coche In FPS is Out FPS et met les FPS de chaque clip",
+ "version": "3.0.0",
+ "notes": "Zoom velocity fa\u00e7on tuto, centr\u00e9 automatiquement sur la personne, pic de vitesse sur le beat",
  "files": {
-  "index.html": "8a2a9ffd304f1dd0ed242a8a2021aa94dee776af",
+  "index.html": "6040133344ad0b07b060394f5db0fb10e8547899",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
+  "models/blazeface.bin": "3151355fcffc6ba51a90992d207fa7aa0e4f3faa",
+  "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
+  "models/movenet-lightning.bin": "662cb280dd328e2d4dd9c3638ef84e1169497f17",
+  "models/movenet-lightning.json": "7b16c0b8d1d2c52c90debc3e7cfeba6cfa5111f1",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
   "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
-  "css/style.css": "da0c9b050cbb78ba712e264d34aafb8db165c58d",
+  "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
+  "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
+  "css/style.css": "2376da6a38064f98fa644551bacc72f1883708c2",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "75bcbad89ac0b1092dba5c3b6b998b18719fbb24",
-  "js/main.js": "f6f30d0493f94f5ca581a2281fa69b38fefa46e7",
+  "js/focus.js": "eca11bda0afcc3ad06620f45ed90e73b794a96e8",
+  "js/main.js": "4e206196edb740be96781e3d91b33a954efac0cb",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "3b0714f3aea9deef548801d64d01d1d8365915d4"
+  "jsx/host.jsx": "4834b675f393887753dddc7f56fca91a3e80ddc6"
  }
 }

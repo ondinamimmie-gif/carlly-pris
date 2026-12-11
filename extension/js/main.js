@@ -31,7 +31,7 @@
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
-    ref: load('ref', { w: 1080, h: 1080 }),
+    z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto' }),
     stage: 'fx'
   };
 
@@ -190,13 +190,16 @@
 
   /* ---------------- 4 · mes effets ---------------- */
   var HUES = [['#9DD4AA', '#3E7A52'], ['#FF8FC8', '#8C2A5E'], ['#B9E3C2', '#FF8FC8'], ['#FFB3D9', '#4E8F64'], ['#7FC495', '#1E3A2A'], ['#FF6FB7', '#2A1520']];
-  function cfg(p) { var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
-  function enabled() { return S.presets.filter(function (p) { return cfg(p).on; }); }
+  var ZOOM = { name: 'Zoom velocity', path: '__zoom__', zoom: true };
+  var ZINF = { douce: 70, normale: 85, seche: 95 };
+  function cfg(p) { if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false }; var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
+  function enabled() { return (S.z.on ? [ZOOM] : []).concat(S.presets.filter(function (p) { return cfg(p).on; })); }
   function initials(n) { return n.replace(/[^a-z0-9 ]/gi, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
   function renderCards() {
     var box = $('cards');
-    if (!S.presets.length) { box.innerHTML = '<div class="empty">Ajoute ton dossier de presets .ffx pour les voir ici ✦</div>'; return; }
     box.innerHTML = '';
+    box.appendChild(zoomCard());
+    if (!S.presets.length) { var em = document.createElement('div'); em.className = 'empty'; em.textContent = 'Ajoute ton dossier de presets .ffx pour les voir ici ✦'; box.appendChild(em); renderCardsSum(); return; }
     S.presets.forEach(function (p, i) {
       var c = cfg(p), hu = HUES[i % HUES.length], d = document.createElement('div');
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
@@ -253,6 +256,20 @@
     $('folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.presets.length + ' preset' + (S.presets.length > 1 ? 's' : '') + ' · <span class="live">● se met à jour tout seul</span>'
       : 'Choisis le dossier où tu ranges tes .ffx. <b>Une seule fois</b> : ensuite, ajoute tes presets dans ce dossier et ils apparaissent ici tout seuls.';
   }
+  function zoomCard() {
+    var z = S.z, d = document.createElement('div');
+    d.className = 'card zcard' + (z.on ? ' on' : '');
+    var seg = function (k, opts) { return '<div class="mini">' + opts.map(function (o) { return '<button data-k="' + k + '" data-v="' + o[0] + '" class="' + (z[k] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+    d.innerHTML = '<div class="thumb ztb"><span class="badge">' + (z.on ? 'On' : 'Off') + '</span>🔍</div>' +
+      '<div class="cbody"><div class="cname">Zoom velocity <span class="ztag">comme le tuto</span></div>' +
+      '<div class="zrow"><span class="al">Zoom</span><label class="off-in"><input type="number" min="105" max="250" value="' + z.size + '">%</label>' + seg('curve', [['douce', 'Doux'], ['normale', 'Normal'], ['seche', 'Sec']]) + '</div>' +
+      '<div class="zrow"><span class="al">Centré</span>' + seg('center', [['auto', '✦ Sur la personne'], ['mid', 'Milieu']]) + '</div>' +
+      '<div class="stx zx">Zoom avant · arrière · avant… le pic de vitesse pile sur le beat</div></div>';
+    d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderCards(); renderGrids(); };
+    d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderCards(); };
+    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { z[b.getAttribute('data-k')] = b.getAttribute('data-v'); store('zoom', z); renderCards(); }; });
+    return d;
+  }
   function anchorUI(p, c) {
     var k = p.keys || { n: 0, peak: 0 }, h = '<div class="anc"><span class="al">🎯 Clé la plus haute sur le beat</span>';
     if (k.n > 1 && k.peak) {
@@ -280,6 +297,7 @@
     S.sug = {};
     S.clips.forEach(function (c, ci) {
       var n = clipBeats(c).length, used = {}; if (!n) return;
+      S.sug[key(ci, ZOOM)] = Array.apply(null, Array(n)).map(function (_, i) { return i; }); /* zoom : tous les beats */
       S.presets.forEach(function (p, r) {
         var i = Math.floor(n * frac(r * 0.618 + ci * 0.29 + S.seed * 0.377 + 0.13)), g = 0;
         while (used[i] && g < n) { i = (i + 1) % n; g++; }
@@ -310,10 +328,10 @@
       var h = '<h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
       if (!B.length) { g.innerHTML = h + '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p>'; box.appendChild(g); return; }
       E.forEach(function (p) {
-        var k = key(ci, p), on = S.place[k] || [], sg = S.sug[k] || [], clip = cfg(p).mode === 'clip';
-        h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '" title="Clique : ' + esc(p.name) + ' sur tous les beats de ce clip (re-clique pour enlever)">' + esc(p.name) + '</button><div class="cells">';
+        var k = key(ci, p), on = S.place[k] || [], sg = S.sug[k] || [], clip = cfg(p).mode === 'clip' ? ' p' : p.zoom ? ' z' : '';
+        h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '" title="Clique : ' + esc(p.name) + ' sur tous les beats de ce clip (re-clique pour enlever)">' + (p.zoom ? '🔍 ' : '') + esc(p.name) + '</button><div class="cells">';
         B.forEach(function (_, bi) {
-          h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on' + (clip ? ' p' : '') : '') + (sg.indexOf(bi) >= 0 ? ' sug' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>';
+          h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on' + clip : '') + (sg.indexOf(bi) >= 0 ? ' sug' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>';
         });
         h += '</div></div>';
       });
@@ -371,23 +389,64 @@
   }
   document.querySelectorAll('.sg').forEach(function (s) { s.onclick = function () { setStage(s.getAttribute('data-g')); }; });
 
+  /* zoom centré sur la personne : capture une image à chaque beat de zoom avant, et y trouve la personne */
+  function waitFor(fn, ms, every) {
+    return new Promise(function (res, rej) { var t = Date.now(); (function loop() { var v = fn(); if (v) return res(v); if (Date.now() - t > ms) return rej(new Error('délai dépassé')); setTimeout(loop, every || 150); })(); });
+  }
+  function analyseZoom(plan, progress) {
+    var todo = [];
+    plan.clips.forEach(function (c) { if (c.zoom) c.zoom.moves.forEach(function (m, i) { if (i % 2 === 0) todo.push(m); }); });
+    if (!todo.length) return Promise.resolve({ total: 0, found: 0 });
+    return jsx('cp_zoomPrep').then(function (r) {
+      if (!r.ok) throw new Error(r.err);
+      if (S.z.center !== 'auto' || !cep || !r.canGrab) return { total: todo.length, found: 0 };
+      var dir = CPUpdate.sysPath('userData') + '/Carlly-Pris/frames', stamp = Date.now();
+      progress('◌ Capture des images…');
+      return jsx('cp_grabFrames', { dir: dir, stamp: stamp, times: todo.map(function (m) { return m.t; }) }).then(function (g) {
+        if (!g.ok) throw new Error(g.err);
+        var found = 0, i = 0, models = CPUpdate.extDir() + '/models';
+        function next() {
+          if (i >= todo.length) return Promise.resolve({ total: todo.length, found: found });
+          var idx = i++, f = g.files[idx].replace(/\\/g, '/');
+          progress('◌ Je cherche la personne ' + (idx + 1) + '/' + todo.length + '…');
+          return waitFor(function () { return !window.cep.fs.stat(f).err; }, 60000).then(function () {
+            var tries = 0;
+            return (function attempt() {
+              return CPFocus.find(f, models).catch(function (e) { if (++tries > 20) throw e; return new Promise(function (r2) { setTimeout(r2, 250); }).then(attempt); });
+            })();
+          }).then(function (p) {
+            var sx = g.w / p.w, sy = g.h / p.h;
+            todo[idx].F = [p.x * sx, p.y * sy];
+            if (p.how !== 'milieu') found++;
+            try { window.cep.fs.deleteFile(f); } catch (e) { }
+            return next();
+          });
+        }
+        return next();
+      });
+    });
+  }
   function buildPlan() {
     var E = enabled();
     var style = { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 };
     var clips = S.clips.map(function (c, ci) {
       var B = clipBeats(c), pr = [];
+      var zb = S.z.on ? (S.place[key(ci, ZOOM)] || []).slice().sort(function (a, b) { return a - b; }) : [];
+      var zoom = zb.length ? { moves: zb.filter(function (bi) { return B[bi] !== undefined; }).map(function (bi) { return { t: B[bi], F: null }; }), size: S.z.size, infl: ZINF[S.z.curve] || 85 } : null;
       E.forEach(function (p) {
+        if (p.zoom) return;
         var k = cfg(p);
         (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
       });
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
-      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip };
+      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom };
     });
     return { style: style, clips: clips };
   }
   function summary(plan) {
     var parts = [];
-    var n = 0; plan.clips.forEach(function (c) { n += c.presets.length; }); if (n) parts.push('✦ ' + n + ' de tes effets');
+    var n = 0, z = 0; plan.clips.forEach(function (c) { n += c.presets.length; if (c.zoom) z += c.zoom.moves.length; });
+    if (z) parts.push('🔍 ' + z + ' zooms'); if (n) parts.push('✦ ' + n + ' de tes effets');
     return plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ' · ' + (parts.join(', ') || 'aucun effet placé');
   }
 
@@ -397,18 +456,22 @@
       if (!S.comp) { openStep(1); return toast('Étape 1 : utilise ta compo ouverte.', true); }
       if (!S.beats.length) { openStep(2); return toast('Étape 2 : il faut des beats.', true); }
       var plan = buildPlan();
-      btn.disabled = true; btn.textContent = '◌ Ajout des effets…'; status('Ajout…', 'busy');
+      btn.disabled = true; status('Ajout…', 'busy');
       var t0 = Date.now();
+      analyseZoom(plan, function (msg) { btn.textContent = msg; }).then(function (info) {
+      btn.textContent = '◌ Ajout des effets…';
+      S.lastFocus = info;
       jsx('cp_apply', plan).then(function (r) {
         btn.disabled = false;
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (S.lastFocus && S.lastFocus.found ? ', personne trouvée ' + S.lastFocus.found + '/' + S.lastFocus.total : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
       });
+      }).catch(function (err) { btn.disabled = false; setStage('fx'); fail({ err: 'Analyse : ' + (err && err.message || err) }); });
     } else if (S.stage === 'fin') {
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
       jsx('cp_finish', { motionBlur: S.fin.mb, grade: S.fin.grade ? S.fin.grade.path : null, outro: S.fin.outro ? 0.6 : 0, audioFade: S.fin.audioFade ? 1.5 : 0, audio: S.audio ? { index: S.audio.index, name: S.audio.name } : null }).then(function (r) {

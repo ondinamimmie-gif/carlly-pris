@@ -349,12 +349,92 @@ function cp_velo(L, beats, v, p) {
     return pts.length - 2;
 }
 
+/* ================= ZOOM VELOCITY (façon tuto) =================
+   Un null « ✦ Zoom » par clip, le clip est rattaché dessus.
+   Beats choisis : zoom avant, zoom arrière, zoom avant… ; le pic de vitesse tombe pile sur le beat.
+   Le zoom est ancré sur la personne : son visage reste à sa place, tout grossit autour (jamais de bords noirs). */
+var CP_ZOOM = CP_TAG + "-zoom";
+function cp_isZoomNull(l) { return l.comment && l.comment.indexOf(CP_ZOOM) === 0; }
+/* enlève proprement les anciens nulls de zoom (remet le clip comme avant) */
+function cp_zoomReset(c) {
+    var n = 0, i, j;
+    for (i = c.numLayers; i >= 1; i--) {
+        var z = c.layer(i); if (!cp_isZoomNull(z)) continue;
+        var sc = z.property("ADBE Transform Group").property("ADBE Scale"), ps = z.property("ADBE Transform Group").property("ADBE Position");
+        var rest = ps.numKeys > 0 ? ps.keyValue(1) : ps.value;
+        while (sc.numKeys > 0) sc.removeKey(1);
+        while (ps.numKeys > 0) ps.removeKey(1);
+        var one = sc.value; for (j = 0; j < one.length; j++) one[j] = 100; sc.setValue(one); ps.setValue(rest);
+        for (j = 1; j <= c.numLayers; j++) { var ch = c.layer(j); try { if (ch.parent && ch.parent.index === z.index) ch.parent = null; } catch (e) { } }
+        z.remove(); n++;
+    }
+    return n;
+}
+function cp_zoomPrep() {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    app.beginUndoGroup("Carlly - Pris : zoom (préparation)");
+    var n = cp_zoomReset(c);
+    app.endUndoGroup();
+    return cp_s({ ok: true, removed: n, canGrab: typeof c.saveFrameToPng === 'function', w: c.width, h: c.height });
+}
+/* capture des images de la compo aux moments demandés (pour trouver la personne) */
+function cp_grabFrames(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    if (typeof c.saveFrameToPng !== 'function') return cp_err("Ta version d'After Effects ne permet pas de capturer les images.");
+    var P = cp_dec(enc), fo = new Folder(P.dir), files = [], i;
+    if (!fo.exists) fo.create();
+    for (i = 0; i < P.times.length; i++) {
+        var f = new File(P.dir + "/cp_" + P.stamp + "_" + i + ".png");
+        if (f.exists) f.remove();
+        c.saveFrameToPng(P.times[i], f);
+        files.push(f.fsName);
+    }
+    return cp_s({ ok: true, files: files, w: c.width, h: c.height });
+}
+function cp_zoomClip(c, L, Z, R) {
+    var fd = c.frameDuration, mv = Z.moves, i;
+    if (!mv || !mv.length) return;
+    if (L.parent) { R.zoomSkip++; return; }
+    mv.sort(function (a, b) { return a.t - b.t; });
+    var N0 = [c.width / 2, c.height / 2];
+    var nz = c.layers.addNull(c.duration);
+    nz.name = "✦ Zoom · " + L.name; nz.comment = CP_ZOOM; nz.label = 9;
+    nz.inPoint = L.inPoint; nz.outPoint = L.outPoint; nz.moveBefore(L);
+    var tg = nz.property("ADBE Transform Group"), pz = tg.property("ADBE Position"), sz = tg.property("ADBE Scale");
+    var pv = pz.value, sv = sz.value, dimP = pv.length, dimS = sv.length;
+    var P3 = function (x, y) { return dimP === 3 ? [x, y, 0] : [x, y]; }, S3 = function (s) { return dimS === 3 ? [s, s, s] : [s, s]; };
+    pz.setValue(P3(N0[0], N0[1])); sz.setValue(S3(100));
+    L.parent = nz;
+    var PL = [], SL = [], inf = Z.infl, F = null, maxD = 0.6;
+    for (i = 0; i < mv.length; i++) {
+        var b = cp_snap(mv[i].t, fd);
+        var gp = i > 0 ? b - cp_snap(mv[i - 1].t, fd) : b - L.inPoint, gn = i < mv.length - 1 ? cp_snap(mv[i + 1].t, fd) - b : L.outPoint - fd - b;
+        var d = Math.min(maxD, Math.min(gp, gn) / 2);
+        d = Math.round(d / fd) * fd; if (d < 2 * fd) continue;
+        var zin = (i % 2 === 0);
+        if (zin) F = mv[i].F ? [mv[i].F[0], mv[i].F[1]] : [N0[0], N0[1]];
+        var s0 = zin ? 100 : Z.size, s1 = zin ? Z.size : 100, t0 = b - d, t1 = b + d;
+        var Np = function (s) { var k = s / 100; return P3(F[0] + k * (N0[0] - F[0]), F[1] + k * (N0[1] - F[1])); };
+        SL.push({ t: t0, v: S3(s0), i: inf, o: inf }, { t: t1, v: S3(s1), i: inf, o: inf });
+        PL.push({ t: t0, v: Np(s0), i: inf, o: inf }, { t: t1, v: Np(s1), i: inf, o: inf });
+        R.zooms++;
+    }
+    if (!SL.length) { L.parent = null; nz.remove(); return; }
+    cp_keys(sz, SL, fd); cp_keys(pz, PL, fd);
+    /* trajectoire droite : position et taille avancent exactement ensemble -> le visage ne bouge pas */
+    var zero = dimP === 3 ? [0, 0, 0] : [0, 0];
+    for (i = 1; i <= pz.numKeys; i++) {
+        try { pz.setSpatialAutoBezierAtKey(i, false); pz.setSpatialContinuousAtKey(i, false); pz.setSpatialTangentsAtKey(i, zero, zero); } catch (e) { }
+    }
+    R.zoomClips++;
+}
+
 /* ---------- 3+4 · Tout appliquer ---------- */
 function cp_apply(enc) {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
-    var R = { clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
+    var R = { zoomClips: 0, zoomSkip: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
@@ -420,6 +500,9 @@ function cp_apply(enc) {
                     cp_keys(cp_prop(gb, ["ADBE Gaussian Blur 2-0001"], 1), bl, fd);
                 }
             }
+
+            /* zoom velocity */
+            if (cl.zoom) cp_zoomClip(c, L, cl.zoom, R);
 
             /* mes presets, beat par beat */
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
@@ -538,6 +621,7 @@ function cp_takeBack() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
     var i, j, n = 0;
     app.beginUndoGroup("Carlly - Pris : retirer");
+    n += cp_zoomReset(c);
     for (i = c.numLayers; i >= 1; i--) { var l = c.layer(i); if (cp_ours(l)) { l.remove(); n++; } }
     for (i = 1; i <= c.numLayers; i++) {
         var L = c.layer(i);

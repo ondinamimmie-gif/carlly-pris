@@ -254,3 +254,16 @@ button.gname:hover{color:var(--sage)}
 .ref input{width:52px;background:var(--card2);border:1px solid var(--line2);border-radius:7px;color:var(--ink);font-family:"JBM",monospace;font-size:10.5px;padding:3px;text-align:center}
 .ref input:focus{outline:none;border-color:var(--sage)}
 .ref small{flex-basis:100%;color:var(--sage);font-size:9.5px}
+
+/* v3.0 : zoom velocity */
+.zcard{grid-column:span 2}
+.zcard.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset,0 8px 24px -14px var(--pink-glow)}
+.zcard.on .badge{background:var(--pink);color:#3A0D24}
+.ztb{height:46px;font-size:22px;background:linear-gradient(120deg,var(--sage) 0%,#CFE9C9 40%,var(--pink) 100%)}
+.ztag{font-size:9px;font-weight:600;color:#3A0D24;background:var(--pink);padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:1px}
+.zrow{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.zrow .al{min-width:44px}
+.zrow .mini{flex:1;min-width:150px}
+.zrow .off-in input{width:44px}
+.zx{color:var(--sage)}
+.cell.on.z{background:linear-gradient(160deg,var(--sage),var(--pink));border-color:var(--pink);color:#2A0E1E;box-shadow:0 0 10px var(--pink-glow)}
