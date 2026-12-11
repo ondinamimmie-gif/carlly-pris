@@ -337,3 +337,19 @@ body.tab-graphs{padding-bottom:20px}
 #gsvg.dragging{cursor:grabbing}
 #gsvg .h,#gsvg .hz{pointer-events:none}
 #gsvg .curve,#gsvg .arm{pointer-events:none}
+
+/* v4.0 : onglet Slides */
+body:not(.tab-slides) .only-slides{display:none}
+body.tab-slides .only-velo{display:none}
+.mode em{background:var(--pink)}
+.sltab{display:flex;flex-direction:column;gap:5px}
+.slh,.slr{display:grid;grid-template-columns:minmax(64px,1fr) 1.15fr 1.15fr;gap:6px;align-items:center}
+.slh span{font-size:9.5px;color:var(--ink3);text-align:center}
+.sln b{font-size:11px;display:block}.sln small{font-size:9px;color:var(--ink3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slseg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px}
+.slseg button{flex:1;border:none;background:none;color:var(--ink3);font-size:10px;font-weight:600;padding:6px 2px;border-radius:7px}
+.slseg button.on{background:linear-gradient(100deg,var(--pink),var(--pink-d));color:#3A0D24;box-shadow:0 0 8px var(--pink-glow)}
+.slfx{display:flex;flex-wrap:wrap;gap:6px}
+.slp{border:1px solid var(--line2);background:var(--bg);color:var(--ink2);font-size:10.5px;font-weight:500;padding:7px 10px;border-radius:99px}
+.slp.on{background:var(--sage-bg);border-color:var(--sage);color:var(--ink)}
+.slp.on::before{content:"✓ ";color:var(--sage)}

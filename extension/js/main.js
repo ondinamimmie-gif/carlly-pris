@@ -31,6 +31,8 @@
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
+    sl: load('slides', { dur: 'normal', blur: 'normal', fade: 'normal', flash: 'normal', mirror: 'oui', mute: 'oui', fx: [] }),
+    sides: {}, tab: 'velo',
     z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
     stage: 'fx'
   };
@@ -100,7 +102,7 @@
       S.markers = r.markers;
       status('Prêt');
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ' · pas d\'audio'));
-      openStep(2); renderTL(); renderGrids(); renderZoom(); renderSolids();
+      openStep(2); renderTL(); renderGrids(); renderZoom(); renderSolids(); renderSlides();
     });
   };
 
@@ -123,7 +125,7 @@
     S.beats = times.map(snap).filter(function (t) { var k = t.toFixed(4); if (seen[k]) return false; seen[k] = 1; return true; }).sort(function (a, b) { return a - b; });
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
-    okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(3);
+    okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(S.tab === 'slides' ? 's3' : 3);
     renderTL(); renderGrids(); renderZoom(); renderSolids(); status('Prêt');
   }
   $('btn-beats').onclick = function () {
@@ -246,7 +248,7 @@
     var changed = list.length !== S.presets.length || added.length;
     if (!changed) return;
     var first = !S.presets.length;
-    S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI();
+    S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI(); renderSlides();
     if (!silent && !first && added.length) toast('✦ ' + (added.length > 1 ? added.length + ' nouveaux presets : ' : 'Nouveau preset : ') + added.join(', '));
   }
   function folderUI() {
@@ -285,6 +287,60 @@
   }
   $('btn-zall').onclick = function () { S.clips.forEach(function (c, ci) { var n = clipBeats(c).length; S.place[key(ci, ZOOM)] = Array.apply(null, Array(n)).map(function (_, i) { return i; }); }); renderZoom(); };
   $('btn-zwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.place[key(ci, ZOOM)] = []; }); renderZoom(); };
+  /* ---------------- SLIDES ---------------- */
+  var SLV = { dur: { court: [4, 4], normal: [6, 6], long: [9, 9] }, blur: { off: 0, soft: 180, normal: 360, heavy: 720 }, fade: { off: 0, light: 50, normal: 100 }, flash: { off: 0, soft: 80, normal: 150 } };
+  var SLROWS = [
+    ['dur', 'Vitesse du slide', 'Combien d\'images pour entrer et sortir', [['court', 'Rapide'], ['normal', 'Normal'], ['long', 'Lent']]],
+    ['blur', 'Flou de mouvement', 'Le flou quand ça glisse', [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['heavy', 'Heavy']]],
+    ['fade', 'Fondu', 'Transparent quand il entre et sort', [['off', 'Off'], ['light', 'Light'], ['normal', 'Normal']]],
+    ['flash', 'Flash', 'Luminosité qui monte à l\'entrée et à la sortie', [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal']]],
+    ['mirror', 'Bords miroir', 'Pas de vide sur les côtés pendant le slide (Motion Tile)', [['oui', 'Oui'], ['non', 'Non']]],
+    ['mute', 'Son des clips', 'Seule ta musique s\'entend', [['oui', 'Couper'], ['non', 'Garder']]]
+  ];
+  function sideOf(ci) { var c = S.clips[ci], k = c ? c.name + '#' + ci : ci; if (!S.sides[k]) S.sides[k] = ci % 2 === 0 ? { i: 'l', o: 'l' } : { i: 'r', o: 'r' }; return S.sides[k]; }
+  function renderSlides() {
+    if (!$('sl-table')) return;
+    var t = $('sl-table');
+    if (!S.clips.length) t.innerHTML = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
+    else {
+      var h = '<div class="slh"><span></span><span>Entre par</span><span>Sort par</span></div>';
+      S.clips.forEach(function (c, ci) {
+        var sd = sideOf(ci), sg = function (w, v, lab) { return '<button data-c="' + ci + '" data-w="' + w + '" data-v="' + v + '" class="' + (sd[w] === v ? 'on' : '') + '">' + lab + '</button>'; };
+        h += '<div class="slr"><span class="sln"><b>Clip ' + (ci + 1) + '</b><small>' + esc(c.name) + '</small></span><div class="slseg">' + sg('i', 'l', 'Gauche') + sg('i', 'r', 'Droite') + '</div><div class="slseg">' + sg('o', 'l', 'Gauche') + sg('o', 'r', 'Droite') + '</div></div>';
+      });
+      t.innerHTML = h;
+      t.querySelectorAll('.slseg button').forEach(function (b) { b.onclick = function () { sideOf(+b.getAttribute('data-c'))[b.getAttribute('data-w')] = b.getAttribute('data-v'); renderSlides(); }; });
+      $('s3s-sum').textContent = S.clips.length + ' clips · ' + S.clips.map(function (c, ci) { var s = sideOf(ci); return (s.i === 'l' ? '←' : '→'); }).join('');
+    }
+    var st = '';
+    SLROWS.forEach(function (r) {
+      st += '<div class="srow"><div class="srow-h"><b>' + r[1] + '</b><span>' + r[2] + '</span></div><div class="seg">' + r[3].map(function (o) { return '<button data-k="' + r[0] + '" data-v="' + o[0] + '" class="' + (o[0] === 'off' ? 'off ' : '') + (S.sl[r[0]] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    });
+    $('sl-style').innerHTML = st;
+    $('sl-style').querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { S.sl[b.getAttribute('data-k')] = b.getAttribute('data-v'); store('slides', S.sl); renderSlides(); }; });
+    var fx = $('sl-fx');
+    if (!S.presets.length) fx.innerHTML = '<div class="empty">Choisis ton dossier de presets dans l\'onglet Velo (étape 4).</div>';
+    else {
+      fx.innerHTML = S.presets.map(function (p) { return '<button class="slp' + (S.sl.fx.indexOf(p.path) >= 0 ? ' on' : '') + '" data-p="' + encodeURIComponent(p.path) + '">' + esc(p.name) + '</button>'; }).join('');
+      fx.querySelectorAll('.slp').forEach(function (b) { b.onclick = function () { var p = decodeURIComponent(b.getAttribute('data-p')), i = S.sl.fx.indexOf(p); if (i >= 0) S.sl.fx.splice(i, 1); else S.sl.fx.push(p); store('slides', S.sl); renderSlides(); }; });
+      $('s5s-sum').textContent = S.sl.fx.length ? S.sl.fx.length + ' preset' + (S.sl.fx.length > 1 ? 's' : '') + ' à chaque slide' : 'Aucun effet (optionnel)';
+    }
+  }
+  function setAllSides(fn) { S.clips.forEach(function (c, ci) { var s = sideOf(ci), v = fn(ci); s.i = v; s.o = v; }); renderSlides(); }
+  $('sl-alt').onclick = function () { setAllSides(function (ci) { return ci % 2 === 0 ? 'l' : 'r'; }); };
+  $('sl-left').onclick = function () { setAllSides(function () { return 'l'; }); };
+  $('sl-right').onclick = function () { setAllSides(function () { return 'r'; }); };
+  function buildSlidesPlan() {
+    var sv = S.sl, d = SLV.dur[sv.dur] || [6, 6];
+    var clips = S.clips.map(function (c, ci) {
+      var sd = sideOf(ci), pr = [], fps = (S.comp && S.comp.fps) || 30, t = Math.round(c.inPoint * fps) / fps;
+      S.presets.forEach(function (p) { if (sv.fx.indexOf(p.path) < 0) return; var k = cfg(p); pr.push({ t: t, path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: 1 }); });
+      return { ref: { index: c.index, name: c.name }, beats: clipBeats(c).concat(clipBeats(c).indexOf(t) < 0 ? [t] : []), presets: pr, skipVelo: true, zoom: null, solids: [],
+        slide: { inSide: sd.i, outSide: sd.o, dIn: d[0], dOut: d[1], blur: SLV.blur[sv.blur], fade: SLV.fade[sv.fade], flash: SLV.flash[sv.flash], mirror: sv.mirror === 'oui', mute: sv.mute === 'oui' } };
+    });
+    return { style: { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 }, clips: clips, fxFollow: false };
+  }
+
   /* ---------------- 5 · solids ---------------- */
   var SOLIDS = [
     { path: '__sol_rl__', kind: 'rl', name: 'Droite → Gauche', desc: 'Moitié droite l\'image avant le beat, puis moitié gauche', pic: '<i class="sp r"></i><b>→</b><i class="sp l"></i>' },
@@ -452,7 +508,7 @@
     var order = ['fx', 'fin', 'exp'], gi = order.indexOf(g);
     document.querySelectorAll('.sg').forEach(function (s) { var i = order.indexOf(s.getAttribute('data-g')); s.className = 'sg' + (i < gi ? ' ok' : i === gi ? ' on' : ''); });
     var b = $('btn-main'); b.classList.remove('done');
-    b.textContent = g === 'fx' ? '✦ Ajouter les effets' : g === 'fin' ? '✦ Ajouter les finitions' : '⇪ Exporter';
+    b.textContent = g === 'fx' ? (S.tab === 'slides' ? '⇆ Faire les slides' : '✦ Ajouter les effets') : g === 'fin' ? '✦ Ajouter les finitions' : '⇪ Exporter';
     $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 6).' : 'Ajoute ta compo à la file de rendu.';
     if (g === 'fin') openStep(6);
   }
@@ -599,7 +655,8 @@
   function summary(plan) {
     var parts = [];
     var n = 0, z = 0; plan.clips.forEach(function (c) { n += c.presets.length; if (c.zoom) z += c.zoom.moves.length; });
-    var so = 0; plan.clips.forEach(function (c) { so += (c.solids || []).length; });
+    var so = 0, sli = 0; plan.clips.forEach(function (c) { so += (c.solids || []).length; if (c.slide) sli++; });
+    if (sli) parts.push('⇆ ' + sli + ' clips qui glissent, un sur chaque beat');
     if (z) parts.push('🔍 ' + z + ' zooms'); if (n) parts.push('✦ ' + n + ' de tes effets'); if (so) parts.push('⬜ ' + so + ' solids');
     return plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ' · ' + (parts.join(', ') || 'aucun effet placé');
   }
@@ -609,18 +666,18 @@
     if (S.stage === 'fx') {
       if (!S.comp) { openStep(1); return toast('Étape 1 : utilise ta compo ouverte.', true); }
       if (!S.beats.length) { openStep(2); return toast('Étape 2 : il faut des beats.', true); }
-      var plan = buildPlan();
+      var plan = S.tab === 'slides' ? buildSlidesPlan() : buildPlan();
       btn.disabled = true; status('Ajout…', 'busy');
       var t0 = Date.now();
       analyseZoom(plan, function (msg) { btn.textContent = msg; }).then(function (info) {
-      btn.textContent = '◌ Ajout des effets…';
+      btn.textContent = S.tab === 'slides' ? '◌ Je fais les slides…' : '◌ Ajout des effets…';
       S.lastFocus = info;
       jsx('cp_apply', plan).then(function (r) {
         btn.disabled = false;
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.slides ? ' ⇆ ' + r.slides + ' clip(s) qui glissent.' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
@@ -677,13 +734,15 @@
       var t = b.getAttribute('data-tab');
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
+      document.body.classList.toggle('tab-slides', t === 'slides');
+      if (t !== 'graphs') { S.tab = t; setStage(S.stage); renderSlides(); }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
   });
   window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc };
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); renderZoom(); renderSolids(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  syncBeatUI(); renderZoom(); renderSolids(); renderSlides(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });
