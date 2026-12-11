@@ -1,8 +1,8 @@
 {
- "version": "4.1.0",
- "notes": "Onglet Slides : biblioth\u00e8que fixe, un effet par clip, \u00e9tir\u00e9 sur toute la dur\u00e9e du clip",
+ "version": "4.2.0",
+ "notes": "Onglet Slides : d\u00e9cor prairie futuriste anim\u00e9, fondu entre les onglets",
  "files": {
-  "index.html": "74286fd468e2e68602f8d06eb66746c6938e7e8e",
+  "index.html": "007ea22d79075be7b591a3f72bc39dda14eef3eb",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "models/blazeface.bin": "3151355fcffc6ba51a90992d207fa7aa0e4f3faa",
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
@@ -15,7 +15,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "6dafc247d0d7dcefe9945dc0773add46ea2e9ab1",
+  "css/style.css": "0ac147b3c3441b933c841d3f95f2e0043ff2dae4",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",

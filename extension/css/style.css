@@ -361,3 +361,34 @@ body.tab-slides .only-velo{display:none}
 .chip.mini2{font-size:9.5px;padding:4px 8px;margin-left:4px}
 .cell.on.s{background:linear-gradient(160deg,var(--pink),var(--sage));border-color:var(--pink);color:#2A0E1E;box-shadow:0 0 10px var(--pink-glow)}
 .cell.on.s::before{display:none}
+
+/* v4.2 : décors par onglet (fondu) */
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+.sc{position:absolute;inset:0;transition:opacity .9s ease;opacity:0}
+.sc-velo{opacity:1}
+.sc-velo .aura{position:absolute}
+body.tab-slides .sc-velo{opacity:0}
+body.tab-slides .sc-slides{opacity:1}
+.sc-slides svg{position:absolute;inset:0;width:100%;height:100%}
+.sc-slides .hl{animation:gridmove 4s linear infinite}
+@keyframes gridmove{0%{transform:translateY(456px) scaleY(1);opacity:0}10%{opacity:.5}100%{transform:translateY(820px);opacity:1}}
+.sc-slides .hl{transform-origin:200px 0}
+.sc-slides .fly{animation:fly 8s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(14px,-22px);opacity:.35}}
+.sc-slides .grass{animation:sway 6s ease-in-out infinite alternate;transform-origin:200px 800px}
+@keyframes sway{from{transform:skewX(-1.2deg)}to{transform:skewX(1.2deg)}}
+.sc-slides .stars{animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.6}to{opacity:1}}
+/* cartes en verre dépoli sur la prairie */
+body,.step,.card,.pill,.mode,.dock,.where,.slcat,.empty{transition:background .9s ease,border-color .9s ease,box-shadow .9s ease}
+body.tab-slides{background:#07110C}
+body.tab-slides .step,body.tab-slides .mode,body.tab-slides .pill{background:rgba(10,22,16,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(157,212,170,.18)}
+body.tab-slides .step.open{background:linear-gradient(180deg,rgba(20,40,30,.66),rgba(10,22,16,.6))}
+body.tab-slides .step.active{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,143,200,.3) inset,0 10px 34px -12px var(--pink-glow)}
+body.tab-slides .step.active .sn{background:var(--pink);border-color:var(--pink);color:#3A0D24;box-shadow:0 0 12px var(--pink-glow)}
+body.tab-slides .slcat,body.tab-slides .empty{background:rgba(6,14,10,.55)}
+body.tab-slides .mode.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset,0 6px 22px -8px var(--pink-glow)}
+body.tab-slides .dock{background:linear-gradient(180deg,rgba(7,17,12,0) 0,rgba(7,17,12,.92) 18px)}
+body.tab-slides h1 em{background:linear-gradient(90deg,var(--pink),var(--sage),var(--pink));-webkit-background-clip:text;background-size:200% 100%}
+@media (prefers-reduced-motion:reduce){.sc-slides *{animation:none!important}}
+.sc-slides .flowers{animation:sway 7s ease-in-out infinite alternate-reverse;transform-origin:200px 800px}
