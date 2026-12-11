@@ -445,3 +445,6 @@ body.tab-slides .kn i{color:#C6DDCD}
 .kr .slseg{background:rgba(6,14,10,.6);border-color:var(--line2)}
 .kr .slseg button{padding:7px 2px;font-size:10.5px}
 .kr .slseg button.on{background:linear-gradient(100deg,#FF7AB8,#E95BC9);color:#fff;box-shadow:0 0 10px var(--pink-glow)}
+
+/* v4.6 : Slides sans étape beats */
+body.tab-slides .step[data-s="2"]{display:none}

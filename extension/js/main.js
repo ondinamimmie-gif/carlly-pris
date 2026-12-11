@@ -93,18 +93,26 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------------- 1 · compo ---------------- */
+  /* lit la compo ouverte : clips + audio. silent = sans message d'erreur (détection automatique) */
+  function scanComp(silent) {
+    return jsx('cp_scan').then(function (r) {
+      if (!r.ok) { if (!silent) fail(r); return false; }
+      var sameClips = S.clips.length === r.clips.length && S.clips.every(function (c, i) { return c.name === r.clips[i].name && Math.abs(c.inPoint - r.clips[i].inPoint) < 1e-3 && Math.abs(c.outPoint - r.clips[i].outPoint) < 1e-3; });
+      S.comp = r.comp; S.audio = r.audio; S.clips = r.clips;
+      if (r.markers.length && S.beatMode === 'me' && !S.beats.length) S.beats = r.markers;
+      S.markers = r.markers;
+      okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
+      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); }
+      renderSlides();
+      return true;
+    });
+  }
   $('btn-comp').onclick = function () {
     status('Lecture…', 'busy');
-    jsx('cp_scan').then(function (r) {
-      if (!r.ok) return fail(r);
-      S.comp = r.comp; S.audio = r.audio; S.clips = r.clips;
-      if (r.markers.length && S.beatMode === 'me') S.beats = r.markers;
-      S.markers = r.markers;
-      status('Prêt');
-      okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ' · pas d\'audio'));
-      openStep(2); renderTL(); renderGrids(); renderZoom(); renderSolids(); renderSlides();
-    });
+    scanComp(false).then(function (ok) { status('Prêt'); if (ok) openStep(S.tab === 'slides' ? 's3' : 2); });
   };
+  /* dans l'onglet Slides : les clips de la compo ouverte sont captés tout seuls */
+  setInterval(function () { if (S.tab === 'slides' && cep && !$('btn-main').disabled) scanComp(true); }, 2500);
 
   /* ---------------- 2 · beats ---------------- */
   document.querySelectorAll('.radio').forEach(function (r) {
@@ -683,9 +691,26 @@
   $('btn-main').onclick = function () {
     var btn = $('btn-main');
     if (S.stage === 'fx') {
+      if (S.tab === 'slides') {
+        btn.disabled = true; btn.textContent = '◌ Je lis ta compo…';
+        return scanComp(false).then(function (ok) {
+          btn.disabled = false; setStage('fx');
+          if (!ok) return;
+          if (!S.clips.length) return toast('Aucun clip dans la compo ouverte.', true);
+          runApply(buildSlidesPlan());
+        });
+      }
       if (!S.comp) { openStep(1); return toast('Étape 1 : utilise ta compo ouverte.', true); }
       if (!S.beats.length) { openStep(2); return toast('Étape 2 : il faut des beats.', true); }
-      var plan = S.tab === 'slides' ? buildSlidesPlan() : buildPlan();
+      runApply(buildPlan());
+    } else if (S.stage === 'fin') {
+      runFinish();
+    } else {
+      runExport();
+    }
+  };
+  function runApply(plan) {
+      var btn = $('btn-main');
       btn.disabled = true; status('Ajout…', 'busy');
       var t0 = Date.now();
       analyseZoom(plan, function (msg) { btn.textContent = msg; }).then(function (info) {
@@ -696,13 +721,15 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effet(s) étiré(s) sur leur clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' clip(s) qui glissent.' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets calés sur leurs clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Tes effets sont posés pile sur tes beats.') + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effet(s) étiré(s) sur leur clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' clip(s) qui glissent.' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
       });
       }).catch(function (err) { btn.disabled = false; setStage('fx'); fail({ err: 'Analyse : ' + (err && err.message || err) }); });
-    } else if (S.stage === 'fin') {
+  }
+  function runFinish() {
+      var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
       jsx('cp_finish', { motionBlur: S.fin.mb, grade: S.fin.grade ? S.fin.grade.path : null, outro: S.fin.outro ? 0.6 : 0, audioFade: S.fin.audioFade ? 1.5 : 0, audio: S.audio ? { index: S.audio.index, name: S.audio.name } : null }).then(function (r) {
         btn.disabled = false;
@@ -711,10 +738,10 @@
         okStep(6, '✓ ' + (r.done.join(', ') || 'aucune'));
         setStage('exp');
       });
-    } else {
+  }
+  function runExport() {
       jsx('cp_export').then(function (r) { if (!r.ok) return fail(r); toast('⇪ Ta compo est dans la file de rendu. Clique Rendu ✦'); $('btn-main').classList.add('done'); $('btn-main').textContent = '✓ Dans la file de rendu'; });
-    }
-  };
+  }
   $('done-x').onclick = function () { $('done').className = 'done'; };
   $('btn-take').onclick = function () {
     jsx('cp_takeBack').then(function (r) { if (!r.ok) return fail(r); $('done').className = 'done'; setStage('fx'); toast('↺ Retiré (' + r.count + ' éléments).'); });
@@ -754,6 +781,7 @@
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
       document.body.classList.toggle('tab-slides', t === 'slides');
+      if (t === 'slides') scanComp(true).then(function (ok) { if (ok) openStep('s3'); });
       if (t !== 'graphs') { S.tab = t; setStage(S.stage); renderSlides(); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
