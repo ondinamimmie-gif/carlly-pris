@@ -1,18 +1,19 @@
 {
- "version": "2.4.0",
- "notes": "\u00c9tape style retir\u00e9e ; cl\u00e9s Twixtor pile sur tes beats (cal\u00e9es sur les images, anciennes cl\u00e9s effac\u00e9es)",
+ "version": "2.5.0",
+ "notes": "Choisis quelle cl\u00e9 de chaque preset tombe sur le beat",
  "files": {
-  "index.html": "66001497f5613a319ace82542b4a18534a107409",
+  "index.html": "8a2a9ffd304f1dd0ed242a8a2021aa94dee776af",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
   "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
-  "css/style.css": "dfa50697a4f5ab9b648d50aebf83770f67cb6175",
+  "css/style.css": "f64e21f311fa9218895792bf6439e3d4489f7be5",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
-  "js/main.js": "c3726c9af2fbaaff864a49080a8868a0019a4db8",
+  "js/ffx.js": "0a8946f3c9f3cbf791c0595e949418f49428bc3a",
+  "js/main.js": "890ebabd4db430ba4d9e5e7ed23bed185ae6f058",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "fc33085aca48fe222452208ae3a5c1de2ee209b2"
+  "jsx/host.jsx": "01d995e010a23c3d2fea3dff143246eebcd3bdb6"
  }
 }

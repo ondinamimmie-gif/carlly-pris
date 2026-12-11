@@ -239,3 +239,13 @@ button.gname:hover{color:var(--sage)}
   .row-l{flex-wrap:wrap}
   .stages{transform:scale(.9)}
 }
+
+/* v2.5 : clé sur le beat */
+.anc{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px;padding-top:6px;border-top:1px solid var(--line)}
+.al{font-size:9.5px;color:var(--ink3)}
+.kds{display:flex;gap:2px;flex-wrap:wrap}
+.kd{border:none;background:none;color:var(--ink3);font-size:11px;padding:1px 2px;line-height:1;position:relative;transition:.12s}
+.kd:hover{color:var(--sage)}
+.kd.on{color:var(--pink);text-shadow:0 0 8px var(--pink-glow);transform:scale(1.25)}
+.kd.on::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:1px;background:var(--pink);opacity:.6}
+.anc select{padding:3px 5px;font-size:10px;border-radius:7px;background:var(--card2);color:var(--ink);border:1px solid var(--line2);flex:none}

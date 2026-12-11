@@ -202,12 +202,12 @@
       d.innerHTML = '<div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="badge">' + (c.on ? 'On' : 'Off') + '</span>' + initials(p.name) + '</div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
-        '<label class="off-in' + (c.stretch ? ' hide' : '') + '" title="Démarre X frames avant le beat, pour que le pic tombe dessus">−<input type="number" min="0" value="' + c.offset + '">f</label></div>' +
-        (c.stretch ? '<div class="stx">↔ étiré d\'un beat au suivant</div>' : '') + '</div>';
+        '</div>' + (c.stretch ? '<div class="stx">↔ 1ère clé sur ce beat, dernière sur le suivant</div>' : anchorUI(p, c)) + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); }; });
       d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); };
-      d.querySelector('input').onchange = function (e) { c.offset = Math.max(0, parseInt(e.target.value, 10) || 0); store('pcfg', S.pcfg); };
+      d.querySelectorAll('.kd').forEach(function (k) { k.onclick = function () { c.anchor = +k.getAttribute('data-a'); store('pcfg', S.pcfg); renderCards(); }; });
+      var sel = d.querySelector('.anc select'); if (sel) sel.onchange = function () { c.anchor = +sel.value; store('pcfg', S.pcfg); renderCards(); };
       box.appendChild(d);
     });
     $('s4-sum').textContent = enabled().length + ' effet' + (enabled().length > 1 ? 's' : '') + ' actif' + (enabled().length > 1 ? 's' : '') + ' · ' + countPlaced() + ' placés';
@@ -231,6 +231,12 @@
       list = scanDir(S.folder.replace(/\\/g, '/'), 0, []);
     } else list = MOCK.cp_pickFolder().presets;
     list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    var known = {}; S.presets.forEach(function (p) { known[p.path] = p.keys; });
+    list.forEach(function (p) {
+      if (known[p.path]) p.keys = known[p.path];
+      else if (cep && window.CPFfx) p.keys = CPFfx.fromFile(p.path);
+      else p.keys = { 'beat fades': 3, 'beat rays': 4, 'beat shakes 1': 5, 'carlly - twix 2': 3, 'warp for zoom in': 7, 'warp for zoom out': 5 }[p.name] || 3;
+    });
     var before = {}, added = [];
     S.presets.forEach(function (p) { before[p.path] = 1; });
     list.forEach(function (p) { if (!before[p.path]) added.push(p.name); });
@@ -246,6 +252,18 @@
     $('btn-folder').className = has ? 'chip ghost' : 'chip first';
     $('folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.presets.length + ' preset' + (S.presets.length > 1 ? 's' : '') + ' · <span class="live">● se met à jour tout seul</span>'
       : 'Choisis le dossier où tu ranges tes .ffx. <b>Une seule fois</b> : ensuite, ajoute tes presets dans ce dossier et ils apparaissent ici tout seuls.';
+  }
+  function anchorUI(p, c) {
+    var n = p.keys || 0, a = Math.min(c.anchor || 1, Math.max(1, n)), h = '<div class="anc"><span class="al">🎯 Sur le beat :</span>';
+    if (n <= 1) return h + '<span class="al">clé 1</span></div>';
+    if (n <= 12) {
+      h += '<span class="kds">';
+      for (var i = 1; i <= n; i++) h += '<button class="kd' + (i === a ? ' on' : '') + '" data-a="' + i + '" title="Clé ' + i + ' sur le beat">◆</button>';
+      h += '</span><span class="al">clé ' + a + '/' + n + '</span>';
+    } else {
+      h += '<select>'; for (var j = 1; j <= n; j++) h += '<option value="' + j + '"' + (j === a ? ' selected' : '') + '>clé ' + j + '</option>'; h += '</select><span class="al">/' + n + '</span>';
+    }
+    return h + '</div>';
   }
   function loadFolder(r) {
     if (!r.ok) { if (!r.cancel) toast(r.err || 'Dossier illisible', true); return; }
@@ -363,7 +381,7 @@
       var B = clipBeats(c), pr = [];
       E.forEach(function (p) {
         var k = cfg(p);
-        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: k.offset, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
+        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, anchor: Math.min(k.anchor || 1, p.keys || 99), mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
       });
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
       return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip };
@@ -389,7 +407,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur une autre clé que la 1ère.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
