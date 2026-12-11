@@ -1,6 +1,6 @@
 {
- "version": "3.4.0",
- "notes": "Suivi du visage fiable : capture image par image, meilleure qualit\u00e9, suit les mouvements rapides",
+ "version": "3.5.0",
+ "notes": "La cl\u00e9 la plus forte (positive OU n\u00e9gative) tombe sur le beat : parfait pour le warp squeeze",
  "files": {
   "index.html": "9c4efb964b914564dc61f945e41381ed73aee5bc",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -17,10 +17,10 @@
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
   "css/style.css": "1fdeea0ec05db0a2229c83b24457df99973bde1a",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
-  "js/ffx.js": "75bcbad89ac0b1092dba5c3b6b998b18719fbb24",
+  "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
-  "js/main.js": "b2af72439bca1e6b3536f3e201f74740adb78550",
+  "js/main.js": "398469b3217cddd10091cd45ccb844b01736f3ab",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "7870ac33a5ee52d1249ecfb1e68426f28b70a404"
+  "jsx/host.jsx": "2a615ebc57b7e5374b3627e29a3b312605fd419d"
  }
 }

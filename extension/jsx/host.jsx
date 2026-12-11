@@ -296,24 +296,24 @@ function cp_twixFps(layer, fps) {
     }
     return n;
 }
-/* le moment du pic : la clé avec la valeur la plus haute.
-   Si plusieurs paramètres sont animés, chacun est ramené de 0 à 1 et on additionne : le moment le plus haut gagne. */
+/* le moment du pic : la clé la plus éloignée de zéro (la plus haute, ou la plus négative).
+   Si plusieurs paramètres sont animés, chacun est ramené de 0 à 1 (par sa plus grande valeur absolue) et on additionne. */
 function cp_peakTime(fxList) {
     var props = [], i, k, score = {}, times = {};
     for (i = 0; i < fxList.length; i++) cp_animProps(fxList[i], props);
     for (i = 0; i < props.length; i++) {
-        var P = props[i], vals = [], mn = 1e12, mx = -1e12;
+        var P = props[i], vals = [], mx = 0, mn = 1e12, mxv = -1e12;
         if (P.numKeys < 2) continue;
         for (k = 1; k <= P.numKeys; k++) {
             var v = null; try { v = P.keyValue(k); } catch (e) { }
             if (v instanceof Array) { var q = 0; for (var d = 0; d < v.length; d++) q += v[d] * v[d]; v = Math.sqrt(q); }
             if (typeof v !== 'number') { vals = null; break; }
-            vals.push(v); if (v < mn) mn = v; if (v > mx) mx = v;
+            vals.push(v); if (Math.abs(v) > mx) mx = Math.abs(v); if (v < mn) mn = v; if (v > mxv) mxv = v;
         }
-        if (!vals || mx - mn < 1e-9) continue;
+        if (!vals || mx < 1e-9 || mxv - mn < 1e-9) continue;
         for (k = 1; k <= P.numKeys; k++) {
             var t = P.keyTime(k), key = Math.round(t * 10000);
-            score[key] = (score[key] || 0) + (vals[k - 1] - mn) / (mx - mn); times[key] = t;
+            score[key] = (score[key] || 0) + Math.abs(vals[k - 1]) / mx; times[key] = t;
         }
     }
     var best = null, bs = -1;
