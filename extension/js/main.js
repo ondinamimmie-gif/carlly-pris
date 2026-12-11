@@ -102,6 +102,7 @@
       S.markers = r.markers;
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
       if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); }
+      setTimeout(autoPreviews, 400);
       return true;
     });
   }
@@ -208,6 +209,7 @@
   function prevClip() { var best = null; S.clips.forEach(function (c) { if (!best || c.outPoint - c.inPoint > best.outPoint - best.inPoint) best = c; }); return best; }
   function prevKey(p, c) { var cl = prevClip(); return cl ? hashStr(p.path + '|' + cl.name + '|' + (c.mode === 'clip' ? 'c' : 'a') + (c.stretch ? 's' : '')) : null; }
   function prevOf(p, c) { var k = prevKey(p, c); return k && S.prev[k] ? { dir: S.prev[k].dir, n: S.prev[k].n, v: S.prev[k].v } : null; }
+  function hasPrev(pv) { return pv && pv.n > 0; }
   function prevSrc(pv, i) { return 'file:///' + (pv.dir + '/f' + i + '.png').replace(/\\/g, '/').replace(/^\/+/, '') + '?v=' + (pv.v || 0); }
   var PF = 0;
   setInterval(function () {
@@ -217,19 +219,23 @@
       im.src = 'file:///' + (im.getAttribute('data-dir') + '/f' + (PF % n) + '.png').replace(/\\/g, '/').replace(/^\/+/, '') + (im.src.indexOf('?') > 0 ? im.src.slice(im.src.indexOf('?')) : '');
     });
   }, 1000 / 15);
-  function makePreviews(onlyMissing) {
-    if (!cep) return toast('Les aperçus se créent dans After Effects.', true);
-    if (!S.clips.length) { openStep(1); return toast('Étape 1 d\'abord : ta compo, l\'aperçu utilise ton clip.', true); }
-    var todo = S.presets.filter(function (p) { return !p.zoom && (!onlyMissing || !prevOf(p, cfg(p))); });
-    if (!todo.length) return toast('Tous tes aperçus sont déjà prêts ✦');
-    var cl = prevClip(), base = CPUpdate.sysPath('userData') + '/Carlly-Pris/previews', btn = $('btn-prev'), i = 0, made = 0;
-    btn.disabled = true;
+  /* automatique : dès qu'il y a une compo et des presets, les aperçus qui manquent se fabriquent tout seuls */
+  var PV_BUSY = false, PV_AGAIN = false;
+  function autoPreviews() {
+    if (!cep || !S.clips.length || !S.presets.length) return;
+    if (PV_BUSY) { PV_AGAIN = true; return; }
+    var todo = S.presets.filter(function (p) { return !p.zoom && !prevOf(p, cfg(p)); });
+    if (!todo.length) return;
+    PV_BUSY = true;
+    var cl = prevClip(), base = CPUpdate.sysPath('userData') + '/Carlly-Pris/previews', i = 0;
     function one() {
       if (i >= todo.length) return Promise.resolve();
+      /* on laisse la main si tu lances l'application des effets */
+      if ($('btn-main').disabled) return new Promise(function (r) { setTimeout(r, 1500); }).then(one);
       var p = todo[i++], c = cfg(p), key = prevKey(p, c), dir = (base + '/' + key).replace(/\\/g, '/');
-      btn.textContent = '◌ Aperçu ' + i + '/' + todo.length + '…';
+      $('pv-line').textContent = '🎞 Aperçu de « ' + p.name + ' » (' + i + '/' + todo.length + ')…';
       return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.4, fps: 15 }).then(function (r) {
-        if (!r.ok) { toast(p.name + ' : ' + r.err, true); return; }
+        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err }; return; }
         var k = 0;
         function frame() {
           if (k >= r.frames) return Promise.resolve();
@@ -239,13 +245,17 @@
             return waitFor(function () { return !window.cep.fs.stat(f).err; }, 60000, 40);
           }).then(function () { k++; return frame(); });
         }
-        return frame().then(function () { S.prev[key] = { dir: dir, n: r.frames, v: Date.now() }; store('prev', S.prev); made++; renderCards(); });
-      }).then(one, function (e) { toast(p.name + ' : ' + (e && e.message || e), true); return one(); });
+        return frame().then(function () { return new Promise(function (rr) { setTimeout(rr, 300); }); }).then(function () {
+          return jsx('cp_prevEnd');
+        }).then(function () { S.prev[key] = { dir: dir, n: r.frames, v: Date.now() }; store('prev', S.prev); renderCards(); });
+      }).then(one, function () { return jsx('cp_prevEnd').then(one); });
     }
-    return one().then(function () { return new Promise(function (r) { setTimeout(r, 400); }); }).then(function () { return jsx('cp_prevEnd'); }, function () { return jsx('cp_prevEnd'); }).then(function () {
-      btn.disabled = false; btn.textContent = '🎞 Aperçus'; toast(made + ' aperçu' + (made > 1 ? 's' : '') + ' prêt' + (made > 1 ? 's' : '') + ' ✦');
+    one().then(function () {
+      PV_BUSY = false; $('pv-line').textContent = '';
+      if (PV_AGAIN) { PV_AGAIN = false; setTimeout(autoPreviews, 300); }
     });
   }
+
   function renderCards() {
     var box = $('cards');
     box.innerHTML = '';
@@ -254,15 +264,15 @@
       var c = cfg(p), hu = HUES[i % HUES.length], d = document.createElement('div');
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
       var pv = prevOf(p, c);
-      d.innerHTML = '<div class="thumb' + (pv ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
-        (pv ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : initials(p.name)) +
+      d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : initials(p.name)) +
         '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span></div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
         '</div>' + (c.stretch ? '<div class="stx">↔ 1ère clé sur ce beat, dernière sur le suivant</div>' : anchorUI(p, c)) + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
-      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); }; });
-      d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); };
+      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
+      d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); autoPreviews(); };
 
       box.appendChild(d);
     });
@@ -301,6 +311,7 @@
     var first = !S.presets.length;
     S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI();
     if (!silent && !first && added.length) toast('✦ ' + (added.length > 1 ? added.length + ' nouveaux presets : ' : 'Nouveau preset : ') + added.join(', '));
+    setTimeout(autoPreviews, 400);
   }
   function folderUI() {
     var has = !!S.folder, short = has ? S.folder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
@@ -410,7 +421,6 @@
     toast('✓ Dossier enregistré pour toi : ' + S.presets.length + ' presets');
   }
   $('btn-folder').onclick = function () { jsx('cp_pickFolder').then(loadFolder); };
-  $('btn-prev').onclick = function (e) { makePreviews(!e.shiftKey); };
   $('btn-allon').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = true; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
   $('btn-alloff').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = false; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
 
