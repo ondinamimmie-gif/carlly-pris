@@ -544,3 +544,11 @@ body.meadow .stages .sg{background:rgba(22,48,34,.7)}
 body.meadow .st p,body.meadow .mode small{color:#D3EBD9}
 body.meadow .step.ok .st p{color:#C9F0D2}
 body.meadow .hint{color:#C6DDCD}
+
+/* v5.0 : aperçus animés des presets */
+.thumb.has{height:auto;aspect-ratio:16/10;overflow:hidden;background:#000!important}
+.pvimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .35s ease}
+.card:not(.on) .pvimg{filter:grayscale(1) brightness(.5) contrast(.9)}
+.card.on .thumb.has{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.thumb.has .badge{z-index:2}
+.card.on .badge{font-weight:700}

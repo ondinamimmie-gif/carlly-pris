@@ -33,7 +33,7 @@
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
     sides: {}, tab: 'velo',
     z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
-    stage: 'fx'
+    stage: 'fx', prev: load('prev', {})
   };
 
   var STYLE = [
@@ -101,7 +101,7 @@
       if (r.markers.length && S.beatMode === 'me' && !S.beats.length) S.beats = r.markers;
       S.markers = r.markers;
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
-      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); }
+      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); }
       return true;
     });
   }
@@ -202,6 +202,50 @@
   function cfg(p) { if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false }; var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
   function enabled() { return S.presets.filter(function (p) { return cfg(p).on; }); }
   function initials(n) { return n.replace(/[^a-z0-9 ]/gi, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
+
+  /* ---------------- aperçus animés (comme Kaz) ---------------- */
+  function hashStr(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function prevClip() { var best = null; S.clips.forEach(function (c) { if (!best || c.outPoint - c.inPoint > best.outPoint - best.inPoint) best = c; }); return best; }
+  function prevKey(p, c) { var cl = prevClip(); return cl ? hashStr(p.path + '|' + cl.name + '|' + (c.mode === 'clip' ? 'c' : 'a') + (c.stretch ? 's' : '')) : null; }
+  function prevOf(p, c) { var k = prevKey(p, c); return k && S.prev[k] ? { dir: S.prev[k].dir, n: S.prev[k].n, v: S.prev[k].v } : null; }
+  function prevSrc(pv, i) { return 'file:///' + (pv.dir + '/f' + i + '.png').replace(/\\/g, '/').replace(/^\/+/, '') + '?v=' + (pv.v || 0); }
+  var PF = 0;
+  setInterval(function () {
+    PF++;
+    document.querySelectorAll('.card.on .pvimg').forEach(function (im) {
+      var n = +im.getAttribute('data-n'); if (!n) return;
+      im.src = 'file:///' + (im.getAttribute('data-dir') + '/f' + (PF % n) + '.png').replace(/\\/g, '/').replace(/^\/+/, '') + (im.src.indexOf('?') > 0 ? im.src.slice(im.src.indexOf('?')) : '');
+    });
+  }, 1000 / 15);
+  function makePreviews(onlyMissing) {
+    if (!cep) return toast('Les aperçus se créent dans After Effects.', true);
+    if (!S.clips.length) { openStep(1); return toast('Étape 1 d\'abord : ta compo, l\'aperçu utilise ton clip.', true); }
+    var todo = S.presets.filter(function (p) { return !p.zoom && (!onlyMissing || !prevOf(p, cfg(p))); });
+    if (!todo.length) return toast('Tous tes aperçus sont déjà prêts ✦');
+    var cl = prevClip(), base = CPUpdate.sysPath('userData') + '/Carlly-Pris/previews', btn = $('btn-prev'), i = 0, made = 0;
+    btn.disabled = true;
+    function one() {
+      if (i >= todo.length) return Promise.resolve();
+      var p = todo[i++], c = cfg(p), key = prevKey(p, c), dir = (base + '/' + key).replace(/\\/g, '/');
+      btn.textContent = '◌ Aperçu ' + i + '/' + todo.length + '…';
+      return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.4, fps: 15 }).then(function (r) {
+        if (!r.ok) { toast(p.name + ' : ' + r.err, true); return; }
+        var k = 0;
+        function frame() {
+          if (k >= r.frames) return Promise.resolve();
+          var f = dir + '/f' + k + '.png'; try { window.cep.fs.deleteFile(f); } catch (e) { }
+          return jsx('cp_prevFrame', { i: k, file: f }).then(function (r1) {
+            if (!r1.ok) throw new Error(r1.err);
+            return waitFor(function () { return !window.cep.fs.stat(f).err; }, 60000, 40);
+          }).then(function () { k++; return frame(); });
+        }
+        return frame().then(function () { S.prev[key] = { dir: dir, n: r.frames, v: Date.now() }; store('prev', S.prev); made++; renderCards(); });
+      }).then(one, function (e) { toast(p.name + ' : ' + (e && e.message || e), true); return one(); });
+    }
+    return one().then(function () { return new Promise(function (r) { setTimeout(r, 400); }); }).then(function () { return jsx('cp_prevEnd'); }, function () { return jsx('cp_prevEnd'); }).then(function () {
+      btn.disabled = false; btn.textContent = '🎞 Aperçus'; toast(made + ' aperçu' + (made > 1 ? 's' : '') + ' prêt' + (made > 1 ? 's' : '') + ' ✦');
+    });
+  }
   function renderCards() {
     var box = $('cards');
     box.innerHTML = '';
@@ -209,7 +253,10 @@
     S.presets.forEach(function (p, i) {
       var c = cfg(p), hu = HUES[i % HUES.length], d = document.createElement('div');
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
-      d.innerHTML = '<div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="badge">' + (c.on ? 'On' : 'Off') + '</span>' + initials(p.name) + '</div>' +
+      var pv = prevOf(p, c);
+      d.innerHTML = '<div class="thumb' + (pv ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+        (pv ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : initials(p.name)) +
+        '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span></div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
         '</div>' + (c.stretch ? '<div class="stx">↔ 1ère clé sur ce beat, dernière sur le suivant</div>' : anchorUI(p, c)) + '</div>';
@@ -363,6 +410,7 @@
     toast('✓ Dossier enregistré pour toi : ' + S.presets.length + ' presets');
   }
   $('btn-folder').onclick = function () { jsx('cp_pickFolder').then(loadFolder); };
+  $('btn-prev').onclick = function (e) { makePreviews(!e.shiftKey); };
   $('btn-allon').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = true; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
   $('btn-alloff').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = false; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
 

@@ -36,6 +36,59 @@ function cp_isClip(l) {
 }
 function cp_isAudio(l) { return (l instanceof AVLayer) && l.hasAudio && !l.hasVideo; }
 
+
+/* ---------- Aperçus animés des presets (comme Kaz) ---------- */
+var CP_PREV = null;
+/* P = {clip:{index,name}, path, mode:'adjust'|'clip', stretch, dur, fps} : crée une compo cachée avec un bout du clip + le preset */
+function cp_prevMake(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    if (typeof c.saveFrameToPng !== 'function') return cp_err("Ta version d'After Effects ne permet pas les aperçus.");
+    var P = cp_dec(enc), L = cp_layer(c, P.clip);
+    if (!L || !L.source) return cp_err("Clip introuvable.");
+    var f = new File(P.path); if (!f.exists) return cp_err("Preset introuvable.");
+    cp_prevEnd();
+    var dur = P.dur || 1.4, fps = P.fps || 15, mid = (L.inPoint + L.outPoint) / 2, src;
+    try { src = L.timeRemapEnabled ? L.property("ADBE Time Remapping").valueAtTime(mid, false) : (mid - L.startTime) * 100 / L.stretch; } catch (e) { src = 0; }
+    var pc = app.project.items.addComp("✦ CP aperçu", c.width, c.height, c.pixelAspect, dur, fps);
+    CP_PREV = { id: pc.id };
+    try {
+        var fl = pc.layers.add(L.source);
+        fl.startTime = -(src - dur / 2);
+        var sc = 100 * c.width / Math.max(1, fl.width), sc2 = 100 * c.height / Math.max(1, fl.height), k = Math.max(sc, sc2);
+        var tr = fl.property("ADBE Transform Group");
+        try { tr.property("ADBE Scale").setValue(L.property("ADBE Transform Group").property("ADBE Scale").value); } catch (e1) { tr.property("ADBE Scale").setValue([k, k]); }
+        tr.property("ADBE Position").setValue([c.width / 2, c.height / 2]);
+        fl.outPoint = dur;
+        var dest = fl;
+        if (P.mode !== 'clip') { dest = pc.layers.addSolid([1, 1, 1], "fx", c.width, c.height, c.pixelAspect, dur); dest.adjustmentLayer = true; }
+        for (var i = 1; i <= pc.numLayers; i++) pc.layer(i).selected = false;
+        dest.selected = true; pc.time = 0;
+        var fx = dest.property("ADBE Effect Parade"), n0 = fx.numProperties;
+        dest.applyPreset(f);
+        var nl = []; for (i = n0 + 1; i <= fx.numProperties; i++) nl.push(fx.property(i));
+        cp_fixTiles(nl, dest);
+        var fd = 1 / fps;
+        if (P.stretch) cp_stretch(nl, 0, dur, fd);
+        else cp_peakOnBeat(nl, Math.round(dur / 2 * fps) / fps, fd);
+        try { cp_twixFps(fl, cp_clipFps(L)); cp_twixFps(dest, cp_clipFps(L)); } catch (e2) { }
+        try { pc.resolutionFactor = [Math.max(1, Math.round(c.width / 360)), Math.max(1, Math.round(c.width / 360))]; } catch (e3) { }
+        return cp_s({ ok: true, frames: Math.round(dur * fps), fps: fps });
+    } catch (e) { cp_prevEnd(); return cp_err("Aperçu : " + e.toString()); }
+}
+function cp_prevFrame(enc) {
+    var P = cp_dec(enc); if (!CP_PREV) return cp_err("Pas d'aperçu en cours.");
+    var pc = app.project.itemByID(CP_PREV.id); if (!pc) return cp_err("Aperçu perdu.");
+    var f = new File(P.file);
+    try { if (!f.parent.exists) f.parent.create(); } catch (e0) { }
+    if (f.exists) f.remove();
+    pc.saveFrameToPng(P.i / pc.frameRate, f);
+    return cp_s({ ok: true });
+}
+function cp_prevEnd() {
+    if (CP_PREV) { try { var pc = app.project.itemByID(CP_PREV.id); if (pc) pc.remove(); } catch (e) { } CP_PREV = null; }
+    return cp_s({ ok: true });
+}
+
 /* ---------- 1 · Compo ---------- */
 function cp_scan() {
     try {
