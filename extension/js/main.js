@@ -206,8 +206,7 @@
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); }; });
       d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); };
-      d.querySelectorAll('.kd').forEach(function (k) { k.onclick = function () { c.anchor = +k.getAttribute('data-a'); store('pcfg', S.pcfg); renderCards(); }; });
-      var sel = d.querySelector('.anc select'); if (sel) sel.onchange = function () { c.anchor = +sel.value; store('pcfg', S.pcfg); renderCards(); };
+
       box.appendChild(d);
     });
     $('s4-sum').textContent = enabled().length + ' effet' + (enabled().length > 1 ? 's' : '') + ' actif' + (enabled().length > 1 ? 's' : '') + ' · ' + countPlaced() + ' placés';
@@ -234,8 +233,8 @@
     var known = {}; S.presets.forEach(function (p) { known[p.path] = p.keys; });
     list.forEach(function (p) {
       if (known[p.path]) p.keys = known[p.path];
-      else if (cep && window.CPFfx) p.keys = CPFfx.fromFile(p.path);
-      else p.keys = { 'beat fades': 3, 'beat rays': 4, 'beat shakes 1': 5, 'carlly - twix 2': 3, 'warp for zoom in': 7, 'warp for zoom out': 5 }[p.name] || 3;
+      else if (cep && window.CPFfx) p.keys = CPFfx.infoFile(p.path);
+      else p.keys = { 'beat fades': { n: 3, peak: 2 }, 'beat rays': { n: 4, peak: 2 }, 'beat shakes 1': { n: 5, peak: 3 }, 'carlly - twix 2': { n: 3, peak: 1 }, 'warp for zoom in': { n: 7, peak: 3 }, 'warp for zoom out': { n: 5, peak: 2 } }[p.name] || { n: 3, peak: 2 };
     });
     var before = {}, added = [];
     S.presets.forEach(function (p) { before[p.path] = 1; });
@@ -254,14 +253,11 @@
       : 'Choisis le dossier où tu ranges tes .ffx. <b>Une seule fois</b> : ensuite, ajoute tes presets dans ce dossier et ils apparaissent ici tout seuls.';
   }
   function anchorUI(p, c) {
-    var n = p.keys || 0, a = Math.min(c.anchor || 1, Math.max(1, n)), h = '<div class="anc"><span class="al">🎯 Sur le beat :</span>';
-    if (n <= 1) return h + '<span class="al">clé 1</span></div>';
-    if (n <= 12) {
+    var k = p.keys || { n: 0, peak: 0 }, h = '<div class="anc"><span class="al">🎯 Clé la plus haute sur le beat</span>';
+    if (k.n > 1 && k.peak) {
       h += '<span class="kds">';
-      for (var i = 1; i <= n; i++) h += '<button class="kd' + (i === a ? ' on' : '') + '" data-a="' + i + '" title="Clé ' + i + ' sur le beat">◆</button>';
-      h += '</span><span class="al">clé ' + a + '/' + n + '</span>';
-    } else {
-      h += '<select>'; for (var j = 1; j <= n; j++) h += '<option value="' + j + '"' + (j === a ? ' selected' : '') + '>clé ' + j + '</option>'; h += '</select><span class="al">/' + n + '</span>';
+      for (var i = 1; i <= Math.min(k.n, 14); i++) h += '<span class="kd' + (i === k.peak ? ' on' : '') + '">◆</span>';
+      h += '</span><span class="al">clé ' + k.peak + '/' + k.n + '</span>';
     }
     return h + '</div>';
   }
@@ -381,7 +377,7 @@
       var B = clipBeats(c), pr = [];
       E.forEach(function (p) {
         var k = cfg(p);
-        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, anchor: Math.min(k.anchor || 1, p.keys || 99), mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
+        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
       });
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
       return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip };
@@ -407,7 +403,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur une autre clé que la 1ère.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus haute.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);

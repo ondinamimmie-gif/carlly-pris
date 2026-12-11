@@ -224,13 +224,37 @@ function cp_stretch(fxList, T0, T1, FD) {
     cp_retime(fxList, function (t, k, n) { return (n === 3 && k === 1) ? (T0 + T1) / 2 : T0 + (t - tmin) * f; }, f, FD);
     return 1;
 }
-/* la clé n° a (1, 2, 3…) tombe pile sur le beat ; tout le reste glisse avec elle */
-function cp_anchor(fxList, beat, a, FD) {
-    var ts = cp_keyTimes(fxList);
-    if (!ts.length) return null;
-    var at = ts[Math.max(0, Math.min(ts.length - 1, a - 1))], dt = beat - at;
+/* le moment du pic : la clé avec la valeur la plus haute.
+   Si plusieurs paramètres sont animés, chacun est ramené de 0 à 1 et on additionne : le moment le plus haut gagne. */
+function cp_peakTime(fxList) {
+    var props = [], i, k, score = {}, times = {};
+    for (i = 0; i < fxList.length; i++) cp_animProps(fxList[i], props);
+    for (i = 0; i < props.length; i++) {
+        var P = props[i], vals = [], mn = 1e12, mx = -1e12;
+        if (P.numKeys < 2) continue;
+        for (k = 1; k <= P.numKeys; k++) {
+            var v = null; try { v = P.keyValue(k); } catch (e) { }
+            if (v instanceof Array) { var q = 0; for (var d = 0; d < v.length; d++) q += v[d] * v[d]; v = Math.sqrt(q); }
+            if (typeof v !== 'number') { vals = null; break; }
+            vals.push(v); if (v < mn) mn = v; if (v > mx) mx = v;
+        }
+        if (!vals || mx - mn < 1e-9) continue;
+        for (k = 1; k <= P.numKeys; k++) {
+            var t = P.keyTime(k), key = Math.round(t * 10000);
+            score[key] = (score[key] || 0) + (vals[k - 1] - mn) / (mx - mn); times[key] = t;
+        }
+    }
+    var best = null, bs = -1;
+    for (var kk in score) if (score.hasOwnProperty(kk)) { if (score[kk] > bs + 1e-9 || (Math.abs(score[kk] - bs) < 1e-9 && times[kk] < times[best])) { bs = score[kk]; best = kk; } }
+    if (best !== null) return times[best];
+    var ts = cp_keyTimes(fxList); return ts.length ? ts[0] : null;
+}
+/* la clé la plus haute tombe pile sur le beat ; tout le reste glisse avec elle */
+function cp_peakOnBeat(fxList, beat, FD) {
+    var ts = cp_keyTimes(fxList); if (!ts.length) return null;
+    var pk = cp_peakTime(fxList), dt = beat - pk;
     if (Math.abs(dt) > 1e-5) cp_retime(fxList, function (t) { return t + dt; }, 1, FD);
-    return { first: ts[0] + dt, last: ts[ts.length - 1] + dt };
+    return { first: ts[0] + dt, last: ts[ts.length - 1] + dt, shifted: Math.abs(dt) > 1e-5 };
 }
 
 /* ---------- Velocity : remappage temporel ---------- */
@@ -352,13 +376,13 @@ function cp_apply(enc) {
                 for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
                 if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
                 else {
-                    var span = cp_anchor(nl2, x.t, x.anchor || 1, fd);
+                    var span = cp_peakOnBeat(nl2, x.t, fd);
                     /* le calque d'effet doit couvrir les clés d'avant le beat */
                     if (span && x.mode === 'adjust') {
                         if (span.first < dest.inPoint) dest.inPoint = Math.max(0, span.first);
                         if (span.last + fd > dest.outPoint) dest.outPoint = Math.min(c.duration, span.last + fd);
                     }
-                    if ((x.anchor || 1) > 1) R.anchored++;
+                    if (span && span.first < x.t - fd * 0.5) R.anchored++;
                 }
                 if (x.mode !== 'adjust') {
                     fxp = dest.property("ADBE Effect Parade");
