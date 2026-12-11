@@ -14,6 +14,11 @@ function cp_s(v) {
     return '{' + a.join(',') + '}';
 }
 function cp_err(m) { return cp_s({ ok: false, err: m }); }
+function cp_snap(t, fd) { return Math.round(t / fd) * fd; }
+function cp_clearKeys(g, t0, t1) {
+    var ps = cp_animProps(g, []), i, k;
+    for (i = 0; i < ps.length; i++) for (k = ps[i].numKeys; k >= 1; k--) { var t = ps[i].keyTime(k); if (t >= t0 - 0.0005 && t <= t1 + 0.0005) ps[i].removeKey(k); }
+}
 function cp_comp() { var c = app.project.activeItem; return (c && c instanceof CompItem) ? c : null; }
 function cp_dec(enc) { return eval('(' + decodeURIComponent(enc) + ')'); }
 function cp_ours(l) { return l.comment && l.comment.indexOf(CP_TAG) === 0 && l.comment !== CP_TAG + "-clip"; }
@@ -65,7 +70,7 @@ function cp_setMarkers(enc) {
     if (!mk) return cp_err("Pas de calque audio trouvé.");
     app.beginUndoGroup("Carlly - Pris : beats");
     if (p.replace) for (i = mk.numKeys; i >= 1; i--) mk.removeKey(i);
-    for (i = 0; i < p.times.length; i++) mk.setValueAtTime(p.times[i], new MarkerValue(""));
+    for (i = 0; i < p.times.length; i++) mk.setValueAtTime(cp_snap(p.times[i], c.frameDuration), new MarkerValue(""));
     app.endUndoGroup();
     return cp_s({ ok: true, count: p.times.length });
 }
@@ -170,7 +175,7 @@ function cp_animProps(g, out) {
 }
 /* 1ère clé -> T0 (le beat), dernière clé -> T1 (le beat suivant), le reste en proportion.
    Avec 3 clés, celle du milieu va pile au centre des 2 beats. */
-function cp_stretch(fxList, T0, T1) {
+function cp_stretch(fxList, T0, T1, FD) {
     var props = [], i, j, k;
     for (i = 0; i < fxList.length; i++) cp_animProps(fxList[i], props);
     var tmin = 1e9, tmax = -1e9;
@@ -191,6 +196,7 @@ function cp_stretch(fxList, T0, T1) {
         for (k = 0; k < snap.length; k++) {
             var nt = T0 + (snap[k].t - tmin) * f;
             if (n === 3 && k === 1) nt = (T0 + T1) / 2;
+            if (FD) nt = Math.round(nt / FD) * FD;
             var idx = P.addKey(nt);
             P.setValueAtKey(idx, snap[k].v);
             try {
@@ -242,7 +248,8 @@ function cp_apply(enc) {
         for (var ci = 0; ci < P.clips.length; ci++) {
             var cl = P.clips[ci], L = cp_layer(c, cl.ref);
             if (!L) { R.missing.push(cl.ref.name); continue; }
-            var B = cl.beats; B.sort(function (a, b) { return a - b; });
+            var B = cl.beats, cleared = {}; for (var q0 = 0; q0 < B.length; q0++) B[q0] = cp_snap(B[q0], fd);
+            B.sort(function (a, b) { return a - b; });
             var i, b;
             R.clips++; R.beats += B.length;
             if (!L.comment) L.comment = CP_TAG + "-clip";
@@ -305,7 +312,7 @@ function cp_apply(enc) {
             /* mes presets, beat par beat */
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
             for (i = 0; i < it.length; i++) {
-                var x = it[i], f = new File(x.path);
+                var x = it[i], f = new File(x.path); x.t = cp_snap(x.t, fd);
                 if (!f.exists) { R.missing.push(x.name); continue; }
                 var dest = L, j, T1 = L.outPoint;
                 for (j = 0; j < B.length; j++) if (B[j] > x.t + fd * 0.5) { T1 = B[j]; break; }
@@ -324,15 +331,18 @@ function cp_apply(enc) {
                 if (x.stretch) {
                     var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
                     for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
-                    R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint));
+                    R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
                 }
                 if (x.mode !== 'adjust') {
                     fxp = dest.property("ADBE Effect Parade");
                     for (j = fxp.numProperties; j > before.length; j--) {
                         var ne = fxp.property(j), old = null, q;
                         for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
-                        if (old) { cp_copyKeys(ne, old); ne.remove(); R.merged++; }
-                        else ne.name = "CP · " + ne.name;
+                        if (old) {
+                            if (!cleared[old.matchName]) { cp_clearKeys(old, L.inPoint, L.outPoint); cleared[old.matchName] = 1; }
+                            cp_copyKeys(ne, old); ne.remove(); R.merged++;
+                        }
+                        else { ne.name = "CP \u00b7 " + ne.name; cleared[ne.matchName] = 1; }
                     }
                 }
             }

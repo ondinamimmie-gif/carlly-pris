@@ -115,8 +115,10 @@
     $('sens-row').style.display = S.beatMode === 'auto' ? 'flex' : 'none';
     $('btn-beats').textContent = S.beatMode === 'auto' ? '✦ Trouver les beats' : 'Lire mes marqueurs';
   }
+  function snap(t) { var f = (S.comp && S.comp.fps) || 30; return Math.round(t * f) / f; }
   function setBeats(times, msg) {
-    S.beats = times.slice().sort(function (a, b) { return a - b; });
+    var seen = {};
+    S.beats = times.map(snap).filter(function (t) { var k = t.toFixed(4); if (seen[k]) return false; seen[k] = 1; return true; }).sort(function (a, b) { return a - b; });
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
     okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(3);
@@ -140,7 +142,7 @@
       var k = S.audio.stretch / 100, out = [];
       ts.forEach(function (t) {
         var ct = S.audio.startTime + t * k;
-        if (ct >= S.audio.inPoint && ct < Math.min(S.audio.outPoint, S.comp.duration)) out.push(+ct.toFixed(4));
+        if (ct >= S.audio.inPoint && ct < Math.min(S.audio.outPoint, S.comp.duration)) { ct = snap(ct); if (out.indexOf(ct) < 0) out.push(ct); }
       });
       if (!out.length) return fail({ err: 'Aucun beat trouvé. Essaie « Tous ».' });
       jsx('cp_setMarkers', { audio: { index: S.audio.index, name: S.audio.name }, times: out, replace: true }).then(function (r) {
@@ -323,7 +325,7 @@
   /* ---------------- 5 · finitions ---------------- */
   function renderFinish() {
     var F = S.fin, rows = [
-      ['mb', '💨', 'Motion blur', 'Sur les clips et les zooms', F.mb],
+      ['mb', '💨', 'Motion blur', 'Sur les clips et tes effets', F.mb],
       ['grade', '🎨', 'Étalonnage', F.grade ? '★ ' + F.grade.name : 'Ton preset de couleur (.ffx) sur toute la vidéo', !!F.grade, true],
       ['outro', '🌑', 'Outro', 'Fondu au noir sur la fin', F.outro],
       ['audioFade', '🔉', 'Fondu du son', 'La musique s\'éteint doucement', F.audioFade]
@@ -349,18 +351,14 @@
     document.querySelectorAll('.sg').forEach(function (s) { var i = order.indexOf(s.getAttribute('data-g')); s.className = 'sg' + (i < gi ? ' ok' : i === gi ? ' on' : ''); });
     var b = $('btn-main'); b.classList.remove('done');
     b.textContent = g === 'fx' ? '✦ Ajouter les effets' : g === 'fin' ? '✦ Ajouter les finitions' : '⇪ Exporter';
-    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 5).' : 'Ajoute ta compo à la file de rendu.';
-    if (g === 'fin') openStep(5);
+    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 4).' : 'Ajoute ta compo à la file de rendu.';
+    if (g === 'fin') openStep(4);
   }
   document.querySelectorAll('.sg').forEach(function (s) { s.onclick = function () { setStage(s.getAttribute('data-g')); }; });
 
   function buildPlan() {
-    var E = enabled(), zs = val('zsize'), zm = VAL.zmotion[S.style.zmotion];
-    var style = {
-      velo: S.style.velo === 'off' ? null : VAL.velo[S.style.velo],
-      zoom: zs ? { size: zs, a: zm.a, b: zm.b, inS: zm.inS, outS: zm.outS } : null,
-      center: S.style.center, blur: val('blur'), fade: val('fade')
-    };
+    var E = enabled();
+    var style = { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 };
     var clips = S.clips.map(function (c, ci) {
       var B = clipBeats(c), pr = [];
       E.forEach(function (p) {
@@ -374,9 +372,8 @@
   }
   function summary(plan) {
     var parts = [];
-    if (plan.style.zoom) parts.push('🔍 zoom'); if (plan.style.blur) parts.push('◻️ blur'); if (plan.style.fade) parts.push('◐ fade');
     var n = 0; plan.clips.forEach(function (c) { n += c.presets.length; }); if (n) parts.push('✦ ' + n + ' de tes effets');
-    return (plan.style.velo ? '🏃 Velocity sur ' + plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ', avec ' : 'Avec ') + (parts.join(', ') || 'rien');
+    return plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ' · ' + (parts.join(', ') || 'aucun effet placé');
   }
 
   $('btn-main').onclick = function () {
@@ -392,7 +389,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Les zooms et tes effets sont sur des calques ✦ au-dessus de chaque clip.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.twix ? ' Velocity laissé au Twixtor sur ' + r.twix + ' clip(s).' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = r.clips + ' clips · ' + r.beats + ' beats · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Tes effets sont posés pile sur tes beats.' + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
@@ -403,7 +400,7 @@
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
-        okStep(5, '✓ ' + (r.done.join(', ') || 'aucune'));
+        okStep(4, '✓ ' + (r.done.join(', ') || 'aucune'));
         setStage('exp');
       });
     } else {
@@ -443,7 +440,7 @@
   loadHost(); checkUpdate(false);
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); renderStyle(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  syncBeatUI(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });
