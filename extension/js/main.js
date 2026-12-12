@@ -844,7 +844,7 @@
       var hu = HUES[i % HUES.length], on = !!TRON[n], dir = / out /.test(n) ? 'out' : 'in';
       h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-tr="' + esc(n) + '"><div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>' + (on ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
     });
-    h += '</div><p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). <b>In</b> starts at the beginning of the clip, <b>out</b> ends at the end of the clip. Tap it again to remove it.</p>';
+    h += '</div><p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). Its keyframes are stretched over the whole clip (same graph): first key at the start, last key at the end. Tap it again to remove it.</p>';
     $('trans').innerHTML = h;
     var nOn = TRP.filter(function (n) { return TRON[n]; }).length;
     $('str-sum').textContent = nOn ? nOn + ' transition(s) applied' : 'In and out rotations';

@@ -1384,10 +1384,10 @@ function cp_trSet(enc) {
             fx = A.property("ADBE Effect Parade");
             var nl = []; for (j = n0 + 1; j <= fx.numProperties; j++) nl.push(fx.property(j));
             if (!nl.length) continue;
-            var kt = cp_keyTimes(nl);
-            if (kt.length) {
-                var d = P.dir === 'out' ? (A.outPoint - fd) - kt[kt.length - 1] : A.inPoint - kt[0];
-                cp_retime(nl, function (t) { return t + d; }, 1, fd);
+            /* étirées sur tout le clip, forme du graph gardée : 1ère clé au début, dernière à la fin */
+            if (!cp_stretch(nl, A.inPoint, A.outPoint - fd, fd, true)) {
+                var kt = cp_keyTimes(nl);
+                if (kt.length) { var d = P.dir === 'out' ? (A.outPoint - fd) - kt[0] : A.inPoint - kt[0]; cp_retime(nl, function (t) { return t + d; }, 1, fd); }
             }
             for (j = 0; j < nl.length; j++) nl[j].name = tag;
             R.n++;

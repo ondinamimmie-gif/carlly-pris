@@ -1,8 +1,8 @@
 {
- "version": "5.41.0",
- "notes": "Transition: Pris's 4 rotate presets built in (in = start of the clip, out = ends at the end of the clip)",
+ "version": "5.41.1",
+ "notes": "Transitions: keyframes stretched over the whole clip, graph kept",
  "files": {
-  "changelog.json": "4e7e328542d4f4f069f9bd19089c6e35f294d7ab",
+  "changelog.json": "62f319853256e28528f0a806c54d0125377db459",
   "index.html": "46a3df6c0c5ef2125c3274d23498d320546e4ef2",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -31,9 +31,9 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "a0c874babf25fcb56b026b666136e5a18ac35bb9",
+  "js/main.js": "c2e7bf9809c707e1c206685cf3d52175c3c19075",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "75bd0f28fdd8412053aebd0e823a82d43243e941"
+  "jsx/host.jsx": "e581d413234a2da1e80aec01e2f93ba49affd099"
  }
 }
