@@ -102,7 +102,7 @@
   }
   function scpPump() {
     if (scpBusy || !scpQueue.length || !A.cep) return;
-    var p = scpQueue.shift(); if (scpPrev[p.path]) return scpPump();
+    var p = scpQueue.shift(); if (scpPrev[p.path] || thumbOf(p.path)) return scpPump();
     scpBusy = true;
     var dir = (CPUpdate.sysPath('userData') + '/Carlly-Pris/scp/' + A.hashStr(p.path)).replace(/\\/g, '/'), n = 12;
     A.jsx('cp_scpPrev', { path: p.path, dir: dir, n: n }).then(function (r) {
@@ -125,6 +125,30 @@
       scpPump();
     });
   }
+
+  /* ---- miniatures du système : comme dans tes dossiers ---- */
+  var thumbQueue = [], thumbBusy = false, thumbTried = {};
+  function thumbDir() { return (CPUpdate.sysPath('userData') + '/Carlly-Pris/thumbs').replace(/\\/g, '/'); }
+  function thumbPath(src) { return thumbDir() + '/' + A.hashStr(src) + '.png'; }
+  function thumbOf(src) { if (!A.cep || !fs) return null; var t = thumbPath(src); return fs.stat(t).err ? null : A.vidSrc(t) + '?v=1'; }
+  function makeThumbs() {
+    var todo = thumbQueue.filter(function (p) { return !thumbTried[p.path]; }); thumbQueue = [];
+    if (!A.cep || !fs || !todo.length || thumbBusy) { scpPump(); return; }
+    thumbBusy = true; todo.forEach(function (p) { thumbTried[p.path] = 1; });
+    var dir = thumbDir(); fs.makedir(dir);
+    var win = navigator.platform.indexOf('Win') === 0, ps1 = CPUpdate.extDir() + '/tools/thumbs.ps1', list = dir + '/todo.txt';
+    var items = todo.map(function (p) { return [p.path.replace(/\//g, win ? '\\' : '/'), thumbPath(p.path).replace(/\//g, win ? '\\' : '/')]; });
+    if (win) fs.writeFile(list, '﻿' + items.map(function (x) { return x[0] + '|' + x[1]; }).join('\r\n'));
+    A.jsx('cp_thumbs', { ps1: ps1, list: list, items: items }).then(function () {
+      thumbBusy = false;
+      todo.forEach(function (p) {
+        var th = thumbOf(p.path), card = document.querySelector('.scard[data-p="' + cssq(p.path) + '"] .thumb');
+        if (th && card) { card.querySelectorAll('.spimg,.pvvid').forEach(function (x) { x.remove(); }); var im = document.createElement('img'); im.className = 'spimg th'; im.src = th; card.appendChild(im); }
+        else if (!th && !scpPrev[p.path]) scpQueue.push(p);
+      });
+      scpPump();
+    });
+  }
   function render() {
     var h = '<div class="fhint">Touche un fichier : il arrive dans ta compo, <b>à la tête de lecture</b>.</div>';
     KINDS.forEach(function (K) {
@@ -136,12 +160,12 @@
       else if (k === 'scp') {
         h += '<div class="cards fcards">';
         list.forEach(function (p) {
-          var sp = scpPrev[p.path], ok = sp && sp.n > 0;
+          var sp = scpPrev[p.path], ok = sp && sp.n > 0, th = thumbOf(p.path);
           h += '<div class="card fl scard" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><div class="thumb has"><span class="vinit"><span class="tname">' + A.esc(p.name) + '</span></span>' +
-            (ok ? '<img class="spimg" data-dir="' + A.esc(sp.dir) + '" data-n="' + sp.n + '" data-v="' + sp.v + '" src="' + frameSrc(sp, 0) + '">' : '') +
+            (th ? '<img class="spimg th" src="' + th + '">' : ok ? '<img class="spimg" data-dir="' + A.esc(sp.dir) + '" data-n="' + sp.n + '" data-v="' + sp.v + '" src="' + frameSrc(sp, 0) + '">' : '') +
             '</div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') +
             (sp && sp.err ? '<div class="csub perr">⚠ ' + A.esc(sp.err) + '</div>' : '') + '</div></div>';
-          if (!sp) scpQueue.push(p);
+          if (!th) thumbQueue.push(p); if (!th && !sp) scpQueue.push(p);
         });
         h += '</div>';
       } else {
@@ -175,7 +199,7 @@
         });
       };
     });
-    scpPump();
+    makeThumbs();
     pump();
   }
   KINDS.forEach(function (K) { refresh(K[0]); });

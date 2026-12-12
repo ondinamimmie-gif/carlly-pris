@@ -1,6 +1,6 @@
 {
- "version": "5.14.3",
- "notes": "SCP : host recharg\u00e9 automatiquement, secours vid\u00e9o, erreur visible",
+ "version": "5.15.0",
+ "notes": "SCP : miniatures comme dans tes dossiers",
  "files": {
   "index.html": "28bf15985faaef06cbbcb82a8d1c051bb2a9d322",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -11,6 +11,7 @@
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
   "models/movenet-lightning.bin": "662cb280dd328e2d4dd9c3638ef84e1169497f17",
   "models/movenet-lightning.json": "7b16c0b8d1d2c52c90debc3e7cfeba6cfa5111f1",
+  "tools/thumbs.ps1": "8911b12f8cebf9d270b287fbc4f88af8464713d9",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
@@ -21,11 +22,11 @@
   "css/style.css": "e78ef312093373fbd11bdfa8f7fbb51e92ff46e4",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
-  "js/files.js": "23169c7c3309ad1d92ee493218c3324764006232",
+  "js/files.js": "373819f87fd840aa8c5ba1c34f2d56fd07905f65",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "b4798f84164e0678e1d0359457fbacb9b710718a",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "98f585608c150e9158c1be4be1c0e7a2f37e3e94"
+  "jsx/host.jsx": "09efb5687cda472e5ac5ca3e6643c8852a698f34"
  }
 }

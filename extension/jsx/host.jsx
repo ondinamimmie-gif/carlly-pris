@@ -1032,6 +1032,26 @@ function cp_scpEnd() {
     return cp_s({ ok: true });
 }
 
+
+/* ---------- miniatures du système (les mêmes que dans l'Explorateur / le Finder) ---------- */
+/* P = {list: fichier texte "source|destination" par ligne, ps1: script Windows, items:[[src,dst]] (Mac)} */
+function cp_thumbs(enc) {
+    var P = cp_dec(enc), out = "";
+    try {
+        if ($.os.indexOf("Windows") >= 0) {
+            out = system.callSystem('powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + new File(P.ps1).fsName + '" -list "' + new File(P.list).fsName + '"');
+        } else {
+            for (var i = 0; i < P.items.length; i++) {
+                var src = new File(P.items[i][0]), dst = new File(P.items[i][1]), tmp = dst.parent;
+                system.callSystem('qlmanage -t -s 320 -o "' + tmp.fsName + '" "' + src.fsName + '"');
+                var made = new File(tmp.fsName + "/" + src.name + ".png");
+                if (made.exists) { if (dst.exists) dst.remove(); made.rename(dst.name); }
+            }
+        }
+    } catch (e) { return cp_err("Miniatures : " + e.toString()); }
+    return cp_s({ ok: true });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
