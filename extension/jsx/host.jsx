@@ -844,6 +844,38 @@ function cp_finish(enc) {
     return cp_s({ ok: true, done: done });
 }
 
+
+/* ---------- Finitions en 1 clic : un seul calque « ✦ Finitions » sur toute la durée des clips ---------- */
+/* P = {kind:'coloring'|'panning', path|null, name} : remplace les effets de ce type par le nouveau preset */
+function cp_finSet(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), i, l, g = null, tag = "CP " + P.kind + " · ";
+    app.beginUndoGroup("Carlly - Pris : " + P.kind);
+    try {
+        for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (l.comment === CP_TAG + "-fin") { g = l; break; } }
+        var t0 = c.duration, t1 = 0;
+        for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (cp_isClip(l)) { t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint); } }
+        if (t1 <= t0) { t0 = 0; t1 = c.duration; }
+        if (!g) { if (!P.path) { app.endUndoGroup(); return cp_s({ ok: true }); } g = cp_adj(c, "✦ Finitions", c.layer(1), t0, t1, 11); g.comment = CP_TAG + "-fin"; g.moveToBeginning(); }
+        else { g.inPoint = t0; g.outPoint = t1; }
+        var fx = g.property("ADBE Effect Parade");
+        for (i = fx.numProperties; i >= 1; i--) if (fx.property(i).name.indexOf(tag) === 0) fx.property(i).remove();
+        if (P.path) {
+            var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Preset introuvable."); }
+            var n0 = fx.numProperties, s = c.selectedLayers, ss = []; for (i = 0; i < s.length; i++) ss.push(s[i]);
+            for (i = 0; i < ss.length; i++) ss[i].selected = false;
+            var pt = c.time; g.selected = true; c.time = t0; g.applyPreset(f); c.time = pt; g.selected = false;
+            fx = g.property("ADBE Effect Parade");
+            var nl = []; for (i = n0 + 1; i <= fx.numProperties; i++) { nl.push(fx.property(i)); }
+            try { cp_fixTiles(nl, g); } catch (e1) { }
+            for (i = 0; i < nl.length; i++) nl[i].name = tag + nl[i].name;
+        }
+        if (fx.numProperties === 0) g.remove();
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

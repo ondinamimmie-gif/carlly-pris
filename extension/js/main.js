@@ -71,6 +71,7 @@
     cp_pickFolder: function () { return { ok: true, folder: 'D:/Presets/Carlly', presets: ['beat fades', 'beat rays', 'beat shakes 1', 'carlly - twix 2', 'warp for zoom in', 'warp for zoom out'].map(function (n) { return { name: n, path: 'D:/Presets/Carlly/' + n + '.ffx' }; }) }; },
     cp_apply: function (a) { window.__lastPlan = a; return { ok: true, clips: 3, beats: 22, velo: 19, zooms: 22, presets: 9, merged: 1, missing: [] }; },
     cp_finish: function () { return { ok: true, done: ['coloring'] }; },
+    cp_finSet: function () { return { ok: true }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
     cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
@@ -215,17 +216,20 @@
   var PF = 0;
   setInterval(function () {
     PF++;
-    document.querySelectorAll('.card.on .pvimg').forEach(function (im) {
+    document.querySelectorAll('.card.on .pvimg, .fcard .pvimg').forEach(function (im) {
       var n = +im.getAttribute('data-n'); if (!n) return;
       im.src = 'file:///' + (im.getAttribute('data-dir') + '/f' + (PF % n) + '.png').replace(/\\/g, '/').replace(/^\/+/, '') + (im.src.indexOf('?') > 0 ? im.src.slice(im.src.indexOf('?')) : '');
     });
   }, 1000 / 15);
   /* automatique : dès qu'il y a une compo et des presets, les aperçus qui manquent se fabriquent tout seuls */
+  var FINC = { mode: 'adjust', stretch: false };
+  function pcfgOf(p) { return p.fin ? FINC : cfg(p); }
   var PV_BUSY = false, PV_AGAIN = false;
   function autoPreviews() {
-    if (!cep || !S.clips.length || !S.presets.length) return;
+    var allP = S.presets.concat(finAll());
+    if (!cep || !S.clips.length || !allP.length) return;
     if (PV_BUSY) { PV_AGAIN = true; return; }
-    var todo = S.presets.filter(function (p) { return !p.zoom && !prevOf(p, cfg(p)); });
+    var todo = allP.filter(function (p) { return !p.zoom && !prevOf(p, pcfgOf(p)); });
     if (!todo.length) return;
     PV_BUSY = true;
     var cl = prevClip(), base = CPUpdate.sysPath('userData') + '/Carlly-Pris/previews', i = 0;
@@ -233,7 +237,7 @@
       if (i >= todo.length) return Promise.resolve();
       /* on laisse la main si tu lances l'application des effets */
       if ($('btn-main').disabled) return new Promise(function (r) { setTimeout(r, 1500); }).then(one);
-      var p = todo[i++], c = cfg(p), key = prevKey(p, c), dir = (base + '/' + key).replace(/\\/g, '/');
+      var p = todo[i++], c = pcfgOf(p), key = prevKey(p, c), dir = (base + '/' + key).replace(/\\/g, '/');
       $('pv-line').textContent = '🎞 Aperçu de « ' + p.name + ' » (' + i + '/' + todo.length + ')…';
       return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.4, fps: 15 }).then(function (r) {
         if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err }; return; }
@@ -248,7 +252,7 @@
         }
         return frame().then(function () { return new Promise(function (rr) { setTimeout(rr, 300); }); }).then(function () {
           return jsx('cp_prevEnd');
-        }).then(function () { S.prev[key] = { dir: dir, n: r.frames, v: Date.now() }; store('prev', S.prev); renderCards(); });
+        }).then(function () { S.prev[key] = { dir: dir, n: r.frames, v: Date.now() }; store('prev', S.prev); renderCards(); renderFinish(); });
       }).then(one, function () { return jsx('cp_prevEnd').then(one); });
     }
     one().then(function () {
@@ -493,26 +497,64 @@
   function renderCardsSum() { if (S.presets.length) $('s4-sum').textContent = enabled().length + ' effets actifs · ' + countPlaced() + ' placés'; }
 
   /* ---------------- 5 · finitions ---------------- */
+  /* finitions : un dossier par catégorie, tous les presets en cartes avec aperçu, 1 clic = posé sur « ✦ Finitions » */
+  var FINK = [['coloring', '🎨', 'Coloring', 'Ton dossier de presets de couleur'], ['panning', '↔', 'Panning', 'Ton dossier de presets de panning']];
+  S.finDir = load('finDir', { coloring: '', panning: '' }); S.finList = { coloring: [], panning: [] };
+  function finScan(k) {
+    var d = S.finDir[k], list = [];
+    if (d && cep && window.cep && window.cep.fs && !window.cep.fs.stat(d).err) list = scanDir(d.replace(/\\/g, '/'), 0, []);
+    else if (d && !cep) list = ['Soft pink', 'Mint film', 'Warm glow', 'Cold blue'].map(function (n) { return { name: n, path: d + '/' + n + '.ffx' }; });
+    list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    list.forEach(function (p) { p.fin = k; });
+    var sig = list.map(function (p) { return p.path; }).join('|'), old = S.finList[k].map(function (p) { return p.path; }).join('|');
+    S.finList[k] = list; return sig !== old;
+  }
+  function finAll() { return S.finList.coloring.concat(S.finList.panning); }
+  setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);
   function renderFinish() {
-    var F = S.fin, rows = [
-      ['coloring', '🎨', 'Coloring', F.coloring ? '★ ' + F.coloring.name : 'Ton preset de couleur (.ffx)'],
-      ['panning', '↔', 'Panning', F.panning ? '★ ' + F.panning.name : 'Ton preset de panning (.ffx)'],
-      ['watermark', '💧', 'Watermark', 'Bientôt', 'soon']
-    ], h = '';
-    rows.forEach(function (r) {
-      h += '<div class="frow' + (r[4] ? ' soon' : '') + '"><span class="fi">' + r[1] + '</span><div class="ft"><b>' + r[2] + '</b><span>' + esc(r[3]) + '</span></div>' +
-        (r[4] ? '<span class="soonb">Bientôt</span>' : '<span class="sw' + (F[r[0]] ? ' on' : '') + ' p" data-k="' + r[0] + '"></span>') + '</div>';
+    var F = S.fin, h = '';
+    FINK.forEach(function (f) {
+      var k = f[0], list = S.finList[k], cur = F[k] && F[k].path;
+      h += '<div class="fsec"><div class="fsh"><span class="fi">' + f[1] + '</span><div class="ft"><b>' + f[2] + '</b><span>' + (F[k] ? '✓ ' + esc(F[k].name) : 'Aucun') + '</span></div>' +
+        '<button class="chip' + (S.finDir[k] ? ' ghost' : ' first') + '" data-fd="' + k + '">' + (S.finDir[k] ? 'Changer de dossier' : '📁 Choisir mon dossier') + '</button></div>';
+      if (!S.finDir[k]) h += '<div class="empty">' + f[3] + ' : tous tes .ffx apparaîtront ici avec leur aperçu.</div>';
+      else if (!list.length) h += '<div class="empty">Aucun .ffx dans ce dossier.</div>';
+      else {
+        h += '<div class="cards fcards">';
+        list.forEach(function (p, i) {
+          var pv = prevOf(p, FINC), on = cur === p.path, hu = HUES[i % HUES.length];
+          h += '<div class="card fcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+            (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : initials(p.name)) +
+            (on ? '<span class="badge">✓ Posé</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
     });
-    h += '<p class="hint" style="margin:8px 0 0">Tout va sur <b>un seul calque d\'effet</b>, du début à la fin de tes clips.</p>';
+    h += '<div class="fsec soon"><div class="fsh"><span class="fi">💧</span><div class="ft"><b>Watermark</b><span>Bientôt</span></div><span class="soonb">Bientôt</span></div></div>';
+    h += '<p class="hint" style="margin:8px 0 0">Touche un preset : il se pose tout de suite sur <b>un seul calque d\'effet</b> « ✦ Finitions », du début à la fin de tes clips. Touche-le encore pour l\'enlever.</p>';
     $('finish').innerHTML = h;
-    document.querySelectorAll('#finish .sw').forEach(function (s) {
-      s.onclick = function () {
-        var k = s.getAttribute('data-k');
-        if (S.fin[k]) { S.fin[k] = null; store('fin2', S.fin); return renderFinish(); }
-        jsx('cp_pickFile', { dir: S.folder || '' }).then(function (r) { if (r.ok) { S.fin[k] = { path: r.path, name: r.name }; store('fin2', S.fin); renderFinish(); } });
+    document.querySelectorAll('#finish [data-fd]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-fd');
+        jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; S.finDir[k] = r.folder; store('finDir', S.finDir); finScan(k); renderFinish(); autoPreviews(); });
+      };
+    });
+    document.querySelectorAll('#finish .fcard').forEach(function (cd) {
+      cd.onclick = function () {
+        var k = cd.getAttribute('data-fk'), path = cd.getAttribute('data-fp'), p = S.finList[k].filter(function (q) { return q.path === path; })[0];
+        var off = S.fin[k] && S.fin[k].path === path;
+        cd.classList.add('busy');
+        jsx('cp_finSet', { kind: k, path: off ? null : path }).then(function (r) {
+          if (!r.ok) { cd.classList.remove('busy'); return toast(r.err, true); }
+          S.fin[k] = off ? null : { path: path, name: p ? p.name : '' }; store('fin2', S.fin); renderFinish();
+          toast(off ? f2(k) + ' retiré' : '✦ ' + (p ? p.name : '') + ' posé');
+        });
       };
     });
   }
+  function f2(k) { return k === 'coloring' ? 'Coloring' : 'Panning'; }
+
 
 
   /* ---------------- dock : Effets › Finitions › Export ---------------- */
@@ -707,7 +749,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
-      jsx('cp_finish', { coloring: S.fin.coloring ? S.fin.coloring.path : null, panning: S.fin.panning ? S.fin.panning.path : null }).then(function (r) {
+      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
@@ -763,6 +805,7 @@
   window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc };
 
   /* ---------------- démarrage ---------------- */
+  FINK.forEach(function (f) { finScan(f[0]); });
   syncBeatUI(); renderZoom(); renderSolids(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
