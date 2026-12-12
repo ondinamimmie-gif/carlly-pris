@@ -58,7 +58,15 @@
     var code = fn + '(' + (arg === undefined ? '' : '"' + encodeURIComponent(JSON.stringify(arg)) + '"') + ')';
     return new Promise(function (res) {
       if (!cep) return res(MOCK[fn] ? MOCK[fn](arg) : { ok: true });
-      cep.evalScript(code, function (r) { try { res(JSON.parse(r)); } catch (e) { res({ ok: false, err: 'Réponse AE : ' + r }); } });
+      cep.evalScript(code, function (r) {
+        try { return res(JSON.parse(r)); } catch (e) { }
+        /* fonction inconnue (host.jsx pas rechargé après une mise à jour) : on recharge et on réessaie une fois */
+        var d = CPUpdate.extDir();
+        if (!d) return res({ ok: false, err: 'Réponse AE : ' + r });
+        cep.evalScript('$.evalFile(new File("' + d.replace(/\\/g, '/') + '/jsx/host.jsx"))', function () {
+          cep.evalScript(code, function (r2) { try { res(JSON.parse(r2)); } catch (e2) { res({ ok: false, err: 'Réponse AE : ' + r2 }); } });
+        });
+      });
     });
   }
   function listFolder(path) {

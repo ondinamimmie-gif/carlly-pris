@@ -114,8 +114,14 @@
       A.store('scpPrev', scpPrev); return A.jsx('cp_scpEnd');
     }).then(function () {
       scpBusy = false;
-      var el = document.querySelector('.scard[data-p="' + cssq(p.path) + '"] .thumb'), sp = scpPrev[p.path];
+      var card = document.querySelector('.scard[data-p="' + cssq(p.path) + '"]'), el = card && card.querySelector('.thumb'), sp = scpPrev[p.path];
       if (el && sp.n) { var im = document.createElement('img'); im.className = 'spimg'; im.setAttribute('data-dir', sp.dir); im.setAttribute('data-n', sp.n); im.setAttribute('data-v', sp.v); im.src = frameSrc(sp, 0); el.appendChild(im); }
+      else if (el) {
+        /* secours : le panneau lit la vidéo lui-même */
+        var v = document.createElement('video'); v.className = 'pvvid'; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.src = A.vidSrc(p.path);
+        v.onerror = function () { var b = card.querySelector('.cbody'); if (b && sp.err) b.insertAdjacentHTML('beforeend', '<div class="csub perr">⚠ ' + A.esc(sp.err) + '</div>'); v.remove(); };
+        el.appendChild(v);
+      }
       scpPump();
     });
   }
