@@ -68,7 +68,7 @@ window.CPUpdate = (function () {
         var full = dir + '/' + f, folder = full.substring(0, full.lastIndexOf('/'));
         window.cep.fs.makedir(folder);
         var w = bin ? window.cep.fs.writeFile(full, b64(data), window.cep.encoding.Base64) : window.cep.fs.writeFile(full, data);
-        if (w.err) throw new Error('écriture impossible : ' + f);
+        if (w.err) throw new Error('cannot write: ' + f);
         return next();
       });
     }

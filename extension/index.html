@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Carlly - Pris</title>
@@ -13,7 +13,7 @@
 
 <header class="top">
   <div class="brand"><img class="logo" src="img/logo.png" alt="Carlly Pris"><span id="ver" hidden></span></div>
-  <div class="hr"><button class="upd" id="upd"></button><button class="autob" id="autob" title="Les mises à jour s'installent toutes seules · touche pour voir les nouveautés"><i></i>Update auto</button><div class="pill" id="status"><i></i><span>Prêt</span></div></div>
+  <div class="hr"><button class="upd" id="upd"></button><button class="autob" id="autob" title="Updates install by themselves · tap to see what's new"><i></i>Update auto</button><div class="pill" id="status"><i></i><span>Ready</span></div></div>
 </header>
 
 <div class="modes">
@@ -22,10 +22,10 @@
   <button class="mode" data-tab="graphs"><span class="mi">〽</span><b>Graphs</b></button>
 </div>
 
-<div class="news" id="news"><div class="nbox"><div class="nh"><b>✦ Nouveautés</b><span id="news-ver"></span><button class="nx" id="news-x">×</button></div>
-  <div class="nauto"><i></i>Mises à jour automatiques : le panneau vérifie toutes les 2 minutes et s'installe tout seul.</div>
+<div class="news" id="news"><div class="nbox"><div class="nh"><b>✦ What's new</b><span id="news-ver"></span><button class="nx" id="news-x">×</button></div>
+  <div class="nauto"><i></i>Auto updates: the panel checks every 2 minutes and installs by itself.</div>
   <div class="nlist" id="news-list"></div>
-  <div class="nfoot"><button class="chip" id="news-check">⟳ Vérifier maintenant</button></div></div></div>
+  <div class="nfoot"><button class="chip" id="news-check">⟳ Check now</button></div></div></div>
 
 <section class="fpanel" id="files">
   <svg width="0" height="0" style="position:absolute"><defs>
@@ -38,16 +38,16 @@
 <section class="gpanel" id="graphs">
   <div class="gedit">
     <svg id="gsvg" viewBox="0 0 300 230"></svg>
-    <div class="gvals"><button class="gbtn" id="g-read" title="Lire la courbe des clés sélectionnées dans After Effects">⇥ Lire</button>
-      <input id="g-in" spellcheck="false"><button class="gbtn" id="g-save" title="Enregistrer dans Mes graphs">☆ Garder</button></div>
-    <div class="gsave" id="g-saverow"><input id="g-name" placeholder="Nom de ton graph" maxlength="24"><button class="gbtn ok" id="g-saveok">Enregistrer</button></div>
-    <button class="btn main gapply" id="g-apply">Appliquer aux clés sélectionnées</button>
-    <p class="foot">Sélectionne tes clés dans la timeline, puis touche une courbe : elle s'applique tout de suite.</p>
+    <div class="gvals"><button class="gbtn" id="g-read" title="Read the curve of the selected keys in After Effects">⇥ Read</button>
+      <input id="g-in" spellcheck="false"><button class="gbtn" id="g-save" title="Save to My graphs">☆ Save</button></div>
+    <div class="gsave" id="g-saverow"><input id="g-name" placeholder="Your graph name" maxlength="24"><button class="gbtn ok" id="g-saveok">Save</button></div>
+    <button class="btn main gapply" id="g-apply">Apply to selected keys</button>
+    <p class="foot">Select your keyframes in the timeline, then tap a curve: it's applied right away.</p>
   </div>
   <div class="glib">
-    <div class="glh"><b>★ Mes graphs</b><span id="g-mycount"></span></div>
+    <div class="glh"><b>★ My graphs</b><span id="g-mycount"></span></div>
     <div class="ggrid" id="g-mine"></div>
-    <div class="glh"><b>Courbes de base</b></div>
+    <div class="glh"><b>Base curves</b></div>
     <div class="ggrid" id="g-base"></div>
   </div>
 </section>
@@ -55,26 +55,26 @@
 <main id="steps">
   <!-- 1 -->
   <section class="step open" data-s="1">
-    <div class="sh"><span class="sn">1</span><div class="st"><h2>Ouvre ta compo</h2><p id="s1-sum">Aucune compo pour l'instant</p></div><span class="chev">⌄</span></div>
+    <div class="sh"><span class="sn">1</span><div class="st"><h2>Open your comp</h2><p id="s1-sum">No comp yet</p></div><span class="chev">⌄</span></div>
     <div class="sb">
-      <button class="btn accent" id="btn-comp">🎬 Utiliser la compo ouverte</button>
-      <div class="cbg"><span>Fond de la compo</span><button data-bg="FFC4DE" class="sw-p" title="Rose"></button><button data-bg="D7FFC1" class="sw-g" title="Vert"></button><button data-bg="000000" class="sw-n" title="Noir (par défaut)"></button></div>
-      <p class="hint">Mets ta musique et tes clips dans une compo, ouvre-la, puis appuie. Tu veux seulement certains clips ? Sélectionne-les d'abord.</p>
+      <button class="btn accent" id="btn-comp">🎬 Use the open comp</button>
+      <div class="cbg"><span>Comp background</span><button data-bg="FFC4DE" class="sw-p" title="Pink"></button><button data-bg="D7FFC1" class="sw-g" title="Green"></button><button data-bg="000000" class="sw-n" title="Black (default)"></button></div>
+      <p class="hint">Put your song and clips in a comp, open it, then press the button. Only want some clips? Select them first.</p>
     </div>
   </section>
 
   <!-- 2 -->
   <section class="step" data-s="2">
-    <div class="sh"><span class="sn">2</span><div class="st"><h2>Qui marque les beats ?</h2><p id="s2-sum">Toi, ou Carlly les trouve</p></div><span class="chev">⌄</span></div>
+    <div class="sh"><span class="sn">2</span><div class="st"><h2>Who marks the beats?</h2><p id="s2-sum">You, or Carlly finds them</p></div><span class="chev">⌄</span></div>
     <div class="sb">
       <div class="radios">
-        <label class="radio" data-v="me"><i></i><span>✋ Je les marque moi-même</span></label>
-        <label class="radio on" data-v="auto"><i></i><span>✦ Carlly les trouve</span></label>
+        <label class="radio" data-v="me"><i></i><span>✋ I mark them myself</span></label>
+        <label class="radio on" data-v="auto"><i></i><span>✦ Carlly finds them</span></label>
       </div>
-      <div class="row-l" id="sens-row"><span class="lbl">Quels beats</span>
-        <div class="seg" id="sens"><button data-v="low" class="on">Les gros</button><button data-v="normal">Normal</button><button data-v="high">Tous</button></div>
+      <div class="row-l" id="sens-row"><span class="lbl">Which beats</span>
+        <div class="seg" id="sens"><button data-v="low" class="on">Big ones</button><button data-v="normal">Normal</button><button data-v="high">All</button></div>
       </div>
-      <button class="btn soft" id="btn-beats">Trouver les beats</button>
+      <button class="btn soft" id="btn-beats">Find the beats</button>
       <p class="okmsg" id="beats-ok"></p>
       <div class="tl" id="tl"><div class="tl-h"><span id="tl-comp">Compo</span><span id="tl-n"></span></div><div class="tl-track" id="tl-track"></div></div>
     </div>
@@ -82,12 +82,12 @@
 
   <!-- 3 -->
   <section class="step only-velo" data-s="3">
-    <div class="sh"><span class="sn">3</span><div class="st"><h2>Les zooms</h2><p id="s3-sum">Zoom velocity centré sur la personne</p></div><span class="chev">⌄</span></div>
+    <div class="sh"><span class="sn">3</span><div class="st"><h2>Zooms</h2><p id="s3-sum">Zoom velocity centered on the person</p></div><span class="chev">⌄</span></div>
     <div class="sb">
       <div id="zcard"></div>
       <div class="where">
-        <p class="wh"><b>📍 Sur quels beats</b> — touche un beat pour l'ajouter ou l'enlever. Ils s'enchaînent : <b class="zi">↗ avant</b> puis <b class="zo">↘ arrière</b>, etc.</p>
-        <div class="chips"><button class="chip" id="btn-zall">Tous les beats</button><button class="chip ghost" id="btn-zwipe">Vider</button></div>
+        <p class="wh"><b>📍 On which beats</b> — tap a beat to add or remove it. They alternate: <b class="zi">↗ in</b> then <b class="zo">↘ out</b>, etc.</p>
+        <div class="chips"><button class="chip" id="btn-zall">All beats</button><button class="chip ghost" id="btn-zwipe">Clear</button></div>
         <div id="zgrids"></div>
       </div>
     </div>
@@ -95,14 +95,14 @@
 
   <!-- 4 -->
   <section class="step only-velo" data-s="4">
-    <div class="sh"><span class="sn">4</span><div class="st"><h2>Tes effets &amp; où ils vont</h2><p id="s4-sum">Tes presets .ffx, beat par beat</p></div><span class="chev">⌄</span></div>
+    <div class="sh"><span class="sn">4</span><div class="st"><h2>Your effects &amp; where they go</h2><p id="s4-sum">Your .ffx presets, beat by beat</p></div><span class="chev">⌄</span></div>
     <div class="sb">
       <p class="fline" id="folder-line"></p>
-      <div class="chips"><button class="chip" id="btn-folder">📁 Choisir mon dossier de presets</button><button class="chip" id="btn-allon">Tout on</button><button class="chip" id="btn-alloff">Tout off</button></div>
+      <div class="chips"><button class="chip" id="btn-folder">📁 Choose my presets folder</button><button class="chip" id="btn-allon">All on</button><button class="chip" id="btn-alloff">All off</button></div>
       <div id="pv-line" class="pvline"></div><div class="cards" id="cards"></div>
       <div class="where">
-        <p class="wh"><b>📍 Où ils vont</b> — touche un beat pour y mettre l'effet. ⭐ = là où Carlly le mettrait.</p>
-        <div class="chips"><button class="chip star" id="btn-keep">⭐ Garder ceux-là</button><button class="chip" id="btn-pick">🎲 Laisse Carlly choisir</button><button class="chip ghost" id="btn-wipe">Vider</button></div>
+        <p class="wh"><b>📍 Where they go</b> — tap a beat to put the effect there. ⭐ = where Carlly would put it.</p>
+        <div class="chips"><button class="chip star" id="btn-keep">⭐ Keep these</button><button class="chip" id="btn-pick">🎲 Let Carlly pick</button><button class="chip ghost" id="btn-wipe">Clear</button></div>
         <div id="grids"></div>
       </div>
     </div>
@@ -110,12 +110,12 @@
 
   <!-- 5 -->
   <section class="step only-velo" data-s="5">
-    <div class="sh"><span class="sn">5</span><div class="st"><h2>Solid</h2><p id="s5-sum">Solids blancs, pile sur tes beats</p></div><span class="chev">⌄</span></div>
+    <div class="sh"><span class="sn">5</span><div class="st"><h2>Solid</h2><p id="s5-sum">White solids, right on your beats</p></div><span class="chev">⌄</span></div>
     <div class="sb">
       <div class="scards" id="scards"></div>
       <div class="where">
-        <p class="wh"><b>📍 Sur quels beats</b> — touche un beat pour y mettre le solid. Clique le nom d'une ligne pour la remplir.</p>
-        <div class="chips"><button class="chip ghost" id="btn-swipe">Vider</button></div>
+        <p class="wh"><b>📍 On which beats</b> — tap a beat to put the solid there. Click a row's name to fill it.</p>
+        <div class="chips"><button class="chip ghost" id="btn-swipe">Clear</button></div>
         <div id="sgrids"></div>
       </div>
     </div>
@@ -125,23 +125,23 @@
 
   <!-- 6 -->
   <section class="step" data-s="6">
-    <div class="sh"><span class="sn">6</span><div class="st"><h2>Finitions <small>(quand ton edit est fini)</small></h2><p>Coloring, panning, overlays, WM</p></div><span class="chev">⌄</span></div>
+    <div class="sh"><span class="sn">6</span><div class="st"><h2>Finishing <small>(when your edit is done)</small></h2><p>Coloring, panning, overlays, WM</p></div><span class="chev">⌄</span></div>
     <div class="sb" id="finish"></div>
   </section>
 
   <section class="done" id="done">
     <button class="x" id="done-x">✕</button>
-    <h3>🎉 C'est fait ! Les effets sont sur « <span id="d-comp"></span> ».</h3>
+    <h3>🎉 Done! The effects are on “<span id="d-comp"></span>”.</h3>
     <p id="d-txt"></p>
     <div class="dline" id="d-line"></div>
-    <button class="chip ghost" id="btn-take">↺ Tout retirer</button>
+    <button class="chip ghost" id="btn-take">↺ Remove all</button>
   </section>
 </main>
 
 <footer class="dock">
-  <div class="stages"><span class="sg on" data-g="fx"><i></i>✦ Effets</span><b>›</b><span class="sg" data-g="fin"><i></i>Finitions</span><b>›</b><span class="sg" data-g="exp"><i></i>Export</span></div>
-  <button class="btn main" id="btn-main">✦ Ajouter les effets</button>
-  <p class="foot" id="foot">Ctrl+Z annule tout d'un coup.</p>
+  <div class="stages"><span class="sg on" data-g="fx"><i></i>✦ Effects</span><b>›</b><span class="sg" data-g="fin"><i></i>Finishing</span><b>›</b><span class="sg" data-g="exp"><i></i>Export</span></div>
+  <button class="btn main" id="btn-main">✦ Add the effects</button>
+  <p class="foot" id="foot">Ctrl+Z undoes it all at once.</p>
 </footer>
 
 <div class="toast" id="toast"></div>

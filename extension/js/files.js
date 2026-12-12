@@ -2,9 +2,9 @@
 (function () {
   var A = window.CPApp, $ = function (id) { return document.getElementById(id); };
   var KINDS = [
-    ['audio', 'Audios', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Tes musiques'],
-    ['scp', 'SCP', /\.(mp4|mov|m4v|webm|avi|mkv)$/i, 'Tes scenepacks'],
-    ['sfx', 'SFX', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Tes sons']
+    ['audio', 'Audios', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Your songs'],
+    ['scp', 'SCP', /\.(mp4|mov|m4v|webm|avi|mkv)$/i, 'Your scenepacks'],
+    ['sfx', 'SFX', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Your sounds']
   ];
   var dirs = A.load('filesDir', { audio: '', scp: '', sfx: '' }), lists = { audio: [], scp: [], sfx: [] };
   var waves = A.load('waves', {}), open = A.load('filesOpen', { audio: true, scp: true, sfx: true });
@@ -95,7 +95,7 @@
     return new Promise(function (res, rej) {
       var t = Date.now();
       (function loop() {
-        for (var q = 0; q < n; q++) if (fs.stat(dir + '/f' + q + '.png').err) { if (Date.now() - t > ms) return rej(new Error('délai')); return setTimeout(loop, 100); }
+        for (var q = 0; q < n; q++) if (fs.stat(dir + '/f' + q + '.png').err) { if (Date.now() - t > ms) return rej(new Error('timed out')); return setTimeout(loop, 100); }
         res();
       })();
     });
@@ -151,13 +151,13 @@
     });
   }
   function render() {
-    var h = '<div class="fhint">Touche un fichier : il arrive dans ta compo, <b>à la tête de lecture</b>.</div>';
+    var h = '<div class="fhint">Tap a file: it lands in your comp, <b>at the playhead</b>.</div>';
     KINDS.forEach(function (K) {
       var k = K[0], list = lists[k], op = open[k] !== false;
-      h += '<div class="fbox' + (op ? ' open' : '') + '" data-k="' + k + '"><div class="fbh"><b>' + K[1] + '</b><span>' + (dirs[k] ? list.length + ' fichier' + (list.length > 1 ? 's' : '') : K[3]) + '</span>' +
-        '<button class="chip' + (dirs[k] ? ' ghost' : ' first') + '" data-dir="' + k + '">' + (dirs[k] ? 'Changer de dossier' : '📁 Choisir mon dossier') + '</button><i class="fchev">⌄</i></div><div class="fbb">';
-      if (!dirs[k]) h += '<div class="empty">' + K[3] + ' : choisis ton dossier, tout ce qu\'il contient apparaîtra ici.</div>';
-      else if (!list.length) h += '<div class="empty">Rien dans ce dossier.</div>';
+      h += '<div class="fbox' + (op ? ' open' : '') + '" data-k="' + k + '"><div class="fbh"><b>' + K[1] + '</b><span>' + (dirs[k] ? list.length + ' file' + (list.length > 1 ? 's' : '') : K[3]) + '</span>' +
+        '<button class="chip' + (dirs[k] ? ' ghost' : ' first') + '" data-dir="' + k + '">' + (dirs[k] ? 'Change folder' : '📁 Choose my folder') + '</button><i class="fchev">⌄</i></div><div class="fbb">';
+      if (!dirs[k]) h += '<div class="empty">' + K[3] + ': choose your folder, everything in it will show up here.</div>';
+      else if (!list.length) h += '<div class="empty">Nothing in this folder.</div>';
       else if (k === 'scp') {
         h += '<div class="cards fcards">';
         list.forEach(function (p) {
@@ -196,7 +196,7 @@
           el.classList.remove('busy');
           if (!r.ok) return A.toast(r.err, true);
           el.classList.add('done'); setTimeout(function () { el.classList.remove('done'); }, 900);
-          A.toast('✦ ' + (r.name || '') + ' ajouté à ta compo');
+          A.toast('✦ ' + (r.name || '') + ' added to your comp');
         });
       };
     });

@@ -32,37 +32,37 @@ window.CP_WMANIM = [
   {
     id: 'fadein', name: 'text animation 4', period: 3.2,
     prop: 'opacity', val: [0],
-    expr: '// fondu lent à l\'entrée, lettre par lettre\nd = 1.2;\nstag = 0.04;\nt = time - inPoint - (textIndex - 1)*stag;\nv = ease(t, 0, d, 100, 0);\n[v,v,v]',
+    expr: '// slow fade in, letter by letter\nd = 1.2;\nstag = 0.04;\nt = time - inPoint - (textIndex - 1)*stag;\nv = ease(t, 0, d, 100, 0);\n[v,v,v]',
     amount: function (time, i) { var t = time - (i - 1) * 0.04; return 100 - 100 * sm(t / 1.2); }
   },
   {
     id: 'fadeout', name: 'text animation 5', period: 3.2, end: true,
     prop: 'opacity', val: [0],
-    expr: '// fondu lent à la sortie, fini pile à la fin du calque\nd = 1.2;\nstag = 0.04;\nstart = outPoint - d - (textTotal - textIndex)*stag;\nv = ease(time, start, start + d, 0, 100);\n[v,v,v]',
+    expr: '// slow fade out, done right at the end of the layer\nd = 1.2;\nstag = 0.04;\nstart = outPoint - d - (textTotal - textIndex)*stag;\nv = ease(time, start, start + d, 0, 100);\n[v,v,v]',
     amount: function (time, i, fd, total, out) { var start = out - 1.2 - (total - i) * 0.04; return 100 * sm((time - start) / 1.2); }
   },
   {
     id: 'typewriter', name: 'text animation 6', period: 2.6,
     prop: 'opacity', val: [0],
-    expr: '// machine à écrire : une lettre après l\'autre\ncps = 12;\nn = Math.floor((time - inPoint)*cps);\nv = (textIndex <= n) ? 0 : 100;\n[v,v,v]',
+    expr: '// typewriter: one letter after another\ncps = 12;\nn = Math.floor((time - inPoint)*cps);\nv = (textIndex <= n) ? 0 : 100;\n[v,v,v]',
     amount: function (time, i) { return i <= Math.floor(time * 12) ? 0 : 100; }
   },
   {
     id: 'scalebounce', name: 'text animation 7', period: 2.6,
     prop: 'scale', val: [0, 0, 0],
-    expr: '// scale bounce : chaque lettre grossit, dépasse et rebondit\ndelay = 0.05;\nt = time - inPoint - (textIndex - 1)*delay;\nif (t < 0){\n  [100,100,100]\n}else{\n  a = 100*Math.cos(2.5*t*2*Math.PI)/Math.exp(6*t);\n  [a,a,a]\n}',
+    expr: '// scale bounce: each letter grows, overshoots and bounces\ndelay = 0.05;\nt = time - inPoint - (textIndex - 1)*delay;\nif (t < 0){\n  [100,100,100]\n}else{\n  a = 100*Math.cos(2.5*t*2*Math.PI)/Math.exp(6*t);\n  [a,a,a]\n}',
     amount: function (time, i) { var t = time - (i - 1) * 0.05; return t < 0 ? 100 : 100 * Math.cos(2.5 * t * 2 * Math.PI) / Math.exp(6 * t); }
   },
   {
     id: 'posright', name: 'text animation 8', period: 2.6,
     prop: 'position', val: [400, 0, 0],
-    expr: '// position bounce : les lettres arrivent de la droite et rebondissent\ndelay = 0.04;\nt = time - inPoint - (textIndex - 1)*delay;\nif (t < 0){\n  [100,100,100]\n}else{\n  a = 100*Math.cos(2*t*2*Math.PI)/Math.exp(7*t);\n  [a,a,a]\n}',
+    expr: '// position bounce: letters come in from the right and bounce\ndelay = 0.04;\nt = time - inPoint - (textIndex - 1)*delay;\nif (t < 0){\n  [100,100,100]\n}else{\n  a = 100*Math.cos(2*t*2*Math.PI)/Math.exp(7*t);\n  [a,a,a]\n}',
     amount: function (time, i) { var t = time - (i - 1) * 0.04; return t < 0 ? 100 : 100 * Math.cos(2 * t * 2 * Math.PI) / Math.exp(7 * t); }
   },
   {
     id: 'posleft', name: 'text animation 9', period: 2.6,
     prop: 'position', val: [-400, 0, 0],
-    expr: '// position bounce : les lettres arrivent de la gauche et rebondissent\ndelay = 0.04;\nt = time - inPoint - (textIndex - 1)*delay;\nif (t < 0){\n  [100,100,100]\n}else{\n  a = 100*Math.cos(2*t*2*Math.PI)/Math.exp(7*t);\n  [a,a,a]\n}',
+    expr: '// position bounce: letters come in from the left and bounce\ndelay = 0.04;\nt = time - inPoint - (textIndex - 1)*delay;\nif (t < 0){\n  [100,100,100]\n}else{\n  a = 100*Math.cos(2*t*2*Math.PI)/Math.exp(7*t);\n  [a,a,a]\n}',
     amount: function (time, i) { var t = time - (i - 1) * 0.04; return t < 0 ? 100 : 100 * Math.cos(2 * t * 2 * Math.PI) / Math.exp(7 * t); }
   }
 ];

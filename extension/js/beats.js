@@ -32,7 +32,7 @@ window.CPBeats = (function () {
   function fromFile(path, sens, cb) {
     try {
       var r = window.cep.fs.readFile(path, window.cep.encoding.Base64);
-      if (r.err) return cb('Impossible de lire le fichier audio (' + r.err + ').');
+      if (r.err) return cb('Cannot read the audio file (' + r.err + ').');
       var bin = atob(r.data), buf = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -41,8 +41,8 @@ window.CPBeats = (function () {
         for (var k = 0; k < L.length; k++) m[k] = (L[k] + R[k]) * 0.5;
         try { ctx.close(); } catch (e) { }
         cb(null, detect(m, ab.sampleRate, sens));
-      }, function () { cb('Format audio non lu. Convertis ta musique en .wav ou .mp3, ou marque les beats toi-même.'); });
-    } catch (e) { cb('Erreur de lecture : ' + e.message); }
+      }, function () { cb('Audio format not supported. Convert your song to .wav or .mp3, or mark the beats yourself.'); });
+    } catch (e) { cb('Read error: ' + e.message); }
   }
   return { detect: detect, fromFile: fromFile };
 })();

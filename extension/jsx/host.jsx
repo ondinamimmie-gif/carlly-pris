@@ -41,15 +41,15 @@ function cp_isAudio(l) { return (l instanceof AVLayer) && l.hasAudio && !l.hasVi
 var CP_PREV = null;
 /* P = {clip:{index,name}, path, mode:'adjust'|'clip', stretch, dur, fps} : crée une compo cachée avec un bout du clip + le preset */
 function cp_prevMake(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
-    if (typeof c.saveFrameToPng !== 'function') return cp_err("Ta version d'After Effects ne permet pas les aperçus.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    if (typeof c.saveFrameToPng !== 'function') return cp_err("Your version of After Effects can't make previews.");
     var P = cp_dec(enc), L = cp_layer(c, P.clip);
-    if (!L || !L.source) return cp_err("Clip introuvable.");
-    var f = new File(P.path); if (!f.exists) return cp_err("Preset introuvable.");
+    if (!L || !L.source) return cp_err("Clip not found.");
+    var f = new File(P.path); if (!f.exists) return cp_err("Preset not found.");
     cp_prevEnd();
     var dur = P.dur || 1.4, fps = P.fps || 15, mid = (L.inPoint + L.outPoint) / 2, src;
     try { src = L.timeRemapEnabled ? L.property("ADBE Time Remapping").valueAtTime(mid, false) : (mid - L.startTime) * 100 / L.stretch; } catch (e) { src = 0; }
-    var pc = app.project.items.addComp("✦ CP aperçu", c.width, c.height, c.pixelAspect, dur, fps);
+    var pc = app.project.items.addComp("✦ CP preview", c.width, c.height, c.pixelAspect, dur, fps);
     CP_PREV = { id: pc.id };
     try {
         var fl = pc.layers.add(L.source);
@@ -73,11 +73,11 @@ function cp_prevMake(enc) {
         try { cp_twixFps(fl, cp_clipFps(L)); cp_twixFps(dest, cp_clipFps(L)); } catch (e2) { }
         try { var rf = Math.max(1, Math.round(c.width / 240)); pc.resolutionFactor = [rf, rf]; } catch (e3) { }
         return cp_s({ ok: true, frames: Math.round(dur * fps), fps: fps });
-    } catch (e) { cp_prevEnd(); return cp_err("Aperçu : " + e.toString()); }
+    } catch (e) { cp_prevEnd(); return cp_err("Preview: " + e.toString()); }
 }
 function cp_prevFrame(enc) {
-    var P = cp_dec(enc); if (!CP_PREV) return cp_err("Pas d'aperçu en cours.");
-    var pc = app.project.itemByID(CP_PREV.id); if (!pc) return cp_err("Aperçu perdu.");
+    var P = cp_dec(enc); if (!CP_PREV) return cp_err("No preview in progress.");
+    var pc = app.project.itemByID(CP_PREV.id); if (!pc) return cp_err("Preview lost.");
     var f = new File(P.file);
     try { if (!f.parent.exists) f.parent.create(); } catch (e0) { }
     if (f.exists) f.remove();
@@ -87,8 +87,8 @@ function cp_prevFrame(enc) {
 
 /* toutes les images de l'aperçu d'un coup (plus rapide qu'une par une) */
 function cp_prevFrames(enc) {
-    var P = cp_dec(enc); if (!CP_PREV) return cp_err("Pas d'aperçu en cours.");
-    var pc = app.project.itemByID(CP_PREV.id); if (!pc) return cp_err("Aperçu perdu.");
+    var P = cp_dec(enc); if (!CP_PREV) return cp_err("No preview in progress.");
+    var pc = app.project.itemByID(CP_PREV.id); if (!pc) return cp_err("Preview lost.");
     var fo = new Folder(P.dir); if (!fo.exists) fo.create();
     for (var i = 0; i < P.n; i++) {
         var f = new File(P.dir + "/f" + i + ".png"); if (f.exists) f.remove();
@@ -104,13 +104,13 @@ function cp_prevEnd() {
 /* ---------- 1 · Compo ---------- */
 function cp_scan() {
     try {
-        var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo (double-clic dessus) puis réessaie.");
+        var c = cp_comp(); if (!c) return cp_err("Open your comp (double-click it) then try again.");
         var i, l, sel = c.selectedLayers, clips = [], A = null;
         for (i = 0; i < sel.length; i++) { if (!A && cp_isAudio(sel[i])) A = sel[i]; if (cp_isClip(sel[i])) clips.push(sel[i]); }
         if (!A) for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { A = c.layer(i); break; }
         /* 1 seul clip sélectionné (souvent laissé par AE) = on prend TOUS les clips ; 2+ sélectionnés = seulement ceux-là */
         if (clips.length < 2) { clips = []; for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i)); }
-        if (!clips.length) return cp_err("Aucun clip vidéo dans la compo.");
+        if (!clips.length) return cp_err("No video clips in the comp.");
         clips.sort(function (a, b) { return a.inPoint - b.inPoint; });
         var out = [];
         for (i = 0; i < clips.length; i++) out.push({ index: clips[i].index, name: clips[i].name, inPoint: clips[i].inPoint, outPoint: clips[i].outPoint });
@@ -130,11 +130,11 @@ function cp_scan() {
 
 /* ---------- 2 · Beats -> marqueurs ---------- */
 function cp_setMarkers(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var p = cp_dec(enc), A = cp_layer(c, p.audio), mk, i;
     mk = A ? A.marker : c.markerProperty;
-    if (!mk) return cp_err("Pas de calque audio trouvé.");
-    app.beginUndoGroup("Carlly - Pris : beats");
+    if (!mk) return cp_err("No audio layer found.");
+    app.beginUndoGroup("Carlly - Pris: beats");
     if (p.replace) for (i = mk.numKeys; i >= 1; i--) mk.removeKey(i);
     for (i = 0; i < p.times.length; i++) mk.setValueAtTime(cp_snap(p.times[i], c.frameDuration), new MarkerValue(""));
     app.endUndoGroup();
@@ -152,22 +152,22 @@ function cp_collect(folder, out, depth) {
 function cp_listFolder(enc) {
     try {
         var fo = new Folder(decodeURIComponent(enc));
-        if (!fo.exists) return cp_err("Dossier introuvable.");
+        if (!fo.exists) return cp_err("Folder not found.");
         var out = []; cp_collect(fo, out, 0);
         out.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
         return cp_s({ ok: true, folder: fo.fsName, presets: out });
     } catch (e) { return cp_err(e.toString()); }
 }
 function cp_pickFolder() {
-    var fo = Folder.selectDialog("Carlly - Pris : ton dossier de presets (.ffx)");
+    var fo = Folder.selectDialog("Carlly - Pris: your presets folder (.ffx)");
     if (!fo) return cp_s({ ok: false, cancel: true });
     return cp_listFolder(encodeURIComponent(fo.fsName));
 }
 function cp_pickFile(enc) {
     var P = {}; try { if (enc) P = cp_dec(enc); } catch (e) { }
     var f = null;
-    if (P.dir && new Folder(P.dir).exists) { try { f = new File(P.dir + "/_").openDlg("Carlly - Pris : choisis un preset (.ffx)", "*.ffx"); } catch (e1) { f = null; } }
-    else f = File.openDialog("Carlly - Pris : choisis un preset (.ffx)", "*.ffx");
+    if (P.dir && new Folder(P.dir).exists) { try { f = new File(P.dir + "/_").openDlg("Carlly - Pris: choose a preset (.ffx)", "*.ffx"); } catch (e1) { f = null; } }
+    else f = File.openDialog("Carlly - Pris: choose a preset (.ffx)", "*.ffx");
     if (!f) return cp_s({ ok: false, cancel: true });
     return cp_s({ ok: true, path: f.fsName, name: decodeURI(f.name).replace(/\.ffx$/i, '') });
 }
@@ -458,8 +458,8 @@ function cp_zoomReset(c) {
     return n;
 }
 function cp_zoomPrep() {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
-    app.beginUndoGroup("Carlly - Pris : zoom (préparation)");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    app.beginUndoGroup("Carlly - Pris: zoom (prep)");
     var n = cp_zoomReset(c);
     app.endUndoGroup();
     return cp_s({ ok: true, removed: n, canGrab: typeof c.saveFrameToPng === 'function', w: c.width, h: c.height });
@@ -474,8 +474,8 @@ function cp_restoreLayers() {
 /* capture image par image (fiable) : début / une image / fin */
 var CP_GRAB = null;
 function cp_grabStart() {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
-    if (typeof c.saveFrameToPng !== 'function') return cp_err("Ta version d'After Effects ne permet pas de capturer les images.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    if (typeof c.saveFrameToPng !== 'function') return cp_err("Your version of After Effects can't capture frames.");
     CP_HIDDEN = [];
     for (var i = 1; i <= c.numLayers; i++) { var hl = c.layer(i); if (cp_ours(hl) && hl.adjustmentLayer && hl.enabled) { hl.enabled = false; CP_HIDDEN.push(hl.name); } }
     CP_GRAB = { res: c.resolutionFactor, time: c.time };
@@ -483,7 +483,7 @@ function cp_grabStart() {
     return cp_s({ ok: true, w: c.width, h: c.height });
 }
 function cp_grabOne(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), f = new File(P.file);
     try { if (!f.parent.exists) f.parent.create(); } catch (e0) { }
     if (f.exists) f.remove();
@@ -498,8 +498,8 @@ function cp_grabEnd() {
 }
 /* capture des images de la compo aux moments demandés (pour trouver la personne) */
 function cp_grabFrames(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
-    if (typeof c.saveFrameToPng !== 'function') return cp_err("Ta version d'After Effects ne permet pas de capturer les images.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    if (typeof c.saveFrameToPng !== 'function') return cp_err("Your version of After Effects can't capture frames.");
     var P = cp_dec(enc), fo = new Folder(P.dir), files = [], i;
     if (!fo.exists) fo.create();
     /* on masque nos calques d'effets le temps de la capture : le visage est cherché sur l'image propre */
@@ -539,7 +539,7 @@ function cp_zoomClip(c, L, Z, R, ci) {
     var faceName = null;
     if (Z.track && Z.track.length) {
         var fn = c.layers.addNull(c.duration);
-        faceName = "✦ Visage · " + (ci + 1) + " · " + L.name;
+        faceName = "✦ Face · " + (ci + 1) + " · " + L.name;
         fn.name = faceName; fn.comment = CP_ZOOM + "-face"; fn.label = 13;
         fn.inPoint = L.inPoint; fn.outPoint = L.outPoint; fn.moveBefore(nz);
         try { fn.guideLayer = true; } catch (e0) { }
@@ -577,7 +577,7 @@ function cp_solidItem(c, w, h, name) {
     return null;
 }
 function cp_solidLayer(c, full, t0, t1, side, label) {
-    var W = c.width, H = c.height, w = full ? W : Math.ceil(W / 2), name = full ? "✦ Solid blanc" : "✦ Solid blanc ½";
+    var W = c.width, H = c.height, w = full ? W : Math.ceil(W / 2), name = full ? "✦ White solid" : "✦ White solid ½";
     var it = cp_solidItem(c, w, H, name), l;
     if (it) l = c.layers.add(it); else { l = c.layers.addSolid([1, 1, 1], name, w, H, c.pixelAspect, c.duration); }
     l.comment = CP_TAG; l.label = 15;
@@ -593,8 +593,8 @@ function cp_solids(c, L, list, R) {
         var b = cp_snap(list[i].t, fd), k = list[i].kind;
         if (k === 'one') { cp_solidLayer(c, true, b, b + fd, null, "✦ Flash · " + L.name); R.solids++; continue; }
         var first = k === 'rl' ? 'r' : 'l', second = k === 'rl' ? 'l' : 'r';
-        if (b - fd >= L.inPoint - 1e-6) cp_solidLayer(c, false, b - fd, b, first, "✦ Solid " + (first === 'r' ? "droite" : "gauche") + " · " + L.name);
-        cp_solidLayer(c, false, b, b + fd, second, "✦ Solid " + (second === 'r' ? "droite" : "gauche") + " · " + L.name);
+        if (b - fd >= L.inPoint - 1e-6) cp_solidLayer(c, false, b - fd, b, first, "✦ Solid " + (first === 'r' ? "right" : "left") + " · " + L.name);
+        cp_solidLayer(c, false, b, b + fd, second, "✦ Solid " + (second === 'r' ? "right" : "left") + " · " + L.name);
         R.solids++;
     }
 }
@@ -637,7 +637,7 @@ function cp_slideClip(c, L, sl, R) {
     var inX = sl.inSide === 'r' ? C[0] + off : C[0] - off, outX = sl.outSide === 'r' ? C[0] + off : C[0] - off;
     var gIn = sl.gIn || [0.12, 0.9, 0.22, 1], gOut = sl.gOut || [0.78, 0, 0.88, 0.1];
     if (sl.mirror) {
-        var mt = fx.addProperty("ADBE Tile"); mt.name = "CP · Slide bords";
+        var mt = fx.addProperty("ADBE Tile"); mt.name = "CP · Slide edges";
         try { cp_findP(mt, ["ADBE Tile-0004"], /output width|largeur de sortie/i).setValue(300); } catch (e1) { }
         try { cp_findP(mt, ["ADBE Tile-0006"], /mirror edges|bords en miroir/i).setValue(1); } catch (e2) { }
     }
@@ -661,11 +661,11 @@ function cp_slideClip(c, L, sl, R) {
 
 /* ---------- 3+4 · Tout appliquer ---------- */
 function cp_apply(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
-    var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Plan illisible."); }
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P; try { P = cp_dec(enc); } catch (e) { return cp_err("Unreadable plan."); }
     var st = P.style, fd = c.frameDuration, prevT = c.time;
     var R = { fitted: 0, slides: 0, solids: 0, zoomClips: 0, zoomSkip: 0, tracked: 0, followed: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
-    app.beginUndoGroup("Carlly - Pris : effets");
+    app.beginUndoGroup("Carlly - Pris: effects");
     var LZ = [], used = {};
     for (var cz = 0; cz < P.clips.length; cz++) {
         var rf = P.clips[cz].ref, Lz = null;
@@ -720,7 +720,7 @@ function cp_apply(enc) {
                     cp_keys(sc, zl, fd);
                     if (st.center === 'perso') {
                         var nl = c.layers.addNull(c.duration);
-                        nl.name = "✦ Centre · " + L.name; nl.comment = CP_TAG; nl.label = 11;
+                        nl.name = "✦ Center · " + L.name; nl.comment = CP_TAG; nl.label = 11;
                         nl.inPoint = L.inPoint; nl.outPoint = L.outPoint; nl.moveBefore(adj);
                         nl.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height / 2]);
                         var ex = 'var n=thisComp.layer("' + nl.name.replace(/"/g, '\\"') + '");n.toComp(n.anchorPoint);';
@@ -817,7 +817,7 @@ function cp_apply(enc) {
     } catch (e) {
         c.time = prevT; try { var ds = c.selectedLayers, dl = []; for (var dq = 0; dq < ds.length; dq++) dl.push(ds[dq]); for (dq = 0; dq < dl.length; dq++) dl[dq].selected = false; } catch (eds) { }
     app.endUndoGroup();
-        return cp_err("Erreur : " + e.toString() + (e.line ? " (ligne " + e.line + ")" : ""));
+        return cp_err("Error: " + e.toString() + (e.line ? " (line " + e.line + ")" : ""));
     }
     c.time = prevT; try { var ds2 = c.selectedLayers, dl2 = []; for (var dq2 = 0; dq2 < ds2.length; dq2++) dl2.push(ds2[dq2]); for (dq2 = 0; dq2 < dl2.length; dq2++) dl2[dq2].selected = false; } catch (eds2) { }
     app.endUndoGroup();
@@ -827,9 +827,9 @@ function cp_apply(enc) {
 
 /* ---------- 5 · Finitions ---------- */
 function cp_finish(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), i, l, done = [];
-    app.beginUndoGroup("Carlly - Pris : finitions");
+    app.beginUndoGroup("Carlly - Pris: finishing");
     try {
         /* un seul calque d'effet sur toute la durée des clips : coloring + panning dessus */
         var list = [];
@@ -840,7 +840,7 @@ function cp_finish(enc) {
             var t0 = c.duration, t1 = 0;
             for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (cp_isClip(l)) { t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint); } }
             if (t1 <= t0) { t0 = 0; t1 = c.duration; }
-            var g = cp_adj(c, "\u2726 Finitions", c.layer(1), t0, t1, 11);
+            var g = cp_adj(c, "\u2726 Finishing", c.layer(1), t0, t1, 11);
             g.comment = CP_TAG + "-fin"; g.moveToBeginning();
             var s = c.selectedLayers, ss = []; for (i = 0; i < s.length; i++) ss.push(s[i]);
             for (i = 0; i < ss.length; i++) ss[i].selected = false;
@@ -851,7 +851,7 @@ function cp_finish(enc) {
             }
             c.time = pt; g.selected = false;
         }
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, done: done });
 }
@@ -860,20 +860,20 @@ function cp_finish(enc) {
 /* ---------- Finitions en 1 clic : un seul calque « ✦ Finitions » sur toute la durée des clips ---------- */
 /* P = {kind:'coloring'|'panning', path|null, name} : remplace les effets de ce type par le nouveau preset */
 function cp_finSet(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), i, l, g = null, tag = "CP " + P.kind + " · ";
-    app.beginUndoGroup("Carlly - Pris : " + P.kind);
+    app.beginUndoGroup("Carlly - Pris: " + P.kind);
     try {
         for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (l.comment === CP_TAG + "-fin") { g = l; break; } }
         var t0 = c.duration, t1 = 0;
         for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (cp_isClip(l)) { t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint); } }
         if (t1 <= t0) { t0 = 0; t1 = c.duration; }
-        if (!g) { if (!P.path) { app.endUndoGroup(); return cp_s({ ok: true }); } g = cp_adj(c, "✦ Finitions", c.layer(1), t0, t1, 11); g.comment = CP_TAG + "-fin"; g.moveToBeginning(); }
+        if (!g) { if (!P.path) { app.endUndoGroup(); return cp_s({ ok: true }); } g = cp_adj(c, "✦ Finishing", c.layer(1), t0, t1, 11); g.comment = CP_TAG + "-fin"; g.moveToBeginning(); }
         else { g.inPoint = t0; g.outPoint = t1; }
         var fx = g.property("ADBE Effect Parade");
         for (i = fx.numProperties; i >= 1; i--) if (fx.property(i).name.indexOf(tag) === 0) fx.property(i).remove();
         if (P.path) {
-            var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Preset introuvable."); }
+            var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Preset not found."); }
             var n0 = fx.numProperties, s = c.selectedLayers, ss = []; for (i = 0; i < s.length; i++) ss.push(s[i]);
             for (i = 0; i < ss.length; i++) ss[i].selected = false;
             var pt = c.time; g.selected = true; c.time = t0; g.applyPreset(f); c.time = pt; g.selected = false;
@@ -883,7 +883,7 @@ function cp_finSet(enc) {
             for (i = 0; i < nl.length; i++) nl[i].name = tag + nl[i].name;
         }
         if (fx.numProperties === 0) g.remove();
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true });
 }
@@ -891,13 +891,13 @@ function cp_finSet(enc) {
 
 /* ---------- Overlays : une vidéo par-dessus tout, sur toute la durée des clips, + ton preset ---------- */
 function cp_ovlSet(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), i, l;
-    app.beginUndoGroup("Carlly - Pris : overlay");
+    app.beginUndoGroup("Carlly - Pris: overlay");
     try {
         for (i = c.numLayers; i >= 1; i--) { l = c.layer(i); if (l.comment === CP_TAG + "-ovl") l.remove(); }
         if (!P.path) { app.endUndoGroup(); return cp_s({ ok: true }); }
-        var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Vidéo introuvable."); }
+        var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Video not found."); }
         var item = null;
         for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
         if (!item) item = app.project.importFile(new ImportOptions(f));
@@ -921,7 +921,7 @@ function cp_ovlSet(enc) {
             for (i = 0; i < ss.length; i++) ss[i].selected = false;
             var pt = c.time; L.selected = true; c.time = t0; L.applyPreset(new File(P.preset)); c.time = pt; L.selected = false;
         }
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true });
 }
@@ -929,9 +929,9 @@ function cp_ovlSet(enc) {
 
 /* ---------- WM : un calque texte « carlly and pris » avec la police choisie ---------- */
 function cp_wmSet(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), i, l, R = { ok: true };
-    app.beginUndoGroup("Carlly - Pris : WM");
+    app.beginUndoGroup("Carlly - Pris: WM");
     try {
         for (i = c.numLayers; i >= 1; i--) { l = c.layer(i); if (l.comment === CP_TAG + "-wm") l.remove(); }
         if (!P.ps) { app.endUndoGroup(); return cp_s(R); }
@@ -966,7 +966,7 @@ function cp_wmSet(enc) {
             var pt = c.time; T.selected = true; c.time = t0; T.applyPreset(new File(P.preset)); c.time = pt; T.selected = false;
             R.preset = true;
         }
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s(R);
 }
@@ -974,10 +974,10 @@ function cp_wmSet(enc) {
 
 /* ---------- Files : importer un audio / sfx / scenepack dans la compo, à la tête de lecture ---------- */
 function cp_importFile(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), f = new File(P.path), i, item = null;
-    if (!f.exists) return cp_err("Fichier introuvable.");
-    app.beginUndoGroup("Carlly - Pris : import");
+    if (!f.exists) return cp_err("File not found.");
+    app.beginUndoGroup("Carlly - Pris: import");
     try {
         for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
         if (!item) item = app.project.importFile(new ImportOptions(f));
@@ -991,7 +991,7 @@ function cp_importFile(enc) {
         L.label = P.kind === 'audio' ? 8 : P.kind === 'sfx' ? 11 : 13;
         for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = false;
         L.selected = true;
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, name: item.name, at: c.time });
 }
@@ -1001,14 +1001,14 @@ function cp_importFile(enc) {
 var CP_SCP = null;
 function cp_scpPrev(enc) {
     var P = cp_dec(enc), f = new File(P.path), i, item = null, fresh = false;
-    if (!f.exists) return cp_err("Fichier introuvable.");
+    if (!f.exists) return cp_err("File not found.");
     cp_scpEnd();
     try {
         for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
         if (!item) { item = app.project.importFile(new ImportOptions(f)); fresh = true; }
         var w = item.width || 1080, h = item.height || 1920, k = Math.min(1, 240 / w), cw = Math.max(16, Math.round(w * k)), ch = Math.max(16, Math.round(h * k));
         var dur = Math.max(0.1, item.duration || 1);
-        var pc = app.project.items.addComp("✦ CP aperçu scp", cw, ch, 1, dur, item.frameRate || 30);
+        var pc = app.project.items.addComp("✦ CP preview scp", cw, ch, 1, dur, item.frameRate || 30);
         CP_SCP = { comp: pc.id, item: fresh ? item.id : 0 };
         var L = pc.layers.add(item);
         L.property("ADBE Transform Group").property("ADBE Scale").setValue([k * 100, k * 100]);
@@ -1021,7 +1021,7 @@ function cp_scpPrev(enc) {
             pc.saveFrameToPng(Math.max(0, t), ff);
         }
         return cp_s({ ok: true, n: n });
-    } catch (e) { cp_scpEnd(); return cp_err("Aperçu : " + e.toString()); }
+    } catch (e) { cp_scpEnd(); return cp_err("Preview: " + e.toString()); }
 }
 function cp_scpEnd() {
     if (CP_SCP) {
@@ -1048,18 +1048,18 @@ function cp_thumbs(enc) {
                 if (made.exists) { if (dst.exists) dst.remove(); made.rename(dst.name); }
             }
         }
-    } catch (e) { return cp_err("Miniatures : " + e.toString()); }
+    } catch (e) { return cp_err("Thumbnails: " + e.toString()); }
     return cp_s({ ok: true });
 }
 
 
 /* ---------- WM : animation de texte (animateur + sélecteur d'expression) ---------- */
 function cp_wmAnim(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), T = null, i;
     for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-wm") { T = c.layer(i); break; }
     if (!T) return cp_s({ ok: true, none: true });
-    app.beginUndoGroup("Carlly - Pris : animation WM");
+    app.beginUndoGroup("Carlly - Pris: WM animation");
     try {
         var an = T.property("ADBE Text Properties").property("ADBE Text Animators");
         for (i = an.numProperties; i >= 1; i--) if (an.property(i).name.indexOf("CP Anim") === 0) an.property(i).remove();
@@ -1076,16 +1076,16 @@ function cp_wmAnim(enc) {
             var sel = a.property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
             sel.property("ADBE Text Expressible Amount").expression = P.expr;
         }
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true });
 }
 
 /* ---------- couleur de fond de la compo ouverte ---------- */
 function cp_compBg(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc), h = P.hex;
-    app.beginUndoGroup("Carlly - Pris : fond de compo");
+    app.beginUndoGroup("Carlly - Pris: comp background");
     c.bgColor = [parseInt(h.substr(0, 2), 16) / 255, parseInt(h.substr(2, 2), 16) / 255, parseInt(h.substr(4, 2), 16) / 255];
     app.endUndoGroup();
     return cp_s({ ok: true, comp: c.name });
@@ -1093,7 +1093,7 @@ function cp_compBg(enc) {
 
 /* ---------- Export ---------- */
 function cp_export() {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     try { app.project.renderQueue.items.add(c); }
     catch (e) { return cp_err(e.toString()); }
     try { app.project.renderQueue.showWindow(true); } catch (e2) { }
@@ -1102,9 +1102,9 @@ function cp_export() {
 
 /* ---------- Retirer ---------- */
 function cp_takeBack() {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var i, j, n = 0;
-    app.beginUndoGroup("Carlly - Pris : retirer");
+    app.beginUndoGroup("Carlly - Pris: remove");
     n += cp_zoomReset(c);
     for (i = c.numLayers; i >= 1; i--) { var l = c.layer(i); if (cp_ours(l)) { l.remove(); n++; } }
     for (i = 1; i <= c.numLayers; i++) {
@@ -1155,11 +1155,11 @@ function cp_gDelta(p, a, b, dim) {
     var o = []; for (var k = 0; k < dim; k++) o.push(vb[k] - va[k]); return o;
 }
 function cp_graphApply(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var G = cp_dec(enc), list = cp_gSelected();
-    if (!list || !list.length) return cp_err("Sélectionne au moins 2 clés qui se suivent (dans la timeline).");
+    if (!list || !list.length) return cp_err("Select at least 2 consecutive keyframes (in the timeline).");
     var x1 = Math.max(0.001, Math.min(1, G.x1)), x2 = Math.max(0, Math.min(0.999, G.x2)), y1 = G.y1, y2 = G.y2, n = 0, i, j, d;
-    app.beginUndoGroup("Carlly - Pris : graph");
+    app.beginUndoGroup("Carlly - Pris: graph");
     try {
         for (i = 0; i < list.length; i++) {
             var p = list[i].p, dim = cp_gDims(p), spatial = dim === 0;
@@ -1181,18 +1181,18 @@ function cp_graphApply(enc) {
                 n++;
             }
         }
-    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, segments: n });
 }
 /* lit la courbe du premier segment sélectionné */
 function cp_graphRead() {
-    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var list = cp_gSelected();
-    if (!list || !list.length) return cp_err("Sélectionne 2 clés qui se suivent pour lire leur courbe.");
+    if (!list || !list.length) return cp_err("Select 2 consecutive keyframes to read their curve.");
     var p = list[0].p, a = list[0].segs[0], b = a + 1, T = p.keyTime(b) - p.keyTime(a), dim = cp_gDims(p), D = cp_gDelta(p, a, b, dim), d = 0;
     for (var k = 0; k < D.length; k++) if (Math.abs(D[k]) > Math.abs(D[d])) d = k;
-    if (Math.abs(D[d]) < 1e-9 || T <= 0) return cp_err("Ces 2 clés ont la même valeur : pas de courbe à lire.");
+    if (Math.abs(D[d]) < 1e-9 || T <= 0) return cp_err("These 2 keyframes have the same value: no curve to read.");
     if (p.keyOutInterpolationType(a) !== KeyframeInterpolationType.BEZIER && p.keyInInterpolationType(b) !== KeyframeInterpolationType.BEZIER) return cp_s({ ok: true, x1: 0, y1: 0, x2: 1, y2: 1 });
     var oa = p.keyOutTemporalEase(a)[spatialIdx(d, dim)], ib = p.keyInTemporalEase(b)[spatialIdx(d, dim)];
     var x1 = oa.influence / 100, x2 = 1 - ib.influence / 100;

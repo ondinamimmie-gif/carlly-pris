@@ -1,302 +1,302 @@
 [
  {
+  "version": "5.27.0",
+  "notes": "The whole extension is now in English, like After Effects",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.26.0",
-  "notes": "Fond de la compo en rose (ou vert) en 1 clic",
+  "notes": "Comp background in pink (or green) in 1 click",
   "date": "2026-12-12"
  },
  {
   "version": "5.25.0",
-  "notes": "Bouton « Update auto » : les nouveautés de chaque mise à jour",
+  "notes": "“Update auto” button: see what's new in each update",
   "date": "2026-12-12"
  },
  {
   "version": "5.24.1",
-  "notes": "Fond un peu assombri",
+  "notes": "Background slightly darker",
   "date": "2026-12-12"
  },
  {
   "version": "5.24.0",
-  "notes": "Tous les verts et roses aux teintes du fond",
+  "notes": "All greens and pinks match the background tints",
   "date": "2026-12-12"
  },
  {
   "version": "5.23.1",
-  "notes": "Fond : vert tendre #D7FFC1",
+  "notes": "Background: soft green #D7FFC1",
   "date": "2026-12-12"
  },
  {
   "version": "5.23.0",
-  "notes": "Mises à jour automatiques sans fermer le panneau",
+  "notes": "Automatic updates without closing the panel",
   "date": "2026-12-12"
  },
  {
   "version": "5.22.1",
-  "notes": "Fond légèrement flou",
+  "notes": "Background slightly blurred",
   "date": "2026-12-12"
  },
  {
   "version": "5.22.0",
-  "notes": "Nouveau fond marbré vert et rose",
+  "notes": "New green and pink swirl background",
   "date": "2026-12-12"
  },
  {
   "version": "5.21.4",
-  "notes": "Logo : ombre plus sombre",
+  "notes": "Logo: darker shadow",
   "date": "2026-12-12"
  },
  {
   "version": "5.21.3",
-  "notes": "Logo : anneau derrière, glow et ombre",
+  "notes": "Logo: ring behind, glow and shadow",
   "date": "2026-12-12"
  },
  {
   "version": "5.21.2",
-  "notes": "Fond plus clair",
+  "notes": "Lighter background",
   "date": "2026-12-12"
  },
  {
   "version": "5.21.1",
-  "notes": "Logo : couleurs échangées",
+  "notes": "Logo: colors swapped",
   "date": "2026-12-12"
  },
  {
   "version": "5.21.0",
-  "notes": "Nouveau logo Carlly Pris",
+  "notes": "New Carlly Pris logo",
   "date": "2026-12-12"
  },
  {
   "version": "5.20.0",
-  "notes": "WM : scale bounce (7), position bounce droite (8) et gauche (9)",
+  "notes": "WM: scale bounce (7), position bounce from right (8) and left (9)",
   "date": "2026-12-12"
  },
  {
   "version": "5.19.0",
-  "notes": "WM : fondu lent entrée (4), fondu lent sortie (5), machine à écrire (6)",
+  "notes": "WM: slow fade in (4), slow fade out (5), typewriter (6)",
   "date": "2026-12-12"
  },
  {
   "version": "5.18.0",
-  "notes": "WM : text animation 3 (rebond)",
+  "notes": "WM: text animation 3 (bounce)",
   "date": "2026-12-12"
  },
  {
   "version": "5.17.0",
-  "notes": "WM : text animation 2 (vague de couleur)",
+  "notes": "WM: text animation 2 (color wave)",
   "date": "2026-12-12"
  },
  {
   "version": "5.16.1",
-  "notes": "WM : « text animation 1 »",
+  "notes": "WM: “text animation 1”",
   "date": "2026-12-12"
  },
  {
   "version": "5.16.0",
-  "notes": "WM : animations de texte avec aperçu (Pop rebond)",
+  "notes": "WM: text animations with preview",
   "date": "2026-12-12"
  },
  {
   "version": "5.15.2",
-  "notes": "Files : nouveaux fichiers détectés et aperçus faits tout seuls",
+  "notes": "Files: new files detected and previewed automatically",
   "date": "2026-12-12"
  },
  {
   "version": "5.15.1",
-  "notes": "SCP : les aperçus s'affichent enfin (carte écrasée)",
+  "notes": "SCP: previews finally show (squashed card fixed)",
   "date": "2026-12-12"
  },
  {
   "version": "5.15.0",
-  "notes": "SCP : miniatures comme dans tes dossiers",
+  "notes": "SCP: thumbnails like in your folders",
   "date": "2026-12-12"
  },
  {
   "version": "5.14.3",
-  "notes": "SCP : host rechargé automatiquement, secours vidéo, erreur visible",
+  "notes": "SCP: host reloads automatically, video fallback, visible errors",
   "date": "2026-12-12"
  },
  {
   "version": "5.14.2",
-  "notes": "SCP : réessai des aperçus + message d'erreur",
+  "notes": "SCP: preview retry + error message",
   "date": "2026-12-12"
  },
  {
   "version": "5.14.1",
-  "notes": "SCP : aperçus rendus par After Effects",
+  "notes": "SCP: previews rendered by After Effects",
   "date": "2026-12-12"
  },
  {
   "version": "5.14.0",
-  "notes": "Nouvel onglet Files : Audios, SCP, SFX",
+  "notes": "New Files tab: Audios, SCP, SFX",
   "date": "2026-12-12"
  },
  {
   "version": "5.13.0",
-  "notes": "WM : ton preset de texte posé automatiquement",
+  "notes": "WM: your text preset applied automatically",
   "date": "2026-12-12"
  },
  {
   "version": "5.12.1",
-  "notes": "WM centré au milieu",
+  "notes": "WM centered in the middle",
   "date": "2026-12-12"
  },
  {
   "version": "5.12.0",
-  "notes": "WM : clic = calque texte avec la police",
+  "notes": "WM: click = text layer with the font",
   "date": "2026-12-12"
  },
  {
   "version": "5.11.2",
-  "notes": "WM : noms des polices retirés",
+  "notes": "WM: font names removed",
   "date": "2026-12-12"
  },
  {
   "version": "5.11.1",
-  "notes": "WM : texte sans glow",
+  "notes": "WM: text without glow",
   "date": "2026-12-12"
  },
  {
   "version": "5.11.0",
-  "notes": "WM : dossier de polices avec aperçu « carlly and pris »",
+  "notes": "WM: fonts folder with “carlly and pris” preview",
   "date": "2026-12-12"
  },
  {
   "version": "5.10.5",
-  "notes": "Graphs : 6 courbes de base",
+  "notes": "Graphs: 6 base curves",
   "date": "2026-12-12"
  },
  {
   "version": "5.10.4",
-  "notes": "Graphs : éditeur transparent, courbe foncée",
+  "notes": "Graphs: transparent editor, dark curve",
   "date": "2026-12-12"
  },
  {
   "version": "5.10.3",
-  "notes": "Finitions : icônes retirées",
+  "notes": "Finishing: icons removed",
   "date": "2026-12-12"
  },
  {
   "version": "5.10.2",
-  "notes": "Onglets centrés sans sous-titre",
+  "notes": "Centered tabs without subtitle",
   "date": "2026-12-12"
  },
  {
   "version": "5.10.1",
-  "notes": "Zoom : ligne « Tes effets » retirée",
+  "notes": "Zoom: “Your effects” row removed",
   "date": "2026-12-12"
  },
  {
   "version": "5.10.0",
-  "notes": "Aperçus plus rapides (toutes les images d'un coup), nom complet si pas d'aperçu",
+  "notes": "Faster previews (all frames at once), full name if no preview",
   "date": "2026-12-12"
  },
  {
   "version": "5.9.0",
-  "notes": "Overlays : dossier de vidéos, aperçu vidéo, posé en 1 clic avec ton preset",
+  "notes": "Overlays: videos folder, video preview, applied in 1 click with your preset",
   "date": "2026-12-12"
  },
  {
   "version": "5.8.0",
-  "notes": "Finitions : dossiers Coloring et Panning, cartes avec aperçu, posé en 1 clic",
+  "notes": "Finishing: Coloring and Panning folders, cards with preview, applied in 1 click",
   "date": "2026-12-12"
  },
  {
   "version": "5.7.0",
-  "notes": "Finitions : Coloring, Panning (un seul calque d'effet), Watermark bientôt",
+  "notes": "Finishing: Coloring, Panning (one adjustment layer), Watermark soon",
   "date": "2026-12-12"
  },
  {
   "version": "5.6.0",
-  "notes": "Interface foncée sur le fond marbré",
+  "notes": "Dark interface on the swirl background",
   "date": "2026-12-12"
  },
  {
   "version": "5.5.0",
-  "notes": "Onglet Slides retiré, fond marbré rose et vert, thème clair avec textes foncés",
+  "notes": "Slides tab removed, pink and green swirl background, light theme with dark text",
   "date": "2026-12-12"
  },
  {
   "version": "5.4.0",
-  "notes": "Slides : tous les clips (même avec le même nom), effets protégés, force du slide",
+  "notes": "Slides: all clips (even with the same name), protected effects, slide strength",
   "date": "2026-12-12"
  },
  {
   "version": "5.3.0",
-  "notes": "Slides comme Kaz : côté par clip + raccourcis, lignes d'effets avec tes variantes",
+  "notes": "Slides like Kaz: side per clip + shortcuts, effect rows with your variants",
   "date": "2026-12-12"
  },
  {
   "version": "5.2.0",
-  "notes": "Onglet Slides de retour",
+  "notes": "Slides tab is back",
   "date": "2026-12-12"
  },
  {
   "version": "5.1.0",
-  "notes": "Nouveau fond : prairie douce au crayon, Pris et Carlly qui dorment",
+  "notes": "New background: soft pencil meadow, Pris and Carlly sleeping",
   "date": "2026-12-12"
  },
  {
   "version": "5.0.1",
-  "notes": "Aperçus faits automatiquement",
+  "notes": "Previews made automatically",
   "date": "2026-12-12"
  },
  {
   "version": "5.0.0",
-  "notes": "Aperçus animés de tes presets sur ton clip, comme Kaz",
+  "notes": "Animated previews of your presets on your clip, like Kaz",
   "date": "2026-12-12"
  },
  {
   "version": "4.9.0",
-  "notes": "Prairie dessin animé animée sur l'onglet Velo",
+  "notes": "Animated cartoon meadow on the Velo tab",
   "date": "2026-12-12"
  },
  {
   "version": "4.8.0",
-  "notes": "Onglet Slides supprimé",
+  "notes": "Slides tab removed",
   "date": "2026-12-12"
  },
  {
   "version": "4.7.1",
-  "notes": "Slides : tous les clips de la compo, même si un clip est sélectionné",
+  "notes": "Slides: all clips in the comp, even if one clip is selected",
   "date": "2026-12-12"
  },
  {
   "version": "4.7.0",
-  "notes": "Slides comme Kaz : côté par clip + « What goes on » (interrupteurs pour tous les clips) avec tes presets",
+  "notes": "Slides like Kaz: side per clip + “What goes on” (toggles for all clips) with your presets",
   "date": "2026-12-12"
  },
  {
   "version": "4.6.0",
-  "notes": "Slides : les clips de ta compo sont détectés tout seuls, plus besoin de beats",
+  "notes": "Slides: clips in your comp detected automatically, no beats needed",
   "date": "2026-12-12"
  },
  {
   "version": "4.5.0",
-  "notes": "Slides : tableau Entre par / Sort par comme Kaz, plus de « tous les clips »",
+  "notes": "Slides: Comes in from / Leaves to table like Kaz",
   "date": "2026-12-11"
  },
  {
   "version": "4.4.0",
-  "notes": "Slides comme Kaz : tes 14 presets intégrés, réglages par clip (entre/sort, zoom, effets à cocher), calés sur la durée de chaque clip",
+  "notes": "Slides like Kaz: your 14 presets built in, per-clip settings, fitted to each clip's length",
   "date": "2026-12-11"
  },
  {
   "version": "4.3.0",
-  "notes": "Prairie pastel (nuages roses, collines, champ de fleurs) + les mascottes Carlly et Pris",
+  "notes": "Pastel meadow (pink clouds, hills, flower field) + Carlly and Pris mascots",
   "date": "2026-12-11"
  },
  {
   "version": "4.2.0",
-  "notes": "Onglet Slides : décor prairie futuriste animé, fondu entre les onglets",
+  "notes": "Slides tab: animated futuristic meadow, fade between tabs",
   "date": "2026-12-11"
  },
  {
   "version": "4.1.0",
-  "notes": "Onglet Slides : bibliothèque fixe, un effet par clip, étiré sur toute la durée du clip",
-  "date": "2026-12-11"
- },
- {
-  "version": "4.0.0",
-  "notes": "Nouvel onglet Slides : chaque clip entre et sort en glissant sur ses beats",
+  "notes": "Slides tab: fixed library, one effect per clip, stretched over the whole clip",
   "date": "2026-12-11"
  }
 ]

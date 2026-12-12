@@ -62,22 +62,22 @@ window.CPGraphs = (function () {
   $('g-in').onchange = function () {
     var v = $('g-in').value.split(/[,;\s]+/).filter(Boolean).map(Number);
     if (v.length === 4 && v.every(function (n) { return isFinite(n); })) { v[0] = Math.max(0, Math.min(1, v[0])); v[2] = Math.max(0, Math.min(1, v[2])); setCur(v); }
-    else { A.toast('Écris 4 nombres, ex. 0.25, 0.1, 0.25, 1', true); draw(); }
+    else { A.toast('Type 4 numbers, e.g. 0.25, 0.1, 0.25, 1', true); draw(); }
   };
 
   /* ---------- After Effects ---------- */
   function apply(g, name) {
     A.status('Graph…', 'busy');
     return A.jsx('cp_graphApply', { x1: g[0], y1: g[1], x2: g[2], y2: g[3] }).then(function (r) {
-      if (!r.ok) { A.status('Prêt'); return A.toast(r.err, true); }
-      A.status('Prêt'); A.toast('✓ ' + (name ? name + ' ' : 'Graph ') + 'appliqué sur ' + r.segments + ' segment' + (r.segments > 1 ? 's' : '') + ' ✦');
+      if (!r.ok) { A.status('Ready'); return A.toast(r.err, true); }
+      A.status('Ready'); A.toast('✓ ' + (name ? name + ' ' : 'Graph ') + 'applied to ' + r.segments + ' segment' + (r.segments > 1 ? 's' : '') + ' ✦');
     });
   }
   $('g-apply').onclick = function () { apply(cur, active); };
   $('g-read').onclick = function () {
     A.jsx('cp_graphRead').then(function (r) {
       if (!r.ok) return A.toast(r.err, true);
-      setCur([r.x1, r.y1, r.x2, r.y2].map(r2)); A.toast('⇥ Courbe lue depuis tes clés');
+      setCur([r.x1, r.y1, r.x2, r.y2].map(r2)); A.toast('⇥ Curve read from your keys');
     });
   };
 
@@ -87,7 +87,7 @@ window.CPGraphs = (function () {
     var n = $('g-name').value.trim() || ('Graph ' + (mine.length + 1));
     mine = mine.filter(function (m) { return m.name !== n; });
     mine.unshift({ name: n, g: cur.map(function (v) { return Math.round(v * 1000) / 1000; }) });
-    A.store('graphs', mine); $('g-saverow').classList.remove('show'); active = n; lib(); A.toast('★ « ' + n + ' » enregistré dans Mes graphs');
+    A.store('graphs', mine); $('g-saverow').classList.remove('show'); active = n; lib(); A.toast('★ “' + n + '” saved to My graphs');
   }
   $('g-saveok').onclick = save;
   $('g-name').onkeydown = function (e) { if (e.key === 'Enter') save(); };
@@ -95,8 +95,8 @@ window.CPGraphs = (function () {
   function tile(name, g, isMine, i) {
     var d = document.createElement('div');
     d.className = 'gt' + (isMine ? ' mine' : '') + (active === name ? ' on' : '');
-    d.title = name + ' : ' + g.join(', ') + '\nClic : appliquer aux clés sélectionnées';
-    d.innerHTML = '<svg viewBox="0 0 60 40"><path d="' + path(g, 60, 40, 5) + '"/></svg><span>' + A.esc(name) + '</span>' + (isMine ? '<button class="del" title="Supprimer">✕</button>' : '');
+    d.title = name + ' : ' + g.join(', ') + '\nClick: apply to the selected keys';
+    d.innerHTML = '<svg viewBox="0 0 60 40"><path d="' + path(g, 60, 40, 5) + '"/></svg><span>' + A.esc(name) + '</span>' + (isMine ? '<button class="del" title="Delete">✕</button>' : '');
     d.onclick = function (e) {
       if (e.target.classList.contains('del')) { mine.splice(i, 1); A.store('graphs', mine); lib(); return; }
       setCur(g, name); apply(g, name);
@@ -105,10 +105,10 @@ window.CPGraphs = (function () {
   }
   function lib() {
     var m = $('g-mine'), b = $('g-base'); m.innerHTML = ''; b.innerHTML = '';
-    if (!mine.length) m.innerHTML = '<div class="gempty">Règle une courbe, puis « ☆ Garder » pour la retrouver ici.</div>';
+    if (!mine.length) m.innerHTML = '<div class="gempty">Shape a curve, then “☆ Save” to find it here.</div>';
     mine.forEach(function (x, i) { m.appendChild(tile(x.name, x.g, true, i)); });
     BASE.forEach(function (x) { b.appendChild(tile(x[0], x[1], false)); });
-    $('g-mycount').textContent = mine.length ? mine.length + ' enregistré' + (mine.length > 1 ? 's' : '') : '';
+    $('g-mycount').textContent = mine.length ? mine.length + ' saved' : '';
   }
   function show() { draw(); lib(); }
   return { show: show };

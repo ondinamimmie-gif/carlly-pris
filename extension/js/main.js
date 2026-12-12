@@ -37,12 +37,12 @@
   };
 
   var STYLE = [
-    { k: 'velo', t: 'Velocity', d: 'Le clip accélère sur le beat, ralentit entre', o: [['off', 'Off'], ['smooth', 'Smooth'], ['normal', 'Normal'], ['sharp', 'Sharp']] },
-    { k: 'zsize', t: 'Taille du zoom', d: 'Aussi gros que tu veux', o: [['off', 'Off'], ['small', 'Small'], ['normal', 'Normal'], ['big', 'Big']], c: ['%', 3, 60] },
-    { k: 'zmotion', t: 'Mouvement du zoom', d: 'La forme de la courbe', o: [['smooth', 'Smooth'], ['normal', 'Normal'], ['sharp', 'Sharp']] },
-    { k: 'center', t: 'Centre du zoom', d: 'Sur le perso = un point que tu places', o: [['mid', 'Milieu'], ['perso', 'Sur le perso']] },
-    { k: 'blur', t: 'Blur', d: 'Flou sur le beat', o: [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['heavy', 'Heavy']], c: ['px', 1, 40] },
-    { k: 'fade', t: 'Fade', d: 'Transparence sur le beat', o: [['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['deep', 'Deep']], c: ['%', 5, 90] }
+    { k: 'velo', t: 'Velocity', d: 'The clip speeds up on the beat, slows down in between', o: [['off', 'Off'], ['smooth', 'Smooth'], ['normal', 'Normal'], ['sharp', 'Sharp']] },
+    { k: 'zsize', t: 'Zoom size', d: 'As big as you want', o: [['off', 'Off'], ['small', 'Small'], ['normal', 'Normal'], ['big', 'Big']], c: ['%', 3, 60] },
+    { k: 'zmotion', t: 'Zoom motion', d: 'The shape of the curve', o: [['smooth', 'Smooth'], ['normal', 'Normal'], ['sharp', 'Sharp']] },
+    { k: 'center', t: 'Zoom center', d: 'On the person = a point you place', o: [['mid', 'Middle'], ['perso', 'On the person']] },
+    { k: 'blur', t: 'Blur', d: 'Blur on the beat', o: [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['heavy', 'Heavy']], c: ['px', 1, 40] },
+    { k: 'fade', t: 'Fade', d: 'Transparency on the beat', o: [['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['deep', 'Deep']], c: ['%', 5, 90] }
   ];
   var VAL = {
     velo: { smooth: { v: 1.7, p: 27 }, normal: { v: 2.4, p: 19 }, sharp: { v: 3.3, p: 14 } },
@@ -62,9 +62,9 @@
         try { return res(JSON.parse(r)); } catch (e) { }
         /* fonction inconnue (host.jsx pas rechargé après une mise à jour) : on recharge et on réessaie une fois */
         var d = CPUpdate.extDir();
-        if (!d) return res({ ok: false, err: 'Réponse AE : ' + r });
+        if (!d) return res({ ok: false, err: 'AE answer: ' + r });
         cep.evalScript('$.evalFile(new File("' + d.replace(/\\/g, '/') + '/jsx/host.jsx"))', function () {
-          cep.evalScript(code, function (r2) { try { res(JSON.parse(r2)); } catch (e2) { res({ ok: false, err: 'Réponse AE : ' + r2 }); } });
+          cep.evalScript(code, function (r2) { try { res(JSON.parse(r2)); } catch (e2) { res({ ok: false, err: 'AE answer: ' + r2 }); } });
         });
       });
     });
@@ -93,7 +93,7 @@
   var tt;
   function status(t, k) { var p = $('status'); p.className = 'pill' + (k ? ' ' + k : ''); p.lastChild.textContent = t; }
   function toast(m, err) { var t = $('toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(function () { t.className = 'toast'; }, 3600); }
-  function fail(r) { status('Erreur', 'err'); toast(r.err || 'Erreur', true); setTimeout(function () { status('Prêt'); }, 2500); }
+  function fail(r) { status('Error', 'err'); toast(r.err || 'Error', true); setTimeout(function () { status('Ready'); }, 2500); }
   function stepEl(n) { return document.querySelector('.step[data-s="' + n + '"]'); }
   function openStep(n) {
     document.querySelectorAll('.step').forEach(function (s) { s.classList.remove('active'); });
@@ -113,15 +113,15 @@
       S.comp = r.comp; S.audio = r.audio; S.clips = r.clips;
       if (r.markers.length && S.beatMode === 'me' && !S.beats.length) S.beats = r.markers;
       S.markers = r.markers;
-      okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
+      okStep(1, '“' + r.comp.name + '” · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
       if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); }
       setTimeout(autoPreviews, 400);
       return true;
     });
   }
   $('btn-comp').onclick = function () {
-    status('Lecture…', 'busy');
-    scanComp(false).then(function (ok) { status('Prêt'); if (ok) openStep(S.tab === 'slides' ? 's3' : 2); });
+    status('Reading…', 'busy');
+    scanComp(false).then(function (ok) { status('Ready'); if (ok) openStep(S.tab === 'slides' ? 's3' : 2); });
   };
   /* dans l'onglet Slides : les clips de la compo ouverte sont captés tout seuls */
 
@@ -136,7 +136,7 @@
     document.querySelectorAll('.radio').forEach(function (r) { r.classList.toggle('on', r.getAttribute('data-v') === S.beatMode); });
     document.querySelectorAll('#sens button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.sens); });
     $('sens-row').style.display = S.beatMode === 'auto' ? 'flex' : 'none';
-    $('btn-beats').textContent = S.beatMode === 'auto' ? '✦ Trouver les beats' : 'Lire mes marqueurs';
+    $('btn-beats').textContent = S.beatMode === 'auto' ? '✦ Find the beats' : 'Lire mes marqueurs';
   }
   function snap(t) { var f = (S.comp && S.comp.fps) || 30; return Math.round(t * f) / f; }
   function setBeats(times, msg) {
@@ -145,21 +145,21 @@
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
     okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(S.tab === 'slides' ? 's3' : 3);
-    renderTL(); renderGrids(); renderZoom(); renderSolids(); status('Prêt');
+    renderTL(); renderGrids(); renderZoom(); renderSolids(); status('Ready');
   }
   $('btn-beats').onclick = function () {
-    if (!S.comp) return toast('Commence par l\'étape 1 : utilise ta compo ouverte.', true);
+    if (!S.comp) return toast('Start with step 1: use your open comp.', true);
     if (S.beatMode === 'me') {
-      status('Lecture…', 'busy');
+      status('Reading…', 'busy');
       return jsx('cp_scan').then(function (r) {
         if (!r.ok) return fail(r);
-        if (!r.markers.length) { status('Prêt'); return toast('Aucun marqueur. Pose-les avec * sur ton audio pendant la lecture.', true); }
-        setBeats(r.markers, r.markers.length + ' marqueurs lus. Les effets les suivent.');
+        if (!r.markers.length) { status('Ready'); return toast('No markers. Add them with * on your audio while it plays.', true); }
+        setBeats(r.markers, r.markers.length + ' markers read. The effects follow them.');
       });
     }
-    if (!cep) { var demo = []; for (var t = 0.35; t < 9; t += 0.41) demo.push(+t.toFixed(3)); return setBeats(demo, 'Carlly a trouvé ' + demo.length + ' beats et les a marqués.'); }
-    if (!S.audio || !S.audio.path) return toast('Pas de calque audio (fichier) dans la compo.', true);
-    status('Écoute…', 'busy');
+    if (!cep) { var demo = []; for (var t = 0.35; t < 9; t += 0.41) demo.push(+t.toFixed(3)); return setBeats(demo, 'Carlly found ' + demo.length + ' beats and marked them.'); }
+    if (!S.audio || !S.audio.path) return toast('No audio (file) layer in the comp.', true);
+    status('Listening…', 'busy');
     CPBeats.fromFile(S.audio.path, S.sens, function (err, ts) {
       if (err) return fail({ err: err });
       var k = S.audio.stretch / 100, out = [];
@@ -167,10 +167,10 @@
         var ct = S.audio.startTime + t * k;
         if (ct >= S.audio.inPoint && ct < Math.min(S.audio.outPoint, S.comp.duration)) { ct = snap(ct); if (out.indexOf(ct) < 0) out.push(ct); }
       });
-      if (!out.length) return fail({ err: 'Aucun beat trouvé. Essaie « Tous ».' });
+      if (!out.length) return fail({ err: 'No beats found. Try “All”.' });
       jsx('cp_setMarkers', { audio: { index: S.audio.index, name: S.audio.name }, times: out, replace: true }).then(function (r) {
         if (!r.ok) return fail(r);
-        setBeats(out, 'Carlly a trouvé ' + out.length + ' beats et les a marqués.');
+        setBeats(out, 'Carlly found ' + out.length + ' beats and marked them.');
       });
     });
   };
@@ -189,9 +189,9 @@
     var h = '';
     STYLE.forEach(function (s) {
       var desc = s.d;
-      if (s.k === 'zsize' && S.style.zsize !== 'off') desc = '+' + val('zsize') + ' % sur le beat';
-      if (s.k === 'blur' && S.style.blur !== 'off') desc = 'Blur ' + val('blur') + ' sur le beat';
-      if (s.k === 'fade' && S.style.fade !== 'off') desc = val('fade') + ' % de transparence sur le beat';
+      if (s.k === 'zsize' && S.style.zsize !== 'off') desc = '+' + val('zsize') + ' % on the beat';
+      if (s.k === 'blur' && S.style.blur !== 'off') desc = 'Blur ' + val('blur') + ' on the beat';
+      if (s.k === 'fade' && S.style.fade !== 'off') desc = val('fade') + ' % transparency on the beat';
       h += '<div class="srow" data-k="' + s.k + '"><div class="srow-h"><b>' + s.t + '</b><span>' + desc + '</span></div><div class="seg">';
       s.o.forEach(function (o) { h += '<button data-v="' + o[0] + '" class="' + (o[0] === 'off' ? 'off ' : '') + (S.style[s.k] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; });
       if (s.c) h += '<button data-v="custom" class="' + (S.style[s.k] === 'custom' ? 'on' : '') + '">✎</button>';
@@ -199,7 +199,7 @@
       if (s.c) h += '<div class="custom ' + (S.style[s.k] === 'custom' ? 'show' : '') + '">★ Custom <input type="number" min="' + s.c[1] + '" max="' + s.c[2] + '" value="' + S.custom[s.k] + '"> ' + s.c[0] + '</div>';
       h += '</div>';
     });
-    h += '<div class="reset"><a id="reset">↺ Tout remettre en Normal</a><span>★ = à toi, gardé pour la prochaine fois</span></div>';
+    h += '<div class="reset"><a id="reset">↺ Reset all to Normal</a><span>★ = yours, kept for next time</span></div>';
     $('style').innerHTML = h;
     document.querySelectorAll('.srow').forEach(function (row) {
       var k = row.getAttribute('data-k');
@@ -250,7 +250,7 @@
       /* on laisse la main si tu lances l'application des effets */
       if ($('btn-main').disabled) return new Promise(function (r) { setTimeout(r, 1500); }).then(one);
       var p = todo[i++], c = pcfgOf(p), key = prevKey(p, c), dir = (base + '/' + key).replace(/\\/g, '/');
-      $('pv-line').textContent = '🎞 Aperçu de « ' + p.name + ' » (' + i + '/' + todo.length + ')…';
+      $('pv-line').textContent = '🎞 Preview of “' + p.name + '” (' + i + '/' + todo.length + ')…';
       var t0 = Date.now();
       return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.2, fps: 10 }).then(function (r) {
         if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err, at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); return; }
@@ -274,7 +274,7 @@
   function renderCards() {
     var box = $('cards');
     box.innerHTML = '';
-    if (!S.presets.length) { var em = document.createElement('div'); em.className = 'empty'; em.textContent = 'Ajoute ton dossier de presets .ffx pour les voir ici ✦'; box.appendChild(em); renderCardsSum(); return; }
+    if (!S.presets.length) { var em = document.createElement('div'); em.className = 'empty'; em.textContent = 'Add your .ffx presets folder to see them here ✦'; box.appendChild(em); renderCardsSum(); return; }
     S.presets.forEach(function (p, i) {
       var c = cfg(p), hu = HUES[i % HUES.length], d = document.createElement('div');
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
@@ -282,16 +282,16 @@
       d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
         (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
         '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span></div>' +
-        '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
-        '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
-        '</div>' + (c.stretch ? '<div class="stx">↔ 1ère clé sur ce beat, dernière sur le suivant</div>' : anchorUI(p, c)) + '</div>';
+        '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="One adjustment layer per beat">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
+        '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats: 1st key on the beat, the middle one in the center, the last on the next beat">↔</button>' +
+        '</div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
       d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); autoPreviews(); };
 
       box.appendChild(d);
     });
-    $('s4-sum').textContent = enabled().length + ' effet' + (enabled().length > 1 ? 's' : '') + ' actif' + (enabled().length > 1 ? 's' : '') + ' · ' + countPlaced() + ' placés';
+    $('s4-sum').textContent = enabled().length + ' effect' + (enabled().length > 1 ? 's' : '') + ' on · ' + countPlaced() + ' placed';
   }
   /* lit le dossier directement (sans After Effects), sous-dossiers compris */
   function scanDir(dir, depth, out) {
@@ -308,7 +308,7 @@
     if (!S.folder) return;
     var list;
     if (cep && window.cep && window.cep.fs) {
-      if (window.cep.fs.stat(S.folder).err) { $('folder-line').textContent = '⚠ Dossier introuvable : ' + S.folder; return; }
+      if (window.cep.fs.stat(S.folder).err) { $('folder-line').textContent = '⚠ Folder not found: ' + S.folder; return; }
       list = scanDir(S.folder.replace(/\\/g, '/'), 0, []);
     } else list = MOCK.cp_pickFolder().presets;
     list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
@@ -330,30 +330,30 @@
   }
   function folderUI() {
     var has = !!S.folder, short = has ? S.folder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
-    $('btn-folder').textContent = has ? 'Changer de dossier' : '📁 Choisir mon dossier de presets';
+    $('btn-folder').textContent = has ? 'Change folder' : '📁 Choose my presets folder';
     $('btn-folder').className = has ? 'chip ghost' : 'chip first';
-    $('folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.presets.length + ' preset' + (S.presets.length > 1 ? 's' : '') + ' · <span class="live">● se met à jour tout seul</span>'
-      : 'Choisis le dossier où tu ranges tes .ffx. <b>Une seule fois</b> : ensuite, ajoute tes presets dans ce dossier et ils apparaissent ici tout seuls.';
+    $('folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.presets.length + ' preset' + (S.presets.length > 1 ? 's' : '') + ' · <span class="live">● updates by itself</span>'
+      : 'Choose the folder where you keep your .ffx files. <b>Just once</b>: then add presets to that folder and they show up here by themselves.';
   }
   function renderZoom() {
     var zc = $('zcard'); zc.innerHTML = ''; zc.appendChild(zoomCard());
     var box = $('zgrids');
-    if (!S.z.on) { box.innerHTML = '<div class="empty" style="margin-top:8px">Zoom désactivé (touche la vignette pour l\'activer).</div>'; $('s3-sum').textContent = 'Désactivé'; return; }
-    if (!S.clips.length || !S.beats.length) { box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Étape 1 d\'abord : ta compo.' : 'Étape 2 d\'abord : les beats.') + '</div>'; return; }
+    if (!S.z.on) { box.innerHTML = '<div class="empty" style="margin-top:8px">Zoom is off (tap the thumbnail to turn it on).</div>'; $('s3-sum').textContent = 'Off'; return; }
+    if (!S.clips.length || !S.beats.length) { box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Step 1 first: your comp.' : 'Step 2 first: the beats.') + '</div>'; return; }
     var h = '', tot = 0;
     S.clips.forEach(function (c, ci) {
       var B = clipBeats(c), k = key(ci, ZOOM), on = (S.place[k] || []).slice().sort(function (a, b) { return a - b; });
       h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
-      if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p></div>'; return; }
+      if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">No beats in this clip.</p></div>'; return; }
       h += '<div class="cells">';
       B.forEach(function (_, bi) {
         var pos = on.indexOf(bi), cls = pos < 0 ? '' : (pos % 2 === 0 ? ' on z' : ' on zo');
-        h += '<button class="cell' + cls + '" data-c="' + ci + '" data-b="' + bi + '" title="' + (pos < 0 ? 'Pas de zoom' : pos % 2 === 0 ? 'Zoom avant' : 'Zoom arrière') + '">' + (pos < 0 ? bi + 1 : (pos % 2 === 0 ? '↗' : '↘')) + '</button>';
+        h += '<button class="cell' + cls + '" data-c="' + ci + '" data-b="' + bi + '" title="' + (pos < 0 ? 'No zoom' : pos % 2 === 0 ? 'Zoom in' : 'Zoom out') + '">' + (pos < 0 ? bi + 1 : (pos % 2 === 0 ? '↗' : '↘')) + '</button>';
       });
       h += '</div></div>'; tot += on.length;
     });
     box.innerHTML = h;
-    $('s3-sum').textContent = tot + ' zoom' + (tot > 1 ? 's' : '') + ' · ' + S.z.size + ' % · ' + (S.z.center === 'auto' ? 'sur la personne' : 'au milieu');
+    $('s3-sum').textContent = tot + ' zoom' + (tot > 1 ? 's' : '') + ' · ' + S.z.size + ' % · ' + (S.z.center === 'auto' ? 'on the person' : 'in the middle');
     box.querySelectorAll('.cell').forEach(function (el) {
       el.onclick = function () {
         var k = key(+el.getAttribute('data-c'), ZOOM), b = +el.getAttribute('data-b'), a = S.place[k] || (S.place[k] = []), i = a.indexOf(b);
@@ -369,9 +369,9 @@
 
   /* ---------------- 5 · solids ---------------- */
   var SOLIDS = [
-    { path: '__sol_rl__', kind: 'rl', name: 'Droite → Gauche', desc: 'Moitié droite l\'image avant le beat, puis moitié gauche', pic: '<i class="sp r"></i><b>→</b><i class="sp l"></i>' },
-    { path: '__sol_lr__', kind: 'lr', name: 'Gauche → Droite', desc: 'Moitié gauche l\'image avant le beat, puis moitié droite', pic: '<i class="sp l"></i><b>→</b><i class="sp r"></i>' },
-    { path: '__sol_one__', kind: 'one', name: 'Flash blanc', desc: 'Plein écran, 1 image juste après le beat', pic: '<i class="sp f"></i>' }
+    { path: '__sol_rl__', kind: 'rl', name: 'Right → Left', desc: 'Right half one frame before the beat, then left half', pic: '<i class="sp r"></i><b>→</b><i class="sp l"></i>' },
+    { path: '__sol_lr__', kind: 'lr', name: 'Left → Right', desc: 'Left half one frame before the beat, then right half', pic: '<i class="sp l"></i><b>→</b><i class="sp r"></i>' },
+    { path: '__sol_one__', kind: 'one', name: 'White flash', desc: 'Full screen, 1 frame right after the beat', pic: '<i class="sp f"></i>' }
   ];
   function renderSolids() {
     var sc = $('scards');
@@ -379,12 +379,12 @@
       return '<div class="scard"><div class="spic">' + p.pic + '</div><div><b>' + p.name + '</b><small>' + p.desc + '</small></div></div>';
     }).join('');
     var box = $('sgrids');
-    if (!S.clips.length || !S.beats.length) { box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Étape 1 d\'abord : ta compo.' : 'Étape 2 d\'abord : les beats.') + '</div>'; return; }
+    if (!S.clips.length || !S.beats.length) { box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Step 1 first: your comp.' : 'Step 2 first: the beats.') + '</div>'; return; }
     var h = '', tot = 0;
     S.clips.forEach(function (c, ci) {
       var B = clipBeats(c);
       h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
-      if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p></div>'; return; }
+      if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">No beats in this clip.</p></div>'; return; }
       SOLIDS.forEach(function (p) {
         var k = key(ci, p), on = S.place[k] || [];
         tot += on.length;
@@ -395,7 +395,7 @@
       h += '</div>';
     });
     box.innerHTML = h;
-    $('s5-sum').textContent = tot ? tot + ' solid' + (tot > 1 ? 's' : '') + ' placé' + (tot > 1 ? 's' : '') : 'Solids blancs, pile sur tes beats';
+    $('s5-sum').textContent = tot ? tot + ' solid' + (tot > 1 ? 's' : '') + ' placed' + (tot > 1 ? 's' : '') : 'White solids, right on your beats';
     box.querySelectorAll('.gname').forEach(function (el) {
       el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), n = +el.getAttribute('data-n'), a = S.place[k] || []; S.place[k] = a.length >= n ? [] : Array.apply(null, Array(n)).map(function (_, i) { return i; }); renderSolids(); };
     });
@@ -409,23 +409,23 @@
     d.className = 'card zcard' + (z.on ? ' on' : '');
     var seg = function (k, opts) { return '<div class="mini">' + opts.map(function (o) { return '<button data-k="' + k + '" data-v="' + o[0] + '" class="' + (z[k] === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
     d.innerHTML = '<div class="thumb ztb"><span class="badge">' + (z.on ? 'On' : 'Off') + '</span>🔍</div>' +
-      '<div class="cbody"><div class="cname">Zoom velocity <span class="ztag">comme le tuto</span></div>' +
-      '<div class="zrow"><span class="al">Zoom</span><label class="off-in"><input type="number" min="105" max="250" value="' + z.size + '">%</label>' + seg('curve', [['douce', 'Doux'], ['normale', 'Normal'], ['seche', 'Sec']]) + '</div>' +
-      '<div class="zrow"><span class="al">Centré</span>' + seg('center', [['auto', '✦ Sur la personne'], ['mid', 'Milieu']]) + '</div>' +
-      (z.center === 'auto' ? '<div class="zrow"><span class="al">Vers le centre</span>' + seg('pull', [[0, 'Non'], [30, 'Un peu'], [60, 'Moyen'], [100, 'À fond']]) + '</div>' +
+      '<div class="cbody"><div class="cname">Zoom velocity <span class="ztag">like the tutorial</span></div>' +
+      '<div class="zrow"><span class="al">Zoom</span><label class="off-in"><input type="number" min="105" max="250" value="' + z.size + '">%</label>' + seg('curve', [['douce', 'Soft'], ['normale', 'Normal'], ['seche', 'Sharp']]) + '</div>' +
+      '<div class="zrow"><span class="al">Centered</span>' + seg('center', [['auto', '✦ On the person'], ['mid', 'Middle']]) + '</div>' +
+      (z.center === 'auto' ? '<div class="zrow"><span class="al">Toward center</span>' + seg('pull', [[0, 'None'], [30, 'A bit'], [60, 'Medium'], [100, 'Full']]) + '</div>' +
         '' : '') +
-      '<div class="stx zx">Zoom avant · arrière · avant… le pic de vitesse pile sur le beat</div></div>';
+      '<div class="stx zx">Zoom in · out · in… with the speed peak right on the beat</div></div>';
     d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderZoom(); };
     d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderZoom(); };
     d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); z[k] = k === 'pull' ? +v : v; store('zoom', z); renderZoom(); }; });
     return d;
   }
   function anchorUI(p, c) {
-    var k = p.keys || { n: 0, peak: 0 }, h = '<div class="anc"><span class="al">🎯 Clé la plus forte sur le beat (+ ou −)</span>';
+    var k = p.keys || { n: 0, peak: 0 }, h = '<div class="anc"><span class="al">🎯 Strongest key on the beat (+ or −)</span>';
     if (k.n > 1 && k.peak) {
       h += '<span class="kds">';
       for (var i = 1; i <= Math.min(k.n, 14); i++) h += '<span class="kd' + (i === k.peak ? ' on' : '') + '">◆</span>';
-      h += '</span><span class="al">clé ' + k.peak + '/' + k.n + '</span>';
+      h += '</span><span class="al">key ' + k.peak + '/' + k.n + '</span>';
     }
     return h + '</div>';
   }
@@ -433,7 +433,7 @@
     if (!r.ok) { if (!r.cancel) toast(r.err || 'Dossier illisible', true); return; }
     S.folder = r.folder; store('folder', S.folder); S.presets = [];
     refreshPresets(true); folderUI();
-    toast('✓ Dossier enregistré pour toi : ' + S.presets.length + ' presets');
+    toast('✓ Folder saved for you: ' + S.presets.length + ' presets');
   }
   $('btn-folder').onclick = function () { jsx('cp_pickFolder').then(loadFolder); };
   $('btn-allon').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = true; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
@@ -459,28 +459,28 @@
     var old = S.place; S.place = {};
     Object.keys(S.sug).forEach(function (k) { S.place[k] = (keepZoom && k.indexOf('|__zoom__') > 0 && old[k]) ? old[k] : S.sug[k].slice(); });
     if (keepZoom) Object.keys(old).forEach(function (k) { if (k.indexOf('|__sol_') > 0) S.place[k] = old[k]; });
-    if (!silent) { renderGrids(); toast('⭐ Suggestions gardées'); }
+    if (!silent) { renderGrids(); toast('⭐ Suggestions kept'); }
   }
   function countPlaced() {
     var n = 0; S.clips.forEach(function (c, ci) { enabled().forEach(function (p) { n += (S.place[key(ci, p)] || []).length; }); }); return n;
   }
   $('btn-keep').onclick = function () { keepSug(false, true); };
-  $('btn-pick').onclick = function () { S.seed++; makeSug(); keepSug(true, true); renderGrids(); toast('🎲 Carlly a choisi'); };
+  $('btn-pick').onclick = function () { S.seed++; makeSug(); keepSug(true, true); renderGrids(); toast('🎲 Carlly picked'); };
   $('btn-wipe').onclick = function () { Object.keys(S.place).forEach(function (k) { if (k.indexOf('|__zoom__') < 0 && k.indexOf('|__sol_') < 0) delete S.place[k]; }); renderGrids(); };
   function renderGrids() {
     var box = $('grids'), E = enabled();
     if (!S.clips.length || !S.beats.length || !E.length) {
-      box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Étape 1 d\'abord : ta compo.' : !S.beats.length ? 'Étape 2 d\'abord : les beats.' : 'Active au moins un effet.') + '</div>';
+      box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Step 1 first: your comp.' : !S.beats.length ? 'Step 2 first: the beats.' : 'Turn on at least one effect.') + '</div>';
       renderCardsSum(); return;
     }
     box.innerHTML = '';
     S.clips.forEach(function (c, ci) {
       var B = clipBeats(c), g = document.createElement('div'); g.className = 'gclip';
       var h = '<h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
-      if (!B.length) { g.innerHTML = h + '<p class="hint" style="margin:0 0 6px">Aucun beat dans ce clip.</p>'; box.appendChild(g); return; }
+      if (!B.length) { g.innerHTML = h + '<p class="hint" style="margin:0 0 6px">No beats in this clip.</p>'; box.appendChild(g); return; }
       E.forEach(function (p) {
         var k = key(ci, p), on = S.place[k] || [], sg = S.sug[k] || [], clip = cfg(p).mode === 'clip' ? ' p' : p.zoom ? ' z' : '';
-        h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '" title="Clique : ' + esc(p.name) + ' sur tous les beats de ce clip (re-clique pour enlever)">' + (p.zoom ? '🔍 ' : '') + esc(p.name) + '</button><div class="cells">';
+        h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '" title="Clique : ' + esc(p.name) + ' on every beat of this clip (click again to remove)">' + (p.zoom ? '🔍 ' : '') + esc(p.name) + '</button><div class="cells">';
         B.forEach(function (_, bi) {
           h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on' + clip : '') + (sg.indexOf(bi) >= 0 ? ' sug' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>';
         });
@@ -504,11 +504,11 @@
     });
     renderCardsSum();
   }
-  function renderCardsSum() { if (S.presets.length) $('s4-sum').textContent = enabled().length + ' effets actifs · ' + countPlaced() + ' placés'; }
+  function renderCardsSum() { if (S.presets.length) $('s4-sum').textContent = enabled().length + ' effects on · ' + countPlaced() + ' placed'; }
 
   /* ---------------- 5 · finitions ---------------- */
   /* finitions : un dossier par catégorie, tous les presets en cartes avec aperçu, 1 clic = posé sur « ✦ Finitions » */
-  var FINK = [['coloring', '🎨', 'Coloring', 'Ton dossier de presets de couleur'], ['panning', '↔', 'Panning', 'Ton dossier de presets de panning'], ['overlay', '✨', 'Overlays', 'Ton dossier de vidéos overlay', true], ['wm', '', 'WM', 'Ton dossier de polices (.ttf, .otf)', 'font']];
+  var FINK = [['coloring', '🎨', 'Coloring', 'Your color presets folder'], ['panning', '↔', 'Panning', 'Your panning presets folder'], ['overlay', '✨', 'Overlays', 'Your overlay videos folder', true], ['wm', '', 'WM', 'Your fonts folder (.ttf, .otf)', 'font']];
   S.finDir = load('finDir', { coloring: '', panning: '', overlay: '' }); if (S.finDir.overlay === undefined) S.finDir.overlay = ''; S.finList = { coloring: [], panning: [], overlay: [], wm: [] }; if (S.finDir.wm === undefined) S.finDir.wm = '';
   var VIDX = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
   function scanVid(dir, depth, out) {
@@ -584,12 +584,12 @@
   function wmFont() { var w = S.fin.wm; if (!w) return 'inherit'; var p = (S.finList.wm || []).filter(function (q) { return q.path === w.path; })[0]; return p ? "'" + fontFam(p) + "',sans-serif" : 'inherit'; }
   function wmAnimHTML() {
     if (!WMA.length) return '';
-    var cur = S.fin.wmAnim || '', h = '<div class="wmah"><b>Animation du texte</b><span>' + (cur ? '✓ ' + esc((WMA.filter(function (a) { return a.id === cur; })[0] || {}).name || '') : 'Aucune') + '</span></div><div class="cards fcards">';
+    var cur = S.fin.wmAnim || '', h = '<div class="wmah"><b>Text animation</b><span>' + (cur ? '✓ ' + esc((WMA.filter(function (a) { return a.id === cur; })[0] || {}).name || '') : 'None') + '</span></div><div class="cards fcards">';
     WMA.forEach(function (a) {
       var txt = 'carlly and pris', sp = '';
       for (var i = 0; i < txt.length; i++) sp += '<span class="wl" data-i="' + (i + 1) + '">' + (txt[i] === ' ' ? '&nbsp;' : esc(txt[i])) + '</span>';
       h += '<div class="card wmacard' + (cur === a.id ? ' on' : '') + '" data-wa="' + a.id + '"><div class="thumb has wmthumb"><span class="wmtxt wma" data-wa="' + a.id + '" style="font-family:' + wmFont() + '">' + sp + '</span>' +
-        (cur === a.id ? '<span class="badge">✓ Posée</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(a.name) + '</div></div></div>';
+        (cur === a.id ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(a.name) + '</div></div></div>';
     });
     return h + '</div>';
   }
@@ -617,31 +617,31 @@
     var F = S.fin, h = '';
     FINK.forEach(function (f) {
       var k = f[0], list = S.finList[k], cur = F[k] && F[k].path;
-      h += '<div class="fsec"><div class="fsh"><span class="fi">' + f[1] + '</span><div class="ft"><b>' + f[2] + '</b><span>' + (F[k] ? '✓ ' + esc(F[k].name) : 'Aucun') + '</span></div>' +
-        '<button class="chip' + (S.finDir[k] ? ' ghost' : ' first') + '" data-fd="' + k + '">' + (S.finDir[k] ? 'Changer de dossier' : '📁 Choisir mon dossier') + '</button></div>';
-      if (!S.finDir[k]) h += '<div class="empty">' + f[3] + (f[4] === 'font' ? ' : toutes tes polices apparaîtront ici, avec « carlly and pris » écrit dedans.' : f[4] ? ' : toutes tes vidéos apparaîtront ici et tourneront en aperçu.' : ' : tous tes .ffx apparaîtront ici avec leur aperçu.') + '</div>';
-      else if (!list.length) h += '<div class="empty">' + (f[4] === 'font' ? 'Aucune police (.ttf, .otf) dans ce dossier.' : f[4] ? 'Aucune vidéo dans ce dossier.' : 'Aucun .ffx dans ce dossier.') + '</div>';
+      h += '<div class="fsec"><div class="fsh"><span class="fi">' + f[1] + '</span><div class="ft"><b>' + f[2] + '</b><span>' + (F[k] ? '✓ ' + esc(F[k].name) : 'None') + '</span></div>' +
+        '<button class="chip' + (S.finDir[k] ? ' ghost' : ' first') + '" data-fd="' + k + '">' + (S.finDir[k] ? 'Change folder' : '📁 Choose my folder') + '</button></div>';
+      if (!S.finDir[k]) h += '<div class="empty">' + f[3] + (f[4] === 'font' ? ': all your fonts will show up here, with “carlly and pris” written in them.' : f[4] ? ': all your videos will show up here and play as previews.' : ': all your .ffx files will show up here with their preview.') + '</div>';
+      else if (!list.length) h += '<div class="empty">' + (f[4] === 'font' ? 'No fonts (.ttf, .otf) in this folder.' : f[4] ? 'No videos in this folder.' : 'No .ffx files in this folder.') + '</div>';
       else {
         h += '<div class="cards fcards">';
         list.forEach(function (p, i) {
           var pv = (p.vid || p.font) ? null : prevOf(p, FINC), on = cur === p.path, hu = HUES[i % HUES.length];
           if (p.font) {
             h += '<div class="card fcard wmcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb has wmthumb">' +
-              '<span class="wmtxt" style="font-family:\'' + fontFam(p) + '\',sans-serif">carlly and pris</span>' + (on ? '<span class="badge">✓ Choisi</span>' : '') +
+              '<span class="wmtxt" style="font-family:\'' + fontFam(p) + '\',sans-serif">carlly and pris</span>' + (on ? '<span class="badge">✓ Chosen</span>' : '') +
               '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
             return;
           }
           h += '<div class="card fcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb' + (hasPrev(pv) || p.vid ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
             (p.vid ? '<span class="vinit"><span class="tname">' + esc(p.name) + '</span></span><video class="pvvid" src="' + vidSrc(p.path) + '" muted loop autoplay playsinline preload="metadata"></video>' :
               hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
-            (on ? '<span class="badge">✓ Posé</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
+            (on ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
         });
         h += '</div>';
       }
       if (k === 'wm') h += wmAnimHTML();
       h += '</div>';
     });
-    h += '<p class="hint" style="margin:8px 0 0">Touche un preset : il se pose tout de suite sur <b>un seul calque d\'effet</b> « ✦ Finitions », du début à la fin de tes clips. Touche-le encore pour l\'enlever. Un overlay se met au-dessus de tout, sur toute la durée, avec ton preset Deep Glow + Drop Shadow.</p>';
+    h += '<p class="hint" style="margin:8px 0 0">Tap a preset: it is applied right away on <b>a single adjustment layer</b> “✦ Finishing”, from the start to the end of your clips. Tap it again to remove it. An overlay goes on top of everything, for the whole length, with your Deep Glow + Drop Shadow preset.</p>';
     $('finish').innerHTML = h;
     document.querySelectorAll('#finish [data-fd]').forEach(function (b) {
       b.onclick = function () {
@@ -655,7 +655,7 @@
         wmAnimApply().then(function (r) {
           renderFinish();
           if (!r.ok) return toast(r.err, true);
-          toast(!S.fin.wmAnim ? 'Animation retirée' : r.none ? 'Animation choisie : elle se posera dès que tu mets un texte WM' : '✦ Animation posée sur le texte');
+          toast(!S.fin.wmAnim ? 'Animation removed' : r.none ? 'Animation chosen: it will be applied as soon as you add a WM text' : '✦ Animation applied to the text');
         });
       };
     });
@@ -665,22 +665,22 @@
         var off = S.fin[k] && S.fin[k].path === path;
         if (k === 'wm') {
           var fi = off ? null : (cep ? fontInfo(path) : { ps: 'Demo', family: 'Demo', style: 'Regular' });
-          if (!off && (!fi || !fi.ps)) return toast('Je n\'arrive pas à lire cette police.', true);
+          if (!off && (!fi || !fi.ps)) return toast('I can\'t read this font.', true);
           cd.classList.add('busy');
           return jsx('cp_wmSet', off ? { ps: '' } : { ps: fi.ps, family: fi.family, style: fi.style, text: 'carlly and pris', preset: (cep ? CPUpdate.extDir() : '.') + '/presets/wm_text.ffx' }).then(function (r) {
             cd.classList.remove('busy');
             if (!r.ok) return toast(r.err, true);
             S.fin.wm = off ? null : { path: path, name: (fi && fi.full) || (p ? p.name : ''), ps: fi && fi.ps }; store('fin2', S.fin); renderFinish();
             if (!off && S.fin.wmAnim) wmAnimApply();
-            if (off) return toast('WM retiré');
-            toast(r.installed === false ? '⚠ Texte posé, mais installe la police sur ton PC (clic droit › Installer) puis retouche la carte.' : '✦ WM posé en ' + ((fi && fi.full) || ''), r.installed === false);
+            if (off) return toast('WM removed');
+            toast(r.installed === false ? '⚠ Text added, but install the font on your PC (right-click › Install) then tap the card again.' : '✦ WM added in ' + ((fi && fi.full) || ''), r.installed === false);
           });
         }
         cd.classList.add('busy');
         (k === 'overlay' ? jsx('cp_ovlSet', { path: off ? null : path, preset: (cep ? CPUpdate.extDir() : '.') + '/presets/overlays.ffx' }) : jsx('cp_finSet', { kind: k, path: off ? null : path })).then(function (r) {
           if (!r.ok) { cd.classList.remove('busy'); return toast(r.err, true); }
           S.fin[k] = off ? null : { path: path, name: p ? p.name : '' }; store('fin2', S.fin); renderFinish();
-          toast(off ? f2(k) + ' retiré' : '✦ ' + (p ? p.name : '') + ' posé');
+          toast(off ? f2(k) + ' removed' : '✦ ' + (p ? p.name : '') + ' applied');
         });
       };
     });
@@ -695,8 +695,8 @@
     var order = ['fx', 'fin', 'exp'], gi = order.indexOf(g);
     document.querySelectorAll('.sg').forEach(function (s) { var i = order.indexOf(s.getAttribute('data-g')); s.className = 'sg' + (i < gi ? ' ok' : i === gi ? ' on' : ''); });
     var b = $('btn-main'); b.classList.remove('done');
-    b.textContent = g === 'fx' ? (S.tab === 'slides' ? '⇆ Faire les slides' : '✦ Ajouter les effets') : g === 'fin' ? '✦ Ajouter les finitions' : '⇪ Exporter';
-    $('foot').textContent = g === 'fx' ? 'Ctrl+Z annule tout d\'un coup.' : g === 'fin' ? 'Pose les finitions sur toute la vidéo (étape 6).' : 'Ajoute ta compo à la file de rendu.';
+    b.textContent = g === 'fx' ? (S.tab === 'slides' ? '⇆ Make the slides' : '✦ Add the effects') : g === 'fin' ? '✦ Add the finishing' : '⇪ Export';
+    $('foot').textContent = g === 'fx' ? 'Ctrl+Z undoes it all at once.' : g === 'fin' ? 'Applies the finishing to the whole video (step 6).' : 'Adds your comp to the render queue.';
     if (g === 'fin') openStep(6);
   }
   document.querySelectorAll('.sg').forEach(function (s) { s.onclick = function () { setStage(s.getAttribute('data-g')); }; });
@@ -762,7 +762,7 @@
   }
   /* zoom centré sur la personne : capture une image à chaque beat de zoom avant, et y trouve la personne */
   function waitFor(fn, ms, every) {
-    return new Promise(function (res, rej) { var t = Date.now(); (function loop() { var v = fn(); if (v) return res(v); if (Date.now() - t > ms) return rej(new Error('délai dépassé')); setTimeout(loop, every || 150); })(); });
+    return new Promise(function (res, rej) { var t = Date.now(); (function loop() { var v = fn(); if (v) return res(v); if (Date.now() - t > ms) return rej(new Error('timed out')); setTimeout(loop, every || 150); })(); });
   }
   function analyseZoom(plan, progress) {
     var jobs = [], fps = (S.comp && S.comp.fps) || 30, step = 2 / fps;
@@ -787,7 +787,7 @@
           if (i >= all.length) return Promise.resolve();
           var idx = i++, f = (dir + '/cp_' + stamp + '_' + idx + '.png').replace(/\\/g, '/');
           var left = idx ? Math.round((Date.now() - t0) / idx * (all.length - idx) / 1000) : 0;
-          progress('◌ Suivi du visage ' + (idx + 1) + '/' + all.length + (left ? ' · ~' + left + ' s' : '') + '…');
+          progress('◌ Face tracking ' + (idx + 1) + '/' + all.length + (left ? ' · ~' + left + ' s' : '') + '…');
           return jsx('cp_grabOne', { t: all[idx], file: f }).then(function (r1) {
             if (!r1.ok) throw new Error(r1.err);
             return waitFor(function () { return !window.cep.fs.stat(f).err; }, 90000, 60);
@@ -843,15 +843,15 @@
     var parts = [];
     var n = 0, z = 0; plan.clips.forEach(function (c) { n += c.presets.length; if (c.zoom) z += c.zoom.moves.length; });
     var so = 0; plan.clips.forEach(function (c) { so += (c.solids || []).length; });
-    if (z) parts.push('🔍 ' + z + ' zooms'); if (n) parts.push('✦ ' + n + ' de tes effets'); if (so) parts.push('⬜ ' + so + ' solids');
-    return plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ' · ' + (parts.join(', ') || 'aucun effet placé');
+    if (z) parts.push('🔍 ' + z + ' zooms'); if (n) parts.push('✦ ' + n + ' of your effects'); if (so) parts.push('⬜ ' + so + ' solids');
+    return plan.clips.length + ' clip' + (plan.clips.length > 1 ? 's' : '') + ' · ' + (parts.join(', ') || 'no effects placed');
   }
 
   $('btn-main').onclick = function () {
     var btn = $('btn-main');
     if (S.stage === 'fx') {
-      if (!S.comp) { openStep(1); return toast('Étape 1 : utilise ta compo ouverte.', true); }
-      if (!S.beats.length) { openStep(2); return toast('Étape 2 : il faut des beats.', true); }
+      if (!S.comp) { openStep(1); return toast('Step 1: use your open comp.', true); }
+      if (!S.beats.length) { openStep(2); return toast('Step 2: you need beats.', true); }
       runApply(buildPlan());
     } else if (S.stage === 'fin') {
       runFinish();
@@ -861,40 +861,40 @@
   };
   function runApply(plan) {
       var btn = $('btn-main');
-      btn.disabled = true; status('Ajout…', 'busy');
+      btn.disabled = true; status('Adding…', 'busy');
       var t0 = Date.now();
       analyseZoom(plan, function (msg) { btn.textContent = msg; }).then(function (info) {
-      btn.textContent = S.tab === 'slides' ? '◌ Je fais les slides…' : '◌ Ajout des effets…';
+      btn.textContent = S.tab === 'slides' ? '◌ Making the slides…' : '◌ Adding the effects…';
       S.lastFocus = info;
       jsx('cp_apply', plan).then(function (r) {
         btn.disabled = false;
         if (!r.ok) { setStage('fx'); return fail(r); }
-        status('Prêt');
+        status('Ready');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets calés sur leurs clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Tes effets sont posés pile sur tes beats.') + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effet(s) étiré(s) sur leur clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' clip(s) qui glissent.' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '') + (r.errs && r.errs.length ? ' ⚠ ' + r.errs.length + ' souci(s) : ' + r.errs.slice(0, 3).join(' · ') : '');
+        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets fitted to their clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Your effects are right on your beats.') + (r.merged ? ' ' + r.merged + ' effect(s) merged into the clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) stretched between beats.' : '') + (r.anchored ? ' ' + r.anchored + ' aligned on their strongest key.' : '') + (r.tiles ? ' Motion Tile centered on ' + r.tiles + ' effect(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effect(s) centered on the face.' : '') + (r.tracked ? ', face tracked on ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (found on ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % of frames)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) already parented: no zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effect(s) stretched over their clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' sliding clip(s).' : '') + (r.solids ? ' ⬜ ' + r.solids + ' white solid(s).' : '') + (r.twixFps ? ' Twixtor set to ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Not found: ' + r.missing.join(', ') : '') + (r.errs && r.errs.length ? ' ⚠ ' + r.errs.length + ' issue(s): ' + r.errs.slice(0, 3).join(' · ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
-        setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);
+        setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Effects added'; setTimeout(function () { setStage('fin'); }, 1400);
       });
       }).catch(function (err) { btn.disabled = false; setStage('fx'); fail({ err: 'Analyse : ' + (err && err.message || err) }); });
   }
   function runFinish() {
       var btn = $('btn-main');
-      btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
+      btn.disabled = true; btn.textContent = '◌ Adding the finishing…'; status('Adding…', 'busy');
       jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }).then(function () { return S.fin.wmAnim ? wmAnimApply() : null; }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
-        status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
+        status('Ready'); toast('✓ Finishing: ' + (r.done.join(', ') || 'nothing'));
         okStep(6, '✓ ' + (r.done.join(', ') || 'aucune'));
         setStage('exp');
       });
   }
   function runExport() {
-      jsx('cp_export').then(function (r) { if (!r.ok) return fail(r); toast('⇪ Ta compo est dans la file de rendu. Clique Rendu ✦'); $('btn-main').classList.add('done'); $('btn-main').textContent = '✓ Dans la file de rendu'; });
+      jsx('cp_export').then(function (r) { if (!r.ok) return fail(r); toast('⇪ Your comp is in the render queue. Click Render ✦'); $('btn-main').classList.add('done'); $('btn-main').textContent = '✓ In the render queue'; });
   }
   $('done-x').onclick = function () { $('done').className = 'done'; };
   $('btn-take').onclick = function () {
-    jsx('cp_takeBack').then(function (r) { if (!r.ok) return fail(r); $('done').className = 'done'; setStage('fx'); toast('↺ Retiré (' + r.count + ' éléments).'); });
+    jsx('cp_takeBack').then(function (r) { if (!r.ok) return fail(r); $('done').className = 'done'; setStage('fx'); toast('↺ Removed (' + r.count + ' items).'); });
   };
 
   /* ---------------- mises à jour ---------------- */
@@ -908,27 +908,27 @@
     $('ver').textContent = 'v' + lv;
     if (!cep) return;
     CPUpdate.check().then(function (info) {
-      if (!info.available) { if (manual) toast('✓ Tu as la dernière version (v' + lv + ')'); return; }
-      b.textContent = '✦ Mise à jour v' + info.remote.version; b.className = 'upd show';
+      if (!info.available) { if (manual) toast('✓ You have the latest version (v' + lv + ')'); return; }
+      b.textContent = '✦ Update v' + info.remote.version; b.className = 'upd show';
       b.title = info.remote.notes || '';
       b.onclick = function () { doInstall(info); };
       /* automatique : dès qu'une version sort, elle s'installe toute seule et le panneau se recharge */
       if (!manual) whenIdle(function () { doInstall(info); });
-      else toast('✦ Nouvelle version v' + info.remote.version + ' dispo');
-    }).catch(function () { if (manual) toast('Pas de connexion pour vérifier les mises à jour.', true); });
+      else toast('✦ New version v' + info.remote.version + ' available');
+    }).catch(function () { if (manual) toast('No connection to check for updates.', true); });
   }
   var INSTALLING = false;
   function doInstall(info) {
     if (INSTALLING) return; INSTALLING = true;
-    var b = $('upd'); b.disabled = true; status('Mise à jour…', 'busy');
+    var b = $('upd'); b.disabled = true; status('Updating…', 'busy');
     var fromV = CPUpdate.local().version;
     CPUpdate.install(info, function (i, n) { b.textContent = '◌ ' + i + '/' + n; }).then(function () {
       store('justUpdated', fromV);
-      toast('✓ Mis à jour en v' + info.remote.version + (info.remote.notes ? ' : ' + info.remote.notes : '') + '. Rechargement…');
+      toast('✓ Updated to v' + info.remote.version + (info.remote.notes ? ' : ' + info.remote.notes : '') + '. Reloading…');
       /* recharge le moteur After Effects puis le panneau, sans cache */
       loadHost();
       setTimeout(function () { location.replace(location.pathname + '?u=' + Date.now() + location.hash); }, 1400);
-    }).catch(function (e) { INSTALLING = false; b.disabled = false; b.textContent = '✦ Réessayer la mise à jour'; fail({ err: 'Mise à jour impossible : ' + e.message }); });
+    }).catch(function (e) { INSTALLING = false; b.disabled = false; b.textContent = '✦ Retry the update'; fail({ err: 'Update failed: ' + e.message }); });
   }
   /* on attend que rien ne tourne (application des effets, aperçus) avant de recharger */
   function whenIdle(fn) {
@@ -939,7 +939,7 @@
   document.querySelectorAll('.cbg [data-bg]').forEach(function (b) {
     b.onclick = function () {
       var hx = b.getAttribute('data-bg');
-      jsx('cp_compBg', { hex: hx }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('✦ Fond de « ' + (r.comp || 'la compo') + ' » en ' + (hx === 'FFC4DE' ? 'rose' : hx === 'D7FFC1' ? 'vert' : 'noir')); });
+      jsx('cp_compBg', { hex: hx }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('✦ Background of “' + (r.comp || 'the comp') + '” set to ' + (hx === 'FFC4DE' ? 'pink' : hx === 'D7FFC1' ? 'green' : 'black')); });
     };
   });
   $('ver').onclick = function () { checkUpdate(true); };
@@ -957,10 +957,10 @@
     readChangelog().then(function (cl) {
       var lv = CPUpdate.local().version, h = '';
       $('news-ver').textContent = 'v' + lv;
-      if (!cl.length) h = '<div class="empty">Pas encore d\'historique.</div>';
+      if (!cl.length) h = '<div class="empty">No history yet.</div>';
       cl.slice(0, 25).forEach(function (x, i) {
         var fresh = since ? vnum(x.version) > vnum(since) : i === 0;
-        h += '<div class="nitem' + (fresh ? ' fresh' : '') + '"><div class="nv"><b>v' + esc(x.version) + '</b>' + (fresh ? '<em>Nouveau</em>' : '') + '<span>' + esc(x.date || '') + '</span></div><div class="nn">' + esc(x.notes || '') + '</div></div>';
+        h += '<div class="nitem' + (fresh ? ' fresh' : '') + '"><div class="nv"><b>v' + esc(x.version) + '</b>' + (fresh ? '<em>New</em>' : '') + '<span>' + esc(x.date || '') + '</span></div><div class="nn">' + esc(x.notes || '') + '</div></div>';
       });
       $('news-list').innerHTML = h; $('news').classList.add('show');
     });
