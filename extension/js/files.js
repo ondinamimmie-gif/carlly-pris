@@ -6,6 +6,7 @@
     ['scp', 'SCP', /\.(mp4|mov|m4v|webm|avi|mkv)$/i, 'Your scenepacks'],
     ['sfx', 'SFX', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Your sounds']
   ];
+  var SREQ = {}, WREQ = {};
   var dirs = A.load('filesDir', { audio: '', scp: '', sfx: '' }), lists = { audio: [], scp: [], sfx: [] };
   var waves = A.load('waves', {}), open = A.load('filesOpen', { audio: true, scp: true, sfx: true });
   var fs = window.cep && window.cep.fs;
@@ -61,8 +62,9 @@
     var p = queue.shift(); if (waves[p.path]) return pump();
     busy = true;
     (A.cep ? decode(p) : Promise.resolve(fakePeaks(p.path))).then(function (pk) {
-      busy = false; waves[p.path] = pk || 'x'; A.store('waves', waves);
+      busy = false; waves[p.path] = pk || 'x'; delete WREQ[p.path]; A.store('waves', waves);
       var el = document.querySelector('.fl[data-p="' + cssq(p.path) + '"] .wbox'); if (el) el.innerHTML = waveSVG(pk || fakePeaks(p.path));
+      var wb = document.querySelector('.fl[data-p="' + cssq(p.path) + '"] .wvbtn'); if (wb) { wb.textContent = '⟳'; wb.title = 'Redo the wave'; }
       setTimeout(pump, 30);
     });
   }
@@ -109,7 +111,7 @@
       if (!r.ok) throw new Error(r.err);
       return waitAll(dir, n, 20000);
     }).then(function () { return new Promise(function (r) { setTimeout(r, 200); }); }).then(function () {
-      scpPrev[p.path] = { dir: dir, n: n, v: Date.now() };
+      scpPrev[p.path] = { dir: dir, n: n, v: Date.now() }; delete SREQ[p.path];
     }, function (e) { scpPrev[p.path] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e).slice(0, 120), at: Date.now() }; }).then(function () {
       A.store('scpPrev', scpPrev); return A.jsx('cp_scpEnd');
     }).then(function () {
@@ -145,7 +147,7 @@
       todo.forEach(function (p) {
         var th = thumbOf(p.path), card = document.querySelector('.scard[data-p="' + cssq(p.path) + '"] .thumb');
         if (th && card) { card.querySelectorAll('.spimg,.pvvid').forEach(function (x) { x.remove(); }); var im = document.createElement('img'); im.className = 'spimg th'; im.src = th; card.appendChild(im); }
-        else if (!th && !scpPrev[p.path]) scpQueue.push(p);
+        else if (!th && !scpPrev[p.path] && SREQ[p.path]) scpQueue.push(p);
       });
       scpPump();
     });
@@ -164,17 +166,18 @@
           var sp = scpPrev[p.path], ok = sp && sp.n > 0, th = thumbOf(p.path);
           h += '<div class="card fl scard" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><div class="thumb has"><span class="vinit"><span class="tname">' + A.esc(p.name) + '</span></span>' +
             (th ? '<img class="spimg th" src="' + th + '">' : ok ? '<img class="spimg" data-dir="' + A.esc(sp.dir) + '" data-n="' + sp.n + '" data-v="' + sp.v + '" src="' + frameSrc(sp, 0) + '">' : '') +
+            '<button class="pvbtn" data-sp="' + A.esc(p.path) + '" title="' + (ok ? 'Redo the preview' : 'Make the preview') + '">' + (ok ? '⟳' : '🎞') + '</button>' +
             '</div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') +
             (sp && sp.err ? '<div class="csub perr">⚠ ' + A.esc(sp.err) + '</div>' : '') + '</div></div>';
-          if (!th) thumbQueue.push(p); if (!th && !sp) scpQueue.push(p);
+          if (SREQ[p.path] && !sp) scpQueue.push(p);
         });
         h += '</div>';
       } else {
         list.forEach(function (p) {
           var pk = waves[p.path]; if (pk === 'x') pk = fakePeaks(p.path);
           h += '<div class="fl arow" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><button class="fplay" data-play="' + A.esc(p.path) + '">' + (playing === p.path ? '❚❚' : '▶') + '</button>' +
-            '<div class="ainfo"><div class="aname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '<div class="wbox">' + waveSVG(pk || null) + '</div></div><span class="aadd">＋</span></div>';
-          if (!pk) queue.push(p);
+            '<div class="ainfo"><div class="aname">' + A.esc(p.name) + '<button class="wvbtn" data-wv="' + A.esc(p.path) + '" title="' + (pk ? 'Redo the wave' : 'Make the wave') + '">' + (pk ? '⟳' : '〰') + '</button></div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '<div class="wbox">' + waveSVG(pk || null) + '</div></div><span class="aadd">＋</span></div>';
+          if (!pk && WREQ[p.path]) queue.push(p);
         });
       }
       h += '</div></div>';
@@ -186,6 +189,12 @@
     });
     document.querySelectorAll('#files-body .fbh').forEach(function (hd) {
       hd.onclick = function () { var k = hd.parentNode.getAttribute('data-k'); open[k] = !(open[k] !== false); A.store('filesOpen', open); hd.parentNode.classList.toggle('open', open[k]); };
+    });
+    document.querySelectorAll('#files-body [data-sp]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); var pth = b.getAttribute('data-sp'); delete scpPrev[pth]; A.store('scpPrev', scpPrev); SREQ[pth] = 1; render(); A.toast('🎞 Making the preview…'); };
+    });
+    document.querySelectorAll('#files-body [data-wv]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); var pth = b.getAttribute('data-wv'); delete waves[pth]; A.store('waves', waves); WREQ[pth] = 1; render(); };
     });
     document.querySelectorAll('#files-body .fplay').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); play(b.getAttribute('data-play'), b); }; });
     document.querySelectorAll('#files-body .fl').forEach(function (el) {
@@ -207,8 +216,8 @@
   KINDS.forEach(function (K) { refresh(K[0]); });
   /* surveille les dossiers : un nouveau fichier = son aperçu se fait tout seul, même si l'onglet n'est pas ouvert */
   function queueMissing() {
-    lists.scp.forEach(function (p) { if (!scpPrev[p.path] && scpQueue.indexOf(p) < 0) scpQueue.push(p); });
-    lists.audio.concat(lists.sfx).forEach(function (p) { if (!waves[p.path] && queue.indexOf(p) < 0) queue.push(p); });
+    lists.scp.forEach(function (p) { if (SREQ[p.path] && !scpPrev[p.path] && scpQueue.indexOf(p) < 0) scpQueue.push(p); });
+    lists.audio.concat(lists.sfx).forEach(function (p) { if (WREQ[p.path] && !waves[p.path] && queue.indexOf(p) < 0) queue.push(p); });
     scpPump(); pump();
   }
   setInterval(function () {

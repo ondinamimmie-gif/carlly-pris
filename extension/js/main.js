@@ -237,12 +237,21 @@
   /* automatique : dès qu'il y a une compo et des presets, les aperçus qui manquent se fabriquent tout seuls */
   var FINC = { mode: 'adjust', stretch: false };
   function pcfgOf(p) { return p.fin ? FINC : cfg(p); }
-  var PV_BUSY = false, PV_AGAIN = false;
+  var PV_BUSY = false, PV_AGAIN = false, PV_REQ = {};
+  /* bouton 🎞 sur une carte : fabrique (ou refait) son aperçu, seulement quand on appuie */
+  function pvBtn(p, c) { var pv = prevOf(p, c); return '<button class="pvbtn" data-pp="' + esc(p.path) + '" title="' + (hasPrev(pv) ? 'Redo the preview' : 'Make the preview') + '">' + (hasPrev(pv) ? '⟳' : '🎞') + '</button>'; }
+  function pvAsk(path) {
+    var p = S.presets.concat(finAll()).filter(function (q) { return q.path === path; })[0]; if (!p) return;
+    if (!S.clips.length) return toast('Step 1 first: a comp with a clip (the preview uses your clip).', true);
+    var k = prevKey(p, pcfgOf(p)); delete S.prev[k]; store('prev2', S.prev); PV_REQ[k] = 1; renderCards(); renderFinish(); autoPreviews();
+    toast('🎞 Making the preview of “' + p.name + '”…');
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pvbtn'); if (!b) return; e.stopPropagation(); e.preventDefault(); pvAsk(b.getAttribute('data-pp')); }, true);
   function autoPreviews() {
     var allP = S.presets.concat(finAll());
     if (!cep || !S.clips.length || !allP.length) return;
     if (PV_BUSY) { PV_AGAIN = true; return; }
-    var todo = allP.filter(function (p) { return !p.zoom && !prevOf(p, pcfgOf(p)); });
+    var todo = allP.filter(function (p) { var k = prevKey(p, pcfgOf(p)); return !p.zoom && k && PV_REQ[k] && !prevOf(p, pcfgOf(p)); });
     if (!todo.length) return;
     PV_BUSY = true;
     var cl = prevClip(), base = CPUpdate.sysPath('userData') + '/Carlly-Pris/previews', i = 0;
@@ -262,7 +271,7 @@
           return waitFor(function () { for (var q = 0; q < n; q++) if (window.cep.fs.stat(dir + '/f' + q + '.png').err) return false; return true; }, 12000, 80);
         }).then(function () { return new Promise(function (rr) { setTimeout(rr, 150); }); }).then(function () {
           return jsx('cp_prevEnd');
-        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); },
+        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; delete PV_REQ[key]; store('prev2', S.prev); renderCards(); renderFinish(); },
           function (e) { S.prev[key] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e), at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); return jsx('cp_prevEnd'); });
       }).then(one, function () { return jsx('cp_prevEnd').then(one); });
     }
@@ -282,7 +291,7 @@
       var pv = prevOf(p, c);
       d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
         (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
-        '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span></div>' +
+        '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span>' + pvBtn(p, c) + '</div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="One adjustment layer per beat">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats: 1st key on the beat, the middle one in the center, the last on the next beat">↔</button>' +
         '</div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
@@ -635,7 +644,7 @@
           h += '<div class="card fcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb' + (hasPrev(pv) || p.vid ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
             (p.vid ? '<span class="vinit"><span class="tname">' + esc(p.name) + '</span></span><video class="pvvid" src="' + vidSrc(p.path) + '" muted loop autoplay playsinline preload="metadata"></video>' :
               hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
-            (on ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
+            (on ? '<span class="badge">✓ Applied</span>' : '') + (p.vid ? '' : pvBtn(p, FINC)) + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
         });
         h += '</div>';
       }

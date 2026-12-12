@@ -763,3 +763,9 @@ body.tab-files{padding-bottom:20px}
 .ncrow select{width:70px}
 #btn-newcomp{width:100%}
 #btn-newcomp{background:linear-gradient(100deg,var(--sage),var(--pink));color:#1B1118;border:none;font-weight:700;padding:8px;border-radius:10px}
+
+/* v5.30 : aperçus sur demande */
+.pvbtn{position:absolute;right:6px;bottom:6px;z-index:3;width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(12,16,14,.82);color:var(--ink);font-size:12px;padding:0;cursor:pointer;display:grid;place-items:center}
+.pvbtn:hover{border-color:var(--pink);background:rgba(40,20,32,.9)}
+.wvbtn{margin-left:6px;border:1px solid var(--line2);background:var(--elev);color:var(--ink2);border-radius:6px;font-size:10px;padding:0 6px;height:18px;vertical-align:1px;cursor:pointer}
+.wvbtn:hover{border-color:var(--pink);color:var(--ink)}

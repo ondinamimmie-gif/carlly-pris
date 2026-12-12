@@ -1,8 +1,8 @@
 {
- "version": "5.29.1",
- "notes": "Step 1 works with an empty comp (no clips needed)",
+ "version": "5.30.0",
+ "notes": "Previews only when you tap their button (\ud83c\udf9e / \u27f3 / \u3030)",
  "files": {
-  "changelog.json": "7e072b5c398c07b810c33f868e92a7479aa715e6",
+  "changelog.json": "6c9922eff5c8585df8338ab40ee7bb54956f7e9e",
   "index.html": "a9a201924ba9e78ae887811012c1a7ed2fd57e49",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -21,13 +21,13 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "0618fedd8237db75ab904f1262aac2a4bf9b25f3",
+  "css/style.css": "65420b15d489391da4a01696ad3053f08b135c37",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
-  "js/files.js": "4e05772e7a0d570b7605cf0977324472c23b53d8",
+  "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "bced58b3b93527b4ed6a404a4b59924a97ce872f",
+  "js/main.js": "94bec4c41b01bda373d15aa16486544904667914",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
   "jsx/host.jsx": "9630084689e8833530f19455a28287f9ad057775"

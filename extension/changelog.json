@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.30.0",
+  "notes": "Previews only when you tap their button (🎞 / ⟳ / 〰)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.29.1",
   "notes": "Step 1 works with an empty comp (no clips needed)",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.5.0",
   "notes": "Slides: Comes in from / Leaves to table like Kaz",
-  "date": "2026-12-11"
- },
- {
-  "version": "4.4.0",
-  "notes": "Slides like Kaz: your 14 presets built in, per-clip settings, fitted to each clip's length",
   "date": "2026-12-11"
  }
 ]
