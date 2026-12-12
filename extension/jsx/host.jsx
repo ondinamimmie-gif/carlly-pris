@@ -996,6 +996,42 @@ function cp_importFile(enc) {
     return cp_s({ ok: true, name: item.name, at: c.time });
 }
 
+
+/* ---------- Files : aperçu d'un scenepack (images rendues par After Effects) ---------- */
+var CP_SCP = null;
+function cp_scpPrev(enc) {
+    var P = cp_dec(enc), f = new File(P.path), i, item = null, fresh = false;
+    if (!f.exists) return cp_err("Fichier introuvable.");
+    cp_scpEnd();
+    try {
+        for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
+        if (!item) { item = app.project.importFile(new ImportOptions(f)); fresh = true; }
+        var w = item.width || 1080, h = item.height || 1920, k = Math.min(1, 240 / w), cw = Math.max(16, Math.round(w * k)), ch = Math.max(16, Math.round(h * k));
+        var dur = Math.max(0.1, item.duration || 1);
+        var pc = app.project.items.addComp("✦ CP aperçu scp", cw, ch, 1, dur, item.frameRate || 30);
+        CP_SCP = { comp: pc.id, item: fresh ? item.id : 0 };
+        var L = pc.layers.add(item);
+        L.property("ADBE Transform Group").property("ADBE Scale").setValue([k * 100, k * 100]);
+        L.property("ADBE Transform Group").property("ADBE Position").setValue([cw / 2, ch / 2]);
+        var fo = new Folder(P.dir); if (!fo.exists) fo.create();
+        var n = P.n || 12;
+        for (i = 0; i < n; i++) {
+            var t = Math.min(dur - pc.frameDuration, dur * (i + 0.5) / n), ff = new File(P.dir + "/f" + i + ".png");
+            if (ff.exists) ff.remove();
+            pc.saveFrameToPng(Math.max(0, t), ff);
+        }
+        return cp_s({ ok: true, n: n });
+    } catch (e) { cp_scpEnd(); return cp_err("Aperçu : " + e.toString()); }
+}
+function cp_scpEnd() {
+    if (CP_SCP) {
+        try { var pc = app.project.itemByID(CP_SCP.comp); if (pc) pc.remove(); } catch (e) { }
+        try { if (CP_SCP.item) { var it = app.project.itemByID(CP_SCP.item); if (it && it.usedIn.length === 0) it.remove(); } } catch (e2) { }
+        CP_SCP = null;
+    }
+    return cp_s({ ok: true });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

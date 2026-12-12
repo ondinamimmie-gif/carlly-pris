@@ -79,6 +79,46 @@
     player.onended = function () { btn.classList.remove('on'); btn.textContent = '▶'; playing = ''; };
   }
 
+
+  /* ---- aperçus des scenepacks : images rendues par After Effects, en boucle ---- */
+  var scpPrev = A.load('scpPrev', {}), scpQueue = [], scpBusy = false, SF = 0;
+  function frameSrc(sp, i) { return A.vidSrc(sp.dir + '/f' + i + '.png') + '?v=' + (sp.v || 0); }
+  setInterval(function () {
+    if (!document.body.classList.contains('tab-files')) return;
+    SF++;
+    document.querySelectorAll('#files-body .spimg').forEach(function (im) {
+      var n = +im.getAttribute('data-n'); if (!n) return;
+      im.src = A.vidSrc(im.getAttribute('data-dir') + '/f' + (SF % n) + '.png') + '?v=' + im.getAttribute('data-v');
+    });
+  }, 1000 / 6);
+  function waitAll(dir, n, ms) {
+    return new Promise(function (res, rej) {
+      var t = Date.now();
+      (function loop() {
+        for (var q = 0; q < n; q++) if (fs.stat(dir + '/f' + q + '.png').err) { if (Date.now() - t > ms) return rej(new Error('délai')); return setTimeout(loop, 100); }
+        res();
+      })();
+    });
+  }
+  function scpPump() {
+    if (scpBusy || !scpQueue.length || !A.cep) return;
+    var p = scpQueue.shift(); if (scpPrev[p.path]) return scpPump();
+    scpBusy = true;
+    var dir = (CPUpdate.sysPath('userData') + '/Carlly-Pris/scp/' + A.hashStr(p.path)).replace(/\\/g, '/'), n = 12;
+    A.jsx('cp_scpPrev', { path: p.path, dir: dir, n: n }).then(function (r) {
+      if (!r.ok) throw new Error(r.err);
+      return waitAll(dir, n, 20000);
+    }).then(function () { return new Promise(function (r) { setTimeout(r, 200); }); }).then(function () {
+      scpPrev[p.path] = { dir: dir, n: n, v: Date.now() };
+    }, function () { scpPrev[p.path] = { dir: dir, n: 0, v: 0 }; }).then(function () {
+      A.store('scpPrev', scpPrev); return A.jsx('cp_scpEnd');
+    }).then(function () {
+      scpBusy = false;
+      var el = document.querySelector('.scard[data-p="' + cssq(p.path) + '"] .thumb'), sp = scpPrev[p.path];
+      if (el && sp.n) { var im = document.createElement('img'); im.className = 'spimg'; im.setAttribute('data-dir', sp.dir); im.setAttribute('data-n', sp.n); im.setAttribute('data-v', sp.v); im.src = frameSrc(sp, 0); el.appendChild(im); }
+      scpPump();
+    });
+  }
   function render() {
     var h = '<div class="fhint">Touche un fichier : il arrive dans ta compo, <b>à la tête de lecture</b>.</div>';
     KINDS.forEach(function (K) {
@@ -90,8 +130,11 @@
       else if (k === 'scp') {
         h += '<div class="cards fcards">';
         list.forEach(function (p) {
+          var sp = scpPrev[p.path], ok = sp && sp.n > 0;
           h += '<div class="card fl scard" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><div class="thumb has"><span class="vinit"><span class="tname">' + A.esc(p.name) + '</span></span>' +
-            '<video class="pvvid" src="' + A.vidSrc(p.path) + '" muted loop playsinline preload="metadata"></video></div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '</div></div>';
+            (ok ? '<img class="spimg" data-dir="' + A.esc(sp.dir) + '" data-n="' + sp.n + '" data-v="' + sp.v + '" src="' + frameSrc(sp, 0) + '">' : '') +
+            '</div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '</div></div>';
+          if (!sp) scpQueue.push(p);
         });
         h += '</div>';
       } else {
@@ -125,13 +168,7 @@
         });
       };
     });
-    /* les scenepacks ne bougent qu'au survol (moins lourd) */
-    document.querySelectorAll('#files-body .scard').forEach(function (c) {
-      var v = c.querySelector('video');
-      c.onmouseenter = function () { try { v.play(); } catch (e) { } };
-      c.onmouseleave = function () { try { v.pause(); } catch (e) { } };
-      v.addEventListener('loadeddata', function () { try { v.currentTime = Math.min(1, (v.duration || 2) / 3); } catch (e) { } });
-    });
+    scpPump();
     pump();
   }
   KINDS.forEach(function (K) { refresh(K[0]); });
