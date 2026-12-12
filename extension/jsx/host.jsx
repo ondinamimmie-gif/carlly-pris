@@ -173,16 +173,21 @@ function cp_pickFile(enc) {
 }
 
 /* ---------- outils ---------- */
-function cp_copyKeys(src, dst) {
+function cp_copyKeys(src, dst, tol) {
     var i, k;
+    tol = tol || 0.0005;
     if (src.propertyType === PropertyType.PROPERTY) {
         if (src.numKeys < 1 || !dst.canVaryOverTime) return;
         for (k = 1; k <= src.numKeys; k++) {
             var t = src.keyTime(k), keep = null;
-            /* une clé existe déjà à ce moment (fin du beat précédent) : on garde son arrivée, on prend le départ du nouveau */
+            /* une clé existe déjà à ce moment (ou à 1-2 images près : fin du beat précédent) :
+               on fusionne sur la même clé, on garde son arrivée et on prend le départ du nouveau (pas de clés superposées) */
             if (dst.numKeys > 0) {
                 var ex = dst.nearestKeyIndex(t);
-                if (Math.abs(dst.keyTime(ex) - t) < 0.0005) try { keep = { it: dst.keyInInterpolationType(ex), ie: dst.keyInTemporalEase(ex) }; } catch (e0) { }
+                if (Math.abs(dst.keyTime(ex) - t) < tol) {
+                    try { keep = { it: dst.keyInInterpolationType(ex), ie: dst.keyInTemporalEase(ex) }; } catch (e0) { }
+                    if (Math.abs(dst.keyTime(ex) - t) > 0.0005) { var tt = dst.keyTime(ex); dst.removeKey(ex); t = tt; }
+                }
             }
             var idx = dst.addKey(t);
             dst.setValueAtKey(idx, src.keyValue(k));
@@ -199,7 +204,7 @@ function cp_copyKeys(src, dst) {
         var sp = src.property(i), dp = null;
         try { dp = dst.property(sp.matchName); } catch (e) { }
         if (!dp) try { dp = dst.property(i); } catch (e2) { }
-        if (dp) cp_copyKeys(sp, dp);
+        if (dp) cp_copyKeys(sp, dp, tol);
     }
 }
 function cp_prop(group, names, idx) {
@@ -800,7 +805,7 @@ function cp_apply(enc) {
                         if (x.fit !== 'clip' && x.fit !== 'ref') for (q = 1; q <= before.length; q++) if (fxp.property(q).matchName === ne.matchName) { old = fxp.property(q); break; }
                         if (old) {
                             if (!cleared[old.matchName]) { cp_clearKeys(old, L.inPoint, L.outPoint); cleared[old.matchName] = 1; }
-                            cp_copyKeys(ne, old); ne.remove(); R.merged++;
+                            cp_copyKeys(ne, old, fd * 2.5); ne.remove(); R.merged++;
                         }
                         else { ne.name = "CP \u00b7 " + ne.name; cleared[ne.matchName] = 1; }
                     }

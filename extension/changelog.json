@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.31.1",
+  "notes": "Twixtor: keys no longer overlap, they're merged on the beats",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.31.0",
   "notes": "Twixtor always goes on the clip, never on an adjustment layer",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.7.0",
   "notes": "Slides like Kaz: side per clip + “What goes on” (toggles for all clips) with your presets",
-  "date": "2026-12-12"
- },
- {
-  "version": "4.6.0",
-  "notes": "Slides: clips in your comp detected automatically, no beats needed",
   "date": "2026-12-12"
  }
 ]

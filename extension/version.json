@@ -1,8 +1,8 @@
 {
- "version": "5.31.0",
- "notes": "Twixtor always goes on the clip, never on an adjustment layer",
+ "version": "5.31.1",
+ "notes": "Twixtor: keys no longer overlap, they're merged on the beats",
  "files": {
-  "changelog.json": "f06792af255d4de118b1de35e76595dc1fadbbda",
+  "changelog.json": "6ef8d91d06d076b3c200a44210bfe282094cb65b",
   "index.html": "a9a201924ba9e78ae887811012c1a7ed2fd57e49",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -30,6 +30,6 @@
   "js/main.js": "9939e5fcf2d0326c495a3a399cb164ae71f91b7b",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "da37a9a76df969b2b6cb56767dcb5dab5dfe8280"
+  "jsx/host.jsx": "fa19b77c37158c24d70742cdfb357f70daade3ed"
  }
 }
