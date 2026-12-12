@@ -1,6 +1,6 @@
 {
- "version": "5.15.0",
- "notes": "SCP : miniatures comme dans tes dossiers",
+ "version": "5.15.1",
+ "notes": "SCP : les aper\u00e7us s'affichent enfin (carte \u00e9cras\u00e9e)",
  "files": {
   "index.html": "28bf15985faaef06cbbcb82a8d1c051bb2a9d322",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -19,10 +19,10 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "e78ef312093373fbd11bdfa8f7fbb51e92ff46e4",
+  "css/style.css": "046d7961c3f2712c18e89b552d3eb0acce19f58a",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
-  "js/files.js": "373819f87fd840aa8c5ba1c34f2d56fd07905f65",
+  "js/files.js": "e75e580ecba1d936c19678657825dd409881664d",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "b4798f84164e0678e1d0359457fbacb9b710718a",

@@ -133,7 +133,8 @@
   function thumbOf(src) { if (!A.cep || !fs) return null; var t = thumbPath(src); return fs.stat(t).err ? null : A.vidSrc(t) + '?v=1'; }
   function makeThumbs() {
     var todo = thumbQueue.filter(function (p) { return !thumbTried[p.path]; }); thumbQueue = [];
-    if (!A.cep || !fs || !todo.length || thumbBusy) { scpPump(); return; }
+    /* les images rendues par After Effects marchent : plus besoin de passer par Windows (fenêtre noire) */
+    if (true || !A.cep || !fs || !todo.length || thumbBusy) { scpPump(); return; }
     thumbBusy = true; todo.forEach(function (p) { thumbTried[p.path] = 1; });
     var dir = thumbDir(); fs.makedir(dir);
     var win = navigator.platform.indexOf('Win') === 0, ps1 = CPUpdate.extDir() + '/tools/thumbs.ps1', list = dir + '/todo.txt';
