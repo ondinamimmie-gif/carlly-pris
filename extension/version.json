@@ -1,6 +1,6 @@
 {
- "version": "5.10.4",
- "notes": "Graphs : \u00e9diteur transparent, courbe fonc\u00e9e",
+ "version": "5.10.5",
+ "notes": "Graphs : 6 courbes de base",
  "files": {
   "index.html": "4c5e287b91633f8721c6d69001e3d0eb757c9c88",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -21,7 +21,7 @@
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
-  "js/graphs.js": "72141a3409ed12a8a125f9aa624349f3fdb41b0b",
+  "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "fcbc746d0a1c20b882ff5bf60b93573d3483772f",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
   "jsx/host.jsx": "cfaa3d3ed5805747e3fee77c2c3b97d841b937c3"
