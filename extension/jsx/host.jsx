@@ -954,10 +954,10 @@ function cp_wmSet(enc) {
         }
         R.font = got; R.installed = (got === P.ps) || (P.family && sp.value.fontFamily === P.family);
         T.startTime = 0; T.inPoint = t0; T.outPoint = t1;
-        /* centré, en bas de l'image */
+        /* centré au milieu de la compo */
         var r = T.sourceRectAtTime(t0, false), ap = T.property("ADBE Transform Group").property("ADBE Anchor Point");
         ap.setValue([r.left + r.width / 2, r.top + r.height / 2]);
-        T.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height * 0.88]);
+        T.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height / 2]);
         T.moveToBeginning();
     } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
     app.endUndoGroup();

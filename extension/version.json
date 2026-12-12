@@ -1,6 +1,6 @@
 {
- "version": "5.12.0",
- "notes": "WM : clic = calque texte avec la police",
+ "version": "5.12.1",
+ "notes": "WM centr\u00e9 au milieu",
  "files": {
   "index.html": "46d2d5ba6907eb21192afa850d88bec383a3671a",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -24,6 +24,6 @@
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "79e2aaf4dd21b4016c5d9d346d30b58e44b7acd3",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "477fc931bccd040c22a309c4a48fa5885a6d9a3d"
+  "jsx/host.jsx": "b9199b011a50542035abd0c5bcd24e4a63c68adf"
  }
 }
