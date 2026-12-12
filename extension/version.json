@@ -1,10 +1,10 @@
 {
- "version": "5.21.3",
- "notes": "Logo : anneau derri\u00e8re, glow et ombre",
+ "version": "5.21.4",
+ "notes": "Logo : ombre plus sombre",
  "files": {
   "index.html": "c9c1d5efb69a82b105beb062b13fbbf6c68127a5",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
-  "img/logo.png": "4d4e60ff61f61806109721ad39537f46c6a621bb",
+  "img/logo.png": "1e35588d8d8d8565b2a1a71a93c5df0bb2143180",
   "img/swirl.jpg": "26eeb2d7a4a35968b60c0b73ea41a84db934c8e4",
   "presets/overlays.ffx": "0966cbab64b3c4bf76210f9c55a9fd9fb2869ede",
   "presets/wm_text.ffx": "36bbcddb9f16071439d9886d95c25b86d19dd06e",

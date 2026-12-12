@@ -13,7 +13,7 @@ text{font-family:P;font-size:96px}
   <filter id="ring" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="glow" x="-15%" y="-25%" width="130%" height="160%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="a"/><feOffset in="a" dy="9" result="ao"/>
-    <feFlood flood-color="#3A1028" flood-opacity=".45"/><feComposite in2="ao" operator="in" result="shadow"/>
+    <feFlood flood-color="#1A0612" flood-opacity=".8"/><feComposite in2="ao" operator="in" result="shadow"/>
     <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="g"/><feColorMatrix in="g" type="matrix" values="1 0 0 0 .15  0 1 0 0 .15  0 0 1 0 .15  0 0 0 .75 0" result="glow"/>
     <feMerge><feMergeNode in="shadow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
