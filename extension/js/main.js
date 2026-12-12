@@ -82,6 +82,7 @@
     cp_finSet: function () { return { ok: true }; },
     cp_ovlSet: function () { return { ok: true }; },
     cp_wmSet: function () { return { ok: true, installed: true }; },
+    cp_wmAnim: function () { return { ok: true }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
     cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
@@ -576,6 +577,39 @@
   }
   function finAll() { return S.finList.coloring.concat(S.finList.panning); }  /* les overlays ont leur propre aperçu : la vidéo */
   setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);
+
+  /* ---- WM : animations de texte, avec aperçu qui calcule la même chose que l'expression ---- */
+  var WMA = window.CP_WMANIM || [];
+  function wmFont() { var w = S.fin.wm; if (!w) return 'inherit'; var p = (S.finList.wm || []).filter(function (q) { return q.path === w.path; })[0]; return p ? "'" + fontFam(p) + "',sans-serif" : 'inherit'; }
+  function wmAnimHTML() {
+    if (!WMA.length) return '';
+    var cur = S.fin.wmAnim || '', h = '<div class="wmah"><b>Animation du texte</b><span>' + (cur ? '✓ ' + esc((WMA.filter(function (a) { return a.id === cur; })[0] || {}).name || '') : 'Aucune') + '</span></div><div class="cards fcards">';
+    WMA.forEach(function (a) {
+      var txt = 'carlly and pris', sp = '';
+      for (var i = 0; i < txt.length; i++) sp += '<span class="wl" data-i="' + (i + 1) + '">' + (txt[i] === ' ' ? '&nbsp;' : esc(txt[i])) + '</span>';
+      h += '<div class="card wmacard' + (cur === a.id ? ' on' : '') + '" data-wa="' + a.id + '"><div class="thumb has wmthumb"><span class="wmtxt wma" data-wa="' + a.id + '" style="font-family:' + wmFont() + '">' + sp + '</span>' +
+        (cur === a.id ? '<span class="badge">✓ Posée</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(a.name) + '</div></div></div>';
+    });
+    return h + '</div>';
+  }
+  (function loop() {
+    var t = (performance.now() / 1000) % 2.4, fd = 1 / 30;
+    document.querySelectorAll('.wma').forEach(function (el) {
+      var a = WMA.filter(function (x) { return x.id === el.getAttribute('data-wa'); })[0]; if (!a) return;
+      el.querySelectorAll('.wl').forEach(function (l) {
+        var amt = a.amount(t, +l.getAttribute('data-i'), fd) / 100, v;
+        if (a.prop === 'scale') { v = 1 + (a.val[0] / 100 - 1) * amt; l.style.transform = 'scale(' + v.toFixed(3) + ')'; }
+        else if (a.prop === 'opacity') l.style.opacity = (1 + (a.val[0] / 100 - 1) * amt).toFixed(3);
+        else if (a.prop === 'position') l.style.transform = 'translate(' + (a.val[0] * amt * 0.25).toFixed(1) + 'px,' + (a.val[1] * amt * 0.25).toFixed(1) + 'px)';
+        else if (a.prop === 'rotation') l.style.transform = 'rotate(' + (a.val[0] * amt).toFixed(1) + 'deg)';
+      });
+    });
+    requestAnimationFrame(loop);
+  })();
+  function wmAnimApply() {
+    var a = WMA.filter(function (x) { return x.id === S.fin.wmAnim; })[0];
+    return jsx('cp_wmAnim', a ? { expr: a.expr, prop: a.prop, val: a.val, name: a.name } : { expr: '' });
+  }
   function renderFinish() {
     var F = S.fin, h = '';
     FINK.forEach(function (f) {
@@ -601,6 +635,7 @@
         });
         h += '</div>';
       }
+      if (k === 'wm') h += wmAnimHTML();
       h += '</div>';
     });
     h += '<p class="hint" style="margin:8px 0 0">Touche un preset : il se pose tout de suite sur <b>un seul calque d\'effet</b> « ✦ Finitions », du début à la fin de tes clips. Touche-le encore pour l\'enlever. Un overlay se met au-dessus de tout, sur toute la durée, avec ton preset Deep Glow + Drop Shadow.</p>';
@@ -609,6 +644,16 @@
       b.onclick = function () {
         var k = b.getAttribute('data-fd');
         jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; S.finDir[k] = r.folder; store('finDir', S.finDir); finScan(k); renderFinish(); autoPreviews(); });
+      };
+    });
+    document.querySelectorAll('#finish .wmacard').forEach(function (cd) {
+      cd.onclick = function () {
+        var id = cd.getAttribute('data-wa'); S.fin.wmAnim = S.fin.wmAnim === id ? '' : id; store('fin2', S.fin);
+        wmAnimApply().then(function (r) {
+          renderFinish();
+          if (!r.ok) return toast(r.err, true);
+          toast(!S.fin.wmAnim ? 'Animation retirée' : r.none ? 'Animation choisie : elle se posera dès que tu mets un texte WM' : '✦ Animation posée sur le texte');
+        });
       };
     });
     document.querySelectorAll('#finish .fcard').forEach(function (cd) {
@@ -623,6 +668,7 @@
             cd.classList.remove('busy');
             if (!r.ok) return toast(r.err, true);
             S.fin.wm = off ? null : { path: path, name: (fi && fi.full) || (p ? p.name : ''), ps: fi && fi.ps }; store('fin2', S.fin); renderFinish();
+            if (!off && S.fin.wmAnim) wmAnimApply();
             if (off) return toast('WM retiré');
             toast(r.installed === false ? '⚠ Texte posé, mais installe la police sur ton PC (clic droit › Installer) puis retouche la carte.' : '✦ WM posé en ' + ((fi && fi.full) || ''), r.installed === false);
           });
@@ -832,7 +878,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
-      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
+      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }).then(function () { return S.fin.wmAnim ? wmAnimApply() : null; }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));

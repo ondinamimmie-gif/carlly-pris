@@ -1052,6 +1052,34 @@ function cp_thumbs(enc) {
     return cp_s({ ok: true });
 }
 
+
+/* ---------- WM : animation de texte (animateur + sélecteur d'expression) ---------- */
+function cp_wmAnim(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), T = null, i;
+    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-wm") { T = c.layer(i); break; }
+    if (!T) return cp_s({ ok: true, none: true });
+    app.beginUndoGroup("Carlly - Pris : animation WM");
+    try {
+        var an = T.property("ADBE Text Properties").property("ADBE Text Animators");
+        for (i = an.numProperties; i >= 1; i--) if (an.property(i).name.indexOf("CP Anim") === 0) an.property(i).remove();
+        if (P.expr) {
+            /* lettres qui grossissent depuis leur centre */
+            try { T.property("ADBE Text Properties").property("ADBE Text More Options").property("ADBE Text Anchor Point Align").setValue([0, -50]); } catch (e0) { }
+            var a = an.addProperty("ADBE Text Animator"); a.name = "CP Anim · " + (P.name || "");
+            var props = a.property("ADBE Text Animator Properties");
+            if (P.prop === 'scale') props.addProperty("ADBE Text Scale 3D").setValue(P.val);
+            else if (P.prop === 'opacity') props.addProperty("ADBE Text Opacity").setValue(P.val[0]);
+            else if (P.prop === 'position') props.addProperty("ADBE Text Position 3D").setValue(P.val);
+            else if (P.prop === 'rotation') props.addProperty("ADBE Text Rotation").setValue(P.val[0]);
+            var sel = a.property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
+            sel.property("ADBE Text Expressible Amount").expression = P.expr;
+        }
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
