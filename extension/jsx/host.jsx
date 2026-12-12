@@ -1337,14 +1337,11 @@ function cp_loopDup(enc) {
     var P = cp_dec(enc) || {}, i, l, B = null, fd = c.frameDuration;
     for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-pc") { B = c.layer(i); break; }
     if (!B) return cp_err("Precompose first (button on the left).");
-    /* les beats : ceux du panneau + les marqueurs de l'audio / de la compo */
-    var beats = (P.beats || []).slice(), mk = null;
-    for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { mk = c.layer(i).marker; break; }
-    if (mk) for (i = 1; i <= mk.numKeys; i++) beats.push(mk.keyTime(i));
-    try { mk = c.markerProperty; for (i = 1; i <= mk.numKeys; i++) beats.push(mk.keyTime(i)); } catch (e0) { }
-    var last = -1;
-    for (i = 0; i < beats.length; i++) if (beats[i] > B.inPoint + fd && beats[i] < B.outPoint - fd && beats[i] > last) last = beats[i];
-    if (last < 0) return cp_err("No beat inside the precomp.");
+    /* uniquement les beats lus par l'extension à l'étape 2 (pas ceux de la précompo) */
+    var beats = P.beats || [], last = -1;
+    if (!beats.length) return cp_err("No beats: do step 2 first.");
+    for (i = 0; i < beats.length; i++) if (beats[i] < c.duration - fd && beats[i] > last) last = beats[i];
+    if (last < 0) return cp_err("No beat inside the comp.");
     app.beginUndoGroup("Carlly - Pris: duplicate");
     try {
         for (i = c.numLayers; i >= 1; i--) if (c.layer(i).comment === CP_TAG + "-pcdup") c.layer(i).remove();

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.39.3",
+  "notes": "Duplicate to last beat: uses only the beats from step 2",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.39.2",
   "notes": "Precompose all: like AE with Move all attributes + Adjust composition duration to the selected layers",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.10.0",
   "notes": "Faster previews (all frames at once), full name if no preview",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.9.0",
-  "notes": "Overlays: videos folder, video preview, applied in 1 click with your preset",
   "date": "2026-12-12"
  }
 ]

@@ -1,8 +1,8 @@
 {
- "version": "5.39.2",
- "notes": "Precompose all: like AE with Move all attributes + Adjust composition duration to the selected layers",
+ "version": "5.39.3",
+ "notes": "Duplicate to last beat: uses only the beats from step 2",
  "files": {
-  "changelog.json": "c0eb7b628f6dfe054b5f66655eb8ff0022522ac1",
+  "changelog.json": "f376cb52c352958406f9220e3241b3f5eef97b06",
   "index.html": "e4fff66f4f379d72ece80f89f7f35206d56078ce",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -30,6 +30,6 @@
   "js/main.js": "bfbcec0efc9215c77e532cf927ec155d6ba88a86",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "47ff8316a8371988698d53a51a28b547e882de3f"
+  "jsx/host.jsx": "493f900d5f010d23ddf7a59a1f6e2e0b93ecfd8a"
  }
 }
