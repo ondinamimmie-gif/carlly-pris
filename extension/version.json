@@ -1,11 +1,11 @@
 {
- "version": "5.23.0",
- "notes": "Mises \u00e0 jour automatiques sans fermer le panneau",
+ "version": "5.23.1",
+ "notes": "Fond : vert tendre #D7FFC1",
  "files": {
   "index.html": "906561d6afd26f9e1a1f68a1a96842cd3ed49789",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "1e35588d8d8d8565b2a1a71a93c5df0bb2143180",
-  "img/swirl.jpg": "8cacd2a43cb7a49a4a1b0d9d515f72b6c48a0b01",
+  "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
   "presets/overlays.ffx": "0966cbab64b3c4bf76210f9c55a9fd9fb2869ede",
   "presets/wm_text.ffx": "36bbcddb9f16071439d9886d95c25b86d19dd06e",
   "models/blazeface.bin": "3151355fcffc6ba51a90992d207fa7aa0e4f3faa",
