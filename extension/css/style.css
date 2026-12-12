@@ -719,3 +719,4 @@ body.tab-files{padding-bottom:20px}
 /* v5.21.2 : fond plus clair */
 .sc-swirl::after{background:linear-gradient(180deg,rgba(8,12,10,.10),rgba(8,12,10,.04) 40%,rgba(8,12,10,.16))}
 .fhint{color:#2A1C25;text-shadow:0 0 8px rgba(255,255,255,.6)}
+/* v5.22.1 : léger flou */.sc-swirl{filter:blur(3px);transform:scale(1.03)}
