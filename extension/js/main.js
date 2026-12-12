@@ -379,6 +379,9 @@
     if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
     else {
       h += '<div class="kq"><button data-q="alt">⇆ Alterner</button><button data-q="lr">→ Tous G → D</button><button data-q="rl">← Tous D → G</button></div>';
+      var FO = [[1, 'Ton preset'], [2, '×2'], [3, '×3'], [5, '×5'], [8, '×8']], fo = S.sl.force || 3;
+      h += '<div class="srow" style="margin:0 0 9px"><div class="srow-h"><b>💨 Force du slide</b><span>Jusqu\'où le clip part sur le côté</span></div><div class="seg">' +
+        FO.map(function (o) { return '<button data-fo="' + o[0] + '" class="' + (fo === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
       h += '<div class="kt"><div class="kh"><span></span><span>Entre par</span><span>Sort par</span></div>';
       S.clips.forEach(function (c, ci) {
         var s = clipSet(ci), dir = s.in === 'g' && s.out === 'd' ? 'g→d' : s.in === 'd' && s.out === 'g' ? 'd→g' : s.in === 'g' ? 'g↩g' : 'd↩d';
@@ -389,6 +392,7 @@
       $('s3s-sum').textContent = S.clips.length + ' clips · ' + S.clips.map(function (_, ci) { var s = clipSet(ci); return s.in === 'g' && s.out === 'd' ? '→' : s.in === 'd' && s.out === 'g' ? '←' : s.in === 'g' ? '↩' : '↪'; }).join(' ');
     }
     t.innerHTML = h;
+    t.querySelectorAll('[data-fo]').forEach(function (b) { b.onclick = function () { S.sl.force = +b.getAttribute('data-fo'); store('slides2', S.sl); renderSlides(); }; });
     t.querySelectorAll('.kq button').forEach(function (b) {
       b.onclick = function () {
         var q = b.getAttribute('data-q');
@@ -468,7 +472,7 @@
         var p = PID[id], grp = /^z_/.test(id) ? 'zoom' : id, pk = (S.sl.pick || {})[grp] || '', alt = null;
         if (pk.indexOf('alt:') === 0) alt = ((S.sl.alt || {})[grp] || [])[+pk.slice(4)];
         if (alt) return { t: t, path: alt.path, name: alt.name, offset: 0, mode: p.mode, stretch: true, fit: 'clip', layerProps: p.layerProps, beatNo: ci + 1 };
-        return { t: t, path: libPath(p), name: p.label, offset: 0, mode: p.mode, stretch: true, fit: 'ref', layerProps: p.layerProps,
+        return { t: t, path: libPath(p), name: p.label, offset: 0, mode: p.mode, stretch: true, fit: 'ref', layerProps: p.layerProps, mul: p.cat === 'slides' ? (S.sl.force || 3) : 1,
           ref: { k0: p.k0, k1: p.k1, r0: LIB.r0, r1: LIB.r1, full: !!p.full }, beatNo: ci + 1 };
       });
       return { ref: { index: c.index, name: c.name }, beats: [t], presets: pr, skipVelo: true, zoom: null, solids: [], mute: !!ON.mute, tile: !!ON.tile, blend: !!ON.blend };
@@ -829,7 +833,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Prêt');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets calés sur leurs clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Tes effets sont posés pile sur tes beats.') + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effet(s) étiré(s) sur leur clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' clip(s) qui glissent.' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '');
+        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets calés sur leurs clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Tes effets sont posés pile sur tes beats.') + (r.merged ? ' ' + r.merged + ' effet(s) fusionné(s) dans le clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) étiré(s) entre les beats.' : '') + (r.anchored ? ' ' + r.anchored + ' calé(s) sur leur clé la plus forte.' : '') + (r.tiles ? ' Motion Tile centré sur ' + r.tiles + ' effet(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effet(s) centré(s) sur le visage.' : '') + (r.tracked ? ', visage suivi sur ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (trouvé sur ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % des images)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) déjà rattaché(s) à un parent : pas de zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effet(s) étiré(s) sur leur clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' clip(s) qui glissent.' : '') + (r.solids ? ' ⬜ ' + r.solids + ' solid(s) blanc(s).' : '') + (r.twixFps ? ' Twixtor réglé sur ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Introuvable : ' + r.missing.join(', ') : '') + (r.errs && r.errs.length ? ' ⚠ ' + r.errs.length + ' souci(s) : ' + r.errs.slice(0, 3).join(' · ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Les effets sont posés'; setTimeout(function () { setStage('fin'); }, 1400);

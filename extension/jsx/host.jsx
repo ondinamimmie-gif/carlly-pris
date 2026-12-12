@@ -303,6 +303,16 @@ function cp_scalePoints(g, sx, sy) {
 /* Motion Tile : le Tile Center va au milieu du calque, quelle que soit la taille de l'edit.
    Le centre d'origine du preset (ex. 540,540 = fait en 1080x1080) sert aussi à replacer
    les autres points du même preset (centres des autres effets) au même endroit relatif. */
+function cp_slideMul(fxList, layer, mul) {
+    var cx = layer.width / 2, cy = layer.height / 2, n = 0;
+    for (var i = 0; i < fxList.length; i++) {
+        var e = fxList[i]; if (e.matchName !== "ADBE Geometry2") continue;
+        var p = null; try { p = e.property("ADBE Geometry2-0002"); } catch (x) { }
+        if (!p) continue;
+        if (p.numKeys) for (var k = 1; k <= p.numKeys; k++) { var v = p.keyValue(k); p.setValueAtKey(k, [cx + (v[0] - cx) * mul, cy + (v[1] - cy) * mul]); n++; }
+    }
+    return n;
+}
 function cp_fixTiles(fxList, layer) {
     var W = layer.width, H = layer.height, ref = null, n = 0, i, k;
     for (i = 0; i < fxList.length; i++) {
@@ -641,9 +651,18 @@ function cp_apply(enc) {
     var st = P.style, fd = c.frameDuration, prevT = c.time;
     var R = { fitted: 0, slides: 0, solids: 0, zoomClips: 0, zoomSkip: 0, tracked: 0, followed: 0, clips: 0, beats: 0, twix: 0, stretched: 0, anchored: 0, points: 0, tiles: 0, twixFps: 0, fps: 0, velo: 0, zooms: 0, presets: 0, merged: 0, missing: [] };
     app.beginUndoGroup("Carlly - Pris : effets");
+    var LZ = [], used = {};
+    for (var cz = 0; cz < P.clips.length; cz++) {
+        var rf = P.clips[cz].ref, Lz = null;
+        if (rf.index >= 1 && rf.index <= c.numLayers && c.layer(rf.index).name === rf.name && !used[rf.index]) Lz = c.layer(rf.index);
+        else for (var iz = 1; iz <= c.numLayers; iz++) if (!used[iz] && c.layer(iz).name === rf.name && cp_isClip(c.layer(iz))) { Lz = c.layer(iz); break; }
+        if (Lz) used[Lz.index] = 1;
+        LZ.push(Lz);
+    }
+    R.errs = [];
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
-            var cl = P.clips[ci], L = cp_layer(c, cl.ref);
+            var cl = P.clips[ci], L = LZ[ci];
             if (!L) { R.missing.push(cl.ref.name); continue; }
             var B = cl.beats, cleared = {}; for (var q0 = 0; q0 < B.length; q0++) B[q0] = cp_snap(B[q0], fd);
             B.sort(function (a, b) { return a - b; });
@@ -720,7 +739,7 @@ function cp_apply(enc) {
 
             /* mes presets, beat par beat */
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
-            for (i = 0; i < it.length; i++) {
+            for (i = 0; i < it.length; i++) { try {
                 var x = it[i], f = new File(x.path); x.t = cp_snap(x.t, fd);
                 if (!f.exists) { R.missing.push(x.name); continue; }
                 var dest = L, j, T1 = L.outPoint;
@@ -745,6 +764,7 @@ function cp_apply(enc) {
                 var fxn = dest.property("ADBE Effect Parade"), nl2 = [];
                 for (j = before.length + 1; j <= fxn.numProperties; j++) nl2.push(fxn.property(j));
                 R.tiles += cp_fixTiles(nl2, dest);
+                if (x.mul && x.mul !== 1) cp_slideMul(nl2, dest, x.mul);
                 if (x.fit === 'ref') R.fitted += cp_fitRef(lprops.length ? lprops : nl2, x.t, T1, x.ref);
                 else if (x.fit === 'clip') R.fitted += cp_stretch(nl2, x.t, T1, null, true);
                 else if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
@@ -769,7 +789,7 @@ function cp_apply(enc) {
                         else { ne.name = "CP \u00b7 " + ne.name; cleared[ne.matchName] = 1; }
                     }
                 }
-            }
+            } catch (ep) { R.errs.push(it[i].name + " (clip " + (ci + 1) + ") : " + ep.toString()); } }
             /* solids blancs (au-dessus de tout) */
             if (cl.solids && cl.solids.length) cp_solids(c, L, cl.solids, R);
 
