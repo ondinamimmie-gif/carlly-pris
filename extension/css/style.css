@@ -583,3 +583,34 @@ body.meadow{background:#86BD73}
 .sc-meadow .sbf{transform-box:view-box;animation:sbfp 22s ease-in-out infinite}
 @keyframes sbfp{0%{transform:translate(-30px,520px)}20%{transform:translate(90px,470px) rotate(10deg)}40%{transform:translate(170px,560px)}60%{transform:translate(260px,500px) rotate(-8deg)}80%{transform:translate(340px,560px)}100%{transform:translate(440px,480px)}}
 .sc-meadow .sbf-in{animation:mbob .6s ease-in-out infinite alternate}
+
+/* v5.3 : Slides comme Kaz */
+.kq{display:flex;gap:5px;margin:0 0 9px;flex-wrap:wrap}
+.kq button{flex:1;min-width:0;border:1px solid var(--line2);background:rgba(6,14,10,.55);color:var(--ink2);font-family:inherit;font-size:10px;font-weight:600;padding:6px 6px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kq button:hover{border-color:var(--pink);color:var(--ink)}
+.kh,.kr{grid-template-columns:86px 1fr 1fr}
+.kn{display:flex;flex-direction:column;line-height:1.15}
+.kn i{margin-left:0!important}
+.kn em{display:flex;align-items:center;gap:2px;font-style:normal;margin-top:2px}
+.kn .da{font-style:normal;font-size:10px;color:var(--pink)}
+.kn .dc{width:9px;height:7px;border-radius:2px;background:#fff;opacity:.85}
+.kr .slseg{border-radius:11px}
+.kr .slseg button{border-radius:9px;font-size:11px;padding:8px 2px}
+.kr .slseg button.on{background:linear-gradient(100deg,#FF8FB0,#FF6FB7 55%,#D85BD0)}
+.looks{border-radius:14px;background:rgba(6,14,10,.6);border:1px solid var(--line2);padding:10px;margin-top:10px}
+.lk{padding:9px 0;border-bottom:1px solid var(--line)}
+.lk:last-of-type{border-bottom:none}
+.lkh{display:flex;align-items:baseline;gap:6px;margin-bottom:7px}
+.lkh b{font-size:12px}.lkh i{font-style:normal;font-size:10px;color:#C6DDCD}
+.lko{display:flex;flex-wrap:wrap;gap:6px}
+.lkb{position:relative;flex:1;min-width:84px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:11px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink2);font-family:inherit;font-size:11px;font-weight:600;text-align:left}
+.lkb .ck{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);flex:none}
+.lkb.on{background:linear-gradient(100deg,#FF8FB0,#FF6FB7 55%,#D85BD0);border-color:transparent;color:#fff;box-shadow:0 4px 16px -6px var(--pink-glow)}
+.lkb.on .ck{background:rgba(255,255,255,.35);border-color:#fff;box-shadow:inset 0 0 0 3px rgba(0,0,0,0)}
+.lkb.on .ck::after{content:"✓";display:block;font-size:9px;line-height:11px;text-align:center;color:#fff}
+.lkx{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#1A2B22;border:1px solid var(--line2);color:var(--ink2);font-style:normal;font-size:11px;line-height:14px;text-align:center}
+.lkadd{margin-top:6px;border:none;background:none;color:#C6DDCD;font-family:inherit;font-size:10.5px;padding:2px 0}
+.lkadd:hover{color:var(--pink)}
+.lkf{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:10px;color:#C6DDCD}
+.lkf button{border:none;background:none;color:var(--pink);font-family:inherit;font-size:10.5px;padding:0}
+.lkb{flex:0 1 46%;min-width:110px}
