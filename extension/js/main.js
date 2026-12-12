@@ -783,7 +783,7 @@
     var F = S.fin, h = '';
     FINK.forEach(function (f) {
       var k = f[0], list = S.finList[k], cur = F[k] && F[k].path;
-      h += '<div class="fsec"><div class="fsh"><span class="fi">' + f[1] + '</span><div class="ft"><b>' + f[2] + '</b><span>' + (F[k] ? '✓ ' + esc(F[k].name) : 'None') + '</span></div>' +
+      h += '<div class="fsec fsec-' + k + '"><div class="fsh"><span class="fi">' + f[1] + '</span><div class="ft"><b>' + f[2] + '</b><span>' + (F[k] ? '✓ ' + esc(F[k].name) : 'None') + '</span></div>' +
         '<button class="chip' + (S.finDir[k] ? ' ghost' : ' first') + '" data-fd="' + k + '">' + (S.finDir[k] ? 'Change folder' : '📁 Choose my folder') + '</button></div>';
       if (!S.finDir[k]) h += '<div class="empty">' + f[3] + (f[4] === 'font' ? ': all your fonts will show up here, with “carlly and pris” written in them.' : f[4] ? ': all your videos will show up here and play as previews.' : ': all your .ffx files will show up here with their preview.') + '</div>';
       else if (!list.length) h += '<div class="empty">' + (f[4] === 'font' ? 'No fonts (.ttf, .otf) in this folder.' : f[4] ? 'No videos in this folder.' : 'No .ffx files in this folder.') + '</div>';
@@ -1056,7 +1056,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Adding the finishing…'; status('Adding…', 'busy');
-      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }).then(function () { return S.fin.wmAnim ? wmAnimApply() : null; }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
+      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.prof === 'soft' && S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }).then(function () { return S.fin.wmAnim ? wmAnimApply() : null; }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.prof === 'soft' && S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Ready'); toast('✓ Finishing: ' + (r.done.join(', ') || 'nothing'));

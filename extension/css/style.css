@@ -771,3 +771,4 @@ body.tab-files{padding-bottom:20px}
 .wvbtn:hover{border-color:var(--pink);color:var(--ink)}
 .mini button.dis{opacity:.3;cursor:not-allowed}
 .modes{grid-template-columns:repeat(4,1fr)}
+body:not(.tab-soft) .fsec-wm,body:not(.tab-soft) .only-soft{display:none}

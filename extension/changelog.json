@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.33.1",
+  "notes": "WM only in the Soft tab",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.33.0",
   "notes": "Slides removed · new Soft tab: a copy of Velo with its own settings",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.0.0",
   "notes": "Animated previews of your presets on your clip, like Kaz",
-  "date": "2026-12-12"
- },
- {
-  "version": "4.9.0",
-  "notes": "Animated cartoon meadow on the Velo tab",
   "date": "2026-12-12"
  }
 ]
