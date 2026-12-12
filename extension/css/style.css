@@ -644,3 +644,6 @@ body.swirl .tag{color:#E9DCE3}
 .fcard .pvimg{filter:none!important}
 .fcard.busy{opacity:.5;pointer-events:none}
 .fsec.soon{opacity:.55}
+
+.pvvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vinit{position:absolute;inset:0;display:grid;place-items:center}

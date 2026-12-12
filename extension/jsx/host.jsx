@@ -876,6 +876,44 @@ function cp_finSet(enc) {
     return cp_s({ ok: true });
 }
 
+
+/* ---------- Overlays : une vidéo par-dessus tout, sur toute la durée des clips, + ton preset ---------- */
+function cp_ovlSet(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), i, l;
+    app.beginUndoGroup("Carlly - Pris : overlay");
+    try {
+        for (i = c.numLayers; i >= 1; i--) { l = c.layer(i); if (l.comment === CP_TAG + "-ovl") l.remove(); }
+        if (!P.path) { app.endUndoGroup(); return cp_s({ ok: true }); }
+        var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Vidéo introuvable."); }
+        var item = null;
+        for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
+        if (!item) item = app.project.importFile(new ImportOptions(f));
+        var t0 = c.duration, t1 = 0;
+        for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (cp_isClip(l)) { t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint); } }
+        if (t1 <= t0) { t0 = 0; t1 = c.duration; }
+        var L = c.layers.add(item);
+        L.name = "✦ Overlay · " + item.name; L.comment = CP_TAG + "-ovl"; L.label = 13;
+        L.startTime = t0;
+        /* plus courte que l'edit : elle tourne en boucle */
+        if (item.duration > 0 && item.duration < t1 - t0 - c.frameDuration) {
+            try { L.timeRemapEnabled = true; L.property("ADBE Time Remapping").expression = 'loopOut("cycle")'; } catch (e1) { }
+        }
+        L.inPoint = t0; L.outPoint = t1;
+        /* remplir l'image */
+        try { var k = Math.max(c.width / L.width, c.height / L.height) * 100; L.property("ADBE Transform Group").property("ADBE Scale").setValue([k, k]);
+            L.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height / 2]); } catch (e2) { }
+        L.moveToBeginning();
+        if (P.preset && new File(P.preset).exists) {
+            var s = c.selectedLayers, ss = []; for (i = 0; i < s.length; i++) ss.push(s[i]);
+            for (i = 0; i < ss.length; i++) ss[i].selected = false;
+            var pt = c.time; L.selected = true; c.time = t0; L.applyPreset(new File(P.preset)); c.time = pt; L.selected = false;
+        }
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

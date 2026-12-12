@@ -1,10 +1,11 @@
 {
- "version": "5.8.0",
- "notes": "Finitions : dossiers Coloring et Panning, cartes avec aper\u00e7u, pos\u00e9 en 1 clic",
+ "version": "5.9.0",
+ "notes": "Overlays : dossier de vid\u00e9os, aper\u00e7u vid\u00e9o, pos\u00e9 en 1 clic avec ton preset",
  "files": {
-  "index.html": "f38e80b7ec788e1e6bd05116262ad5c7b20574bd",
+  "index.html": "4a357fcb9aefc908b35a65c713fdb27e6150907a",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/swirl.jpg": "26eeb2d7a4a35968b60c0b73ea41a84db934c8e4",
+  "presets/overlays.ffx": "0966cbab64b3c4bf76210f9c55a9fd9fb2869ede",
   "models/blazeface.bin": "3151355fcffc6ba51a90992d207fa7aa0e4f3faa",
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
   "models/movenet-lightning.bin": "662cb280dd328e2d4dd9c3638ef84e1169497f17",
@@ -16,13 +17,13 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "199d808829b6ecf8bc766bcae156a7246b00c953",
+  "css/style.css": "ab5380cdf30da7747a1418c24d132456b4aa694e",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "45725ac11a91ee23288d4f1c610e50b184fa2e15",
-  "js/main.js": "ac06080f34feb97fbf03d1b2c3b2d1f788bbcec7",
+  "js/main.js": "2d87482ac1543a59e248172f64ec25650f25a975",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "jsx/host.jsx": "d22ff6fc3544c87f4c9494e5296051d44ea09caa"
+  "jsx/host.jsx": "93f49e915d79f93ce93015b41954f015f4c02eaa"
  }
 }
