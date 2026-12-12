@@ -497,8 +497,8 @@
 
   /* ---------------- 5 · finitions ---------------- */
   /* finitions : un dossier par catégorie, tous les presets en cartes avec aperçu, 1 clic = posé sur « ✦ Finitions » */
-  var FINK = [['coloring', '🎨', 'Coloring', 'Ton dossier de presets de couleur'], ['panning', '↔', 'Panning', 'Ton dossier de presets de panning'], ['overlay', '✨', 'Overlays', 'Ton dossier de vidéos overlay', true]];
-  S.finDir = load('finDir', { coloring: '', panning: '', overlay: '' }); if (S.finDir.overlay === undefined) S.finDir.overlay = ''; S.finList = { coloring: [], panning: [], overlay: [] };
+  var FINK = [['coloring', '🎨', 'Coloring', 'Ton dossier de presets de couleur'], ['panning', '↔', 'Panning', 'Ton dossier de presets de panning'], ['overlay', '✨', 'Overlays', 'Ton dossier de vidéos overlay', true], ['wm', '', 'WM', 'Ton dossier de polices (.ttf, .otf)', 'font']];
+  S.finDir = load('finDir', { coloring: '', panning: '', overlay: '' }); if (S.finDir.overlay === undefined) S.finDir.overlay = ''; S.finList = { coloring: [], panning: [], overlay: [], wm: [] }; if (S.finDir.wm === undefined) S.finDir.wm = '';
   var VIDX = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
   function scanVid(dir, depth, out) {
     var r = window.cep.fs.readdir(dir); if (r.err) return out;
@@ -510,11 +510,35 @@
     });
     return out;
   }
+  var FONTX = /\.(ttf|otf)$/i;
+  function scanFont(dir, depth, out) {
+    var r = window.cep.fs.readdir(dir); if (r.err) return out;
+    r.data.forEach(function (n) {
+      if (n.charAt(0) === '.') return;
+      var p = dir + '/' + n;
+      if (FONTX.test(n)) out.push({ name: n.replace(FONTX, '').replace(/[_-]+/g, ' '), path: p, font: true });
+      else if (depth < 2) { var st = window.cep.fs.stat(p); if (!st.err && st.data.isDirectory()) scanFont(p, depth + 1, out); }
+    });
+    return out;
+  }
+  /* chaque police est chargée dans le panneau pour l'aperçu */
+  var FONTS_LOADED = {};
+  function fontFam(p) {
+    var id = 'wmf_' + hashStr(p.path);
+    if (!FONTS_LOADED[id]) {
+      FONTS_LOADED[id] = 1;
+      var st = document.createElement('style');
+      st.textContent = '@font-face{font-family:"' + id + '";src:url("' + vidSrc(p.path) + '")}';
+      document.head.appendChild(st);
+    }
+    return id;
+  }
   function vidSrc(p) { return 'file:///' + p.replace(/\\/g, '/').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:'); }
   function finScan(k) {
     var d = S.finDir[k], list = [];
     var vk = k === 'overlay';
-    if (d && cep && window.cep && window.cep.fs && !window.cep.fs.stat(d).err) list = vk ? scanVid(d.replace(/\\/g, '/'), 0, []) : scanDir(d.replace(/\\/g, '/'), 0, []);
+    if (d && cep && window.cep && window.cep.fs && !window.cep.fs.stat(d).err) list = vk ? scanVid(d.replace(/\\/g, '/'), 0, []) : k === 'wm' ? scanFont(d.replace(/\\/g, '/'), 0, []) : scanDir(d.replace(/\\/g, '/'), 0, []);
+    else if (d && !cep && k === 'wm') list = ['Super Malibu', 'impact', 'soopafre', 'Metropia Bold', 'Andrey Sharonov Amoresa Regular', 'MADE TOMMY Bold PERSONAL USE', 'itc souvenir bold'].map(function (n) { return { name: n, path: d + '/' + n + '.ttf', font: true }; });
     else if (d && !cep) list = (vk ? ['Light leak', 'Dust', 'Sparkles'] : ['Soft pink', 'Mint film', 'Warm glow', 'Cold blue']).map(function (n) { return { name: n, path: d + '/' + n + (vk ? '.mp4' : '.ffx'), vid: vk }; });
     list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
     list.forEach(function (p) { p.fin = k; });
@@ -529,12 +553,18 @@
       var k = f[0], list = S.finList[k], cur = F[k] && F[k].path;
       h += '<div class="fsec"><div class="fsh"><span class="fi">' + f[1] + '</span><div class="ft"><b>' + f[2] + '</b><span>' + (F[k] ? '✓ ' + esc(F[k].name) : 'Aucun') + '</span></div>' +
         '<button class="chip' + (S.finDir[k] ? ' ghost' : ' first') + '" data-fd="' + k + '">' + (S.finDir[k] ? 'Changer de dossier' : '📁 Choisir mon dossier') + '</button></div>';
-      if (!S.finDir[k]) h += '<div class="empty">' + f[3] + (f[4] ? ' : toutes tes vidéos apparaîtront ici et tourneront en aperçu.' : ' : tous tes .ffx apparaîtront ici avec leur aperçu.') + '</div>';
-      else if (!list.length) h += '<div class="empty">' + (f[4] ? 'Aucune vidéo dans ce dossier.' : 'Aucun .ffx dans ce dossier.') + '</div>';
+      if (!S.finDir[k]) h += '<div class="empty">' + f[3] + (f[4] === 'font' ? ' : toutes tes polices apparaîtront ici, avec « carlly and pris » écrit dedans.' : f[4] ? ' : toutes tes vidéos apparaîtront ici et tourneront en aperçu.' : ' : tous tes .ffx apparaîtront ici avec leur aperçu.') + '</div>';
+      else if (!list.length) h += '<div class="empty">' + (f[4] === 'font' ? 'Aucune police (.ttf, .otf) dans ce dossier.' : f[4] ? 'Aucune vidéo dans ce dossier.' : 'Aucun .ffx dans ce dossier.') + '</div>';
       else {
         h += '<div class="cards fcards">';
         list.forEach(function (p, i) {
-          var pv = p.vid ? null : prevOf(p, FINC), on = cur === p.path, hu = HUES[i % HUES.length];
+          var pv = (p.vid || p.font) ? null : prevOf(p, FINC), on = cur === p.path, hu = HUES[i % HUES.length];
+          if (p.font) {
+            h += '<div class="card fcard wmcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb has wmthumb">' +
+              '<span class="wmtxt" style="font-family:\'' + fontFam(p) + '\',sans-serif">carlly and pris</span>' + (on ? '<span class="badge">✓ Choisi</span>' : '') +
+              '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
+            return;
+          }
           h += '<div class="card fcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb' + (hasPrev(pv) || p.vid ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
             (p.vid ? '<span class="vinit"><span class="tname">' + esc(p.name) + '</span></span><video class="pvvid" src="' + vidSrc(p.path) + '" muted loop autoplay playsinline preload="metadata"></video>' :
               hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
@@ -544,7 +574,6 @@
       }
       h += '</div>';
     });
-    h += '<div class="fsec soon"><div class="fsh"><span class="fi">💧</span><div class="ft"><b>Watermark</b><span>Bientôt</span></div><span class="soonb">Bientôt</span></div></div>';
     h += '<p class="hint" style="margin:8px 0 0">Touche un preset : il se pose tout de suite sur <b>un seul calque d\'effet</b> « ✦ Finitions », du début à la fin de tes clips. Touche-le encore pour l\'enlever. Un overlay se met au-dessus de tout, sur toute la durée, avec ton preset Deep Glow + Drop Shadow.</p>';
     $('finish').innerHTML = h;
     document.querySelectorAll('#finish [data-fd]').forEach(function (b) {
@@ -557,6 +586,7 @@
       cd.onclick = function () {
         var k = cd.getAttribute('data-fk'), path = cd.getAttribute('data-fp'), p = S.finList[k].filter(function (q) { return q.path === path; })[0];
         var off = S.fin[k] && S.fin[k].path === path;
+        if (k === 'wm') { S.fin.wm = off ? null : { path: path, name: p ? p.name : '' }; store('fin2', S.fin); renderFinish(); return; }
         cd.classList.add('busy');
         (k === 'overlay' ? jsx('cp_ovlSet', { path: off ? null : path, preset: (cep ? CPUpdate.extDir() : '.') + '/presets/overlays.ffx' }) : jsx('cp_finSet', { kind: k, path: off ? null : path })).then(function (r) {
           if (!r.ok) { cd.classList.remove('busy'); return toast(r.err, true); }
@@ -566,7 +596,7 @@
       };
     });
   }
-  function f2(k) { return k === 'coloring' ? 'Coloring' : k === 'overlay' ? 'Overlay' : 'Panning'; }
+  function f2(k) { return k === 'coloring' ? 'Coloring' : k === 'overlay' ? 'Overlay' : k === 'wm' ? 'WM' : 'Panning'; }
 
 
 
