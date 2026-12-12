@@ -1,6 +1,6 @@
 {
- "version": "5.17.0",
- "notes": "WM : text animation 2 (vague de couleur)",
+ "version": "5.18.0",
+ "notes": "WM : text animation 3 (rebond)",
  "files": {
   "index.html": "e347c4f67346b2acf87f04e467499f50b769555c",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -27,7 +27,7 @@
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "6fa0157ee57ccecf94a3501e398148b2d718e513",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "js/wmanim.js": "b00dfb2113b6c6896c9bf3174ef5de33a8087b10",
+  "js/wmanim.js": "30cf6bc54ae8c180cac6ac76f2ccd1ffb0248cd8",
   "jsx/host.jsx": "9cc1dc3d1e0fc4e3c8a89c2e754c3cec009c8abe"
  }
 }

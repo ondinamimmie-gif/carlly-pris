@@ -17,5 +17,16 @@ window.CP_WMANIM = [
     prop: 'fill', val: [255 / 255, 79 / 255, 168 / 255],
     expr: '// PC:colorwave\n50 + 50 * Math.sin(time * 5 * 1.85 - textIndex * 0.8);',
     amount: function (time, textIndex) { return 50 + 50 * Math.sin(time * 5 * 1.85 - textIndex * 0.8); }
+  },
+  {
+    id: 'bounce', name: 'text animation 3',
+    prop: 'scale', val: [0, 0, 0],
+    /* ton expression ; [s,s] devient [s,s,s] car le Montant du sélecteur a 3 valeurs */
+    expr: 'delay = .060 ;\nmyDelay = delay*textIndex;\nt = (time - inPoint) - myDelay;\nif (t >= 0){\n  freq =2;\n  amplitude = 50;\n  decay = 8.0;\n  s = amplitude*Math.cos(freq*t*2*Math.PI)/Math.exp(decay*t);\n  [s,s,s]\n}else{\n  value\n}',
+    amount: function (time, textIndex) {
+      var t = time - 0.060 * textIndex;
+      if (t < 0) return 100;
+      return 50 * Math.cos(2 * t * 2 * Math.PI) / Math.exp(8 * t);
+    }
   }
 ];
