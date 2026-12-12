@@ -137,7 +137,7 @@
     document.querySelectorAll('.radio').forEach(function (r) { r.classList.toggle('on', r.getAttribute('data-v') === S.beatMode); });
     document.querySelectorAll('#sens button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.sens); });
     $('sens-row').style.display = S.beatMode === 'auto' ? 'flex' : 'none';
-    $('btn-beats').textContent = S.beatMode === 'auto' ? '✦ Find the beats' : 'Lire mes marqueurs';
+    $('btn-beats').textContent = S.beatMode === 'auto' ? '✦ Find the beats' : 'Read my markers';
   }
   function snap(t) { var f = (S.comp && S.comp.fps) || 30; return Math.round(t * f) / f; }
   function setBeats(times, msg) {
@@ -227,7 +227,8 @@
   function cfg(p) {
     if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false };
     var tw = isTwix(p), c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: tw ? 'clip' : 'adjust', offset: 0 });
-    if (tw) { c.mode = 'clip'; c.twix = true; }
+    /* Twixtor : toujours sur le clip ET toujours étiré d'un beat au suivant (1ère clé sur le beat, milieu au milieu, dernière sur le beat suivant) */
+    if (tw) { c.mode = 'clip'; c.twix = true; c.stretch = true; }
     if (c.stretch === undefined) c.stretch = tw;
     return c;
   }
@@ -312,7 +313,7 @@
         '</div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { if (c.twix && b.getAttribute('data-m') === 'adjust') return toast('Twixtor always goes on the clip itself, not on an adjustment layer.'); c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
-      d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); autoPreviews(); };
+      d.querySelector('.stretch').onclick = function () { if (c.twix) return toast('Twixtor always goes from one beat to the next: 1st key on the beat, middle in the middle, last on the next beat.'); c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); autoPreviews(); };
 
       box.appendChild(d);
     });

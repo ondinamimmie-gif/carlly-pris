@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.31.2",
+  "notes": "Twixtor: keys back on your beats (always stretched beat to beat)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.31.1",
   "notes": "Twixtor: keys no longer overlap, they're merged on the beats",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.7.1",
   "notes": "Slides: all clips in the comp, even if one clip is selected",
-  "date": "2026-12-12"
- },
- {
-  "version": "4.7.0",
-  "notes": "Slides like Kaz: side per clip + “What goes on” (toggles for all clips) with your presets",
   "date": "2026-12-12"
  }
 ]
