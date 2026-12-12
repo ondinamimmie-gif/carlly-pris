@@ -926,6 +926,44 @@ function cp_ovlSet(enc) {
     return cp_s({ ok: true });
 }
 
+
+/* ---------- WM : un calque texte « carlly and pris » avec la police choisie ---------- */
+function cp_wmSet(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), i, l, R = { ok: true };
+    app.beginUndoGroup("Carlly - Pris : WM");
+    try {
+        for (i = c.numLayers; i >= 1; i--) { l = c.layer(i); if (l.comment === CP_TAG + "-wm") l.remove(); }
+        if (!P.ps) { app.endUndoGroup(); return cp_s(R); }
+        var t0 = c.duration, t1 = 0;
+        for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (cp_isClip(l)) { t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint); } }
+        if (t1 <= t0) { t0 = 0; t1 = c.duration; }
+        var T = c.layers.addText(P.text || "carlly and pris");
+        T.name = "✦ WM"; T.comment = CP_TAG + "-wm"; T.label = 9;
+        var sp = T.property("ADBE Text Properties").property("ADBE Text Document"), td = sp.value;
+        td.resetCharStyle(); td.resetParagraphStyle();
+        td.fontSize = Math.round(c.height * 0.045);
+        td.applyFill = true; td.fillColor = [1, 1, 1]; td.applyStroke = false;
+        td.justification = ParagraphJustification.CENTER_JUSTIFY;
+        td.font = P.ps;
+        sp.setValue(td);
+        var got = sp.value.font;
+        if (got !== P.ps && P.family) {
+            /* pas trouvée par son nom PostScript : on essaie le nom de famille (AE 2024+) */
+            try { var fl = app.fonts.getFontsByFamilyNameAndStyleName(P.family, P.style || "Regular"); if (fl && fl.length) { td = sp.value; td.fontObject = fl[0]; sp.setValue(td); got = sp.value.font; } } catch (e1) { }
+        }
+        R.font = got; R.installed = (got === P.ps) || (P.family && sp.value.fontFamily === P.family);
+        T.startTime = 0; T.inPoint = t0; T.outPoint = t1;
+        /* centré, en bas de l'image */
+        var r = T.sourceRectAtTime(t0, false), ap = T.property("ADBE Transform Group").property("ADBE Anchor Point");
+        ap.setValue([r.left + r.width / 2, r.top + r.height / 2]);
+        T.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height * 0.88]);
+        T.moveToBeginning();
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s(R);
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

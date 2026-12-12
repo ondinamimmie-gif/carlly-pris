@@ -73,6 +73,7 @@
     cp_finish: function () { return { ok: true, done: ['coloring'] }; },
     cp_finSet: function () { return { ok: true }; },
     cp_ovlSet: function () { return { ok: true }; },
+    cp_wmSet: function () { return { ok: true, installed: true }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
     cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
@@ -533,6 +534,26 @@
     }
     return id;
   }
+  /* lit le nom PostScript / famille / style dans le fichier de police (table « name ») */
+  function fontInfo(path) {
+    try {
+      var r = window.cep.fs.readFile(path, window.cep.encoding.Base64); if (r.err) return null;
+      var bin = atob(r.data), u = new Uint8Array(bin.length); for (var q = 0; q < bin.length; q++) u[q] = bin.charCodeAt(q);
+      var dv = new DataView(u.buffer), nt = dv.getUint16(4), off = 0;
+      for (var t = 0; t < nt; t++) { var o = 12 + t * 16; if (String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]) === 'name') { off = dv.getUint32(o + 8); break; } }
+      if (!off) return null;
+      var cnt = dv.getUint16(off + 2), so = off + dv.getUint16(off + 4), best = {};
+      for (var k = 0; k < cnt; k++) {
+        var rec = off + 6 + k * 12, pid = dv.getUint16(rec), nid = dv.getUint16(rec + 6), len = dv.getUint16(rec + 8), sof = so + dv.getUint16(rec + 10), str = '';
+        if ([1, 2, 4, 6, 16, 17].indexOf(nid) < 0) continue;
+        if (pid === 3 || pid === 0) { for (var z = 0; z < len; z += 2) str += String.fromCharCode(dv.getUint16(sof + z)); }
+        else if (pid === 1) { for (var y = 0; y < len; y++) str += String.fromCharCode(u[sof + y]); }
+        else continue;
+        if (!best[nid] || pid === 3) best[nid] = str;
+      }
+      return { ps: best[6] || '', family: best[16] || best[1] || '', style: best[17] || best[2] || 'Regular', full: best[4] || '' };
+    } catch (e) { return null; }
+  }
   function vidSrc(p) { return 'file:///' + p.replace(/\\/g, '/').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:'); }
   function finScan(k) {
     var d = S.finDir[k], list = [];
@@ -586,7 +607,18 @@
       cd.onclick = function () {
         var k = cd.getAttribute('data-fk'), path = cd.getAttribute('data-fp'), p = S.finList[k].filter(function (q) { return q.path === path; })[0];
         var off = S.fin[k] && S.fin[k].path === path;
-        if (k === 'wm') { S.fin.wm = off ? null : { path: path, name: p ? p.name : '' }; store('fin2', S.fin); renderFinish(); return; }
+        if (k === 'wm') {
+          var fi = off ? null : (cep ? fontInfo(path) : { ps: 'Demo', family: 'Demo', style: 'Regular' });
+          if (!off && (!fi || !fi.ps)) return toast('Je n\'arrive pas à lire cette police.', true);
+          cd.classList.add('busy');
+          return jsx('cp_wmSet', off ? { ps: '' } : { ps: fi.ps, family: fi.family, style: fi.style, text: 'carlly and pris' }).then(function (r) {
+            cd.classList.remove('busy');
+            if (!r.ok) return toast(r.err, true);
+            S.fin.wm = off ? null : { path: path, name: (fi && fi.full) || (p ? p.name : ''), ps: fi && fi.ps }; store('fin2', S.fin); renderFinish();
+            if (off) return toast('WM retiré');
+            toast(r.installed === false ? '⚠ Texte posé, mais installe la police sur ton PC (clic droit › Installer) puis retouche la carte.' : '✦ WM posé en ' + ((fi && fi.full) || ''), r.installed === false);
+          });
+        }
         cd.classList.add('busy');
         (k === 'overlay' ? jsx('cp_ovlSet', { path: off ? null : path, preset: (cep ? CPUpdate.extDir() : '.') + '/presets/overlays.ffx' }) : jsx('cp_finSet', { kind: k, path: off ? null : path })).then(function (r) {
           if (!r.ok) { cd.classList.remove('busy'); return toast(r.err, true); }
@@ -792,7 +824,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
-      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : ''].filter(Boolean) }; }).then(function (r) {
+      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris' }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
