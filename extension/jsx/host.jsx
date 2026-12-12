@@ -151,8 +151,11 @@ function cp_pickFolder() {
     if (!fo) return cp_s({ ok: false, cancel: true });
     return cp_listFolder(encodeURIComponent(fo.fsName));
 }
-function cp_pickFile() {
-    var f = File.openDialog("Carlly - Pris : choisis un preset (.ffx)", "*.ffx");
+function cp_pickFile(enc) {
+    var P = {}; try { if (enc) P = cp_dec(enc); } catch (e) { }
+    var f = null;
+    if (P.dir && new Folder(P.dir).exists) { try { f = new File(P.dir + "/_").openDlg("Carlly - Pris : choisis un preset (.ffx)", "*.ffx"); } catch (e1) { f = null; } }
+    else f = File.openDialog("Carlly - Pris : choisis un preset (.ffx)", "*.ffx");
     if (!f) return cp_s({ ok: false, cancel: true });
     return cp_s({ ok: true, path: f.fsName, name: decodeURI(f.name).replace(/\.ffx$/i, '') });
 }
@@ -816,36 +819,25 @@ function cp_finish(enc) {
     var P = cp_dec(enc), i, l, done = [];
     app.beginUndoGroup("Carlly - Pris : finitions");
     try {
-        if (P.motionBlur) {
-            c.motionBlur = true;
-            for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (l instanceof AVLayer && (cp_isClip(l) || cp_ours(l))) l.motionBlur = true; }
-            done.push("motion blur");
-        }
-        if (P.grade) {
-            var g = cp_adj(c, "✦ Étalonnage", c.layer(1), 0, c.duration, 11);
-            g.moveToBeginning();
+        /* un seul calque d'effet sur toute la durée des clips : coloring + panning dessus */
+        var list = [];
+        if (P.coloring) list.push(["coloring", P.coloring]);
+        if (P.panning) list.push(["panning", P.panning]);
+        if (list.length) {
+            for (i = c.numLayers; i >= 1; i--) { l = c.layer(i); if (l.comment === CP_TAG + "-fin") l.remove(); }
+            var t0 = c.duration, t1 = 0;
+            for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (cp_isClip(l)) { t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint); } }
+            if (t1 <= t0) { t0 = 0; t1 = c.duration; }
+            var g = cp_adj(c, "\u2726 Finitions", c.layer(1), t0, t1, 11);
+            g.comment = CP_TAG + "-fin"; g.moveToBeginning();
             var s = c.selectedLayers, ss = []; for (i = 0; i < s.length; i++) ss.push(s[i]);
             for (i = 0; i < ss.length; i++) ss[i].selected = false;
-            g.selected = true; var pt = c.time; c.time = 0; g.applyPreset(new File(P.grade)); c.time = pt;
-            done.push("étalonnage");
-        }
-        if (P.outro) {
-            var bk = c.layers.addSolid([0, 0, 0], "✦ Outro", c.width, c.height, c.pixelAspect, c.duration);
-            bk.comment = CP_TAG; bk.label = 13; bk.moveToBeginning();
-            bk.inPoint = Math.max(0, c.duration - P.outro);
-            var o = bk.property("ADBE Transform Group").property("ADBE Opacity");
-            o.setValueAtTime(bk.inPoint, 0); o.setValueAtTime(c.duration, 100);
-            cp_ease(o, 1, 33, 60); cp_ease(o, 2, 33, 33);
-            done.push("outro");
-        }
-        if (P.audioFade) {
-            var A = cp_layer(c, P.audio);
-            if (A) {
-                var lv = A.property("ADBE Audio Group").property("ADBE Audio Levels");
-                var end = Math.min(c.duration, A.outPoint);
-                lv.setValueAtTime(Math.max(0, end - P.audioFade), [0, 0]); lv.setValueAtTime(end, [-48, -48]);
-                done.push("fondu du son");
+            var pt = c.time;
+            for (var k = 0; k < list.length; k++) {
+                var f = new File(list[k][1]); if (!f.exists) continue;
+                g.selected = true; c.time = t0; g.applyPreset(f); done.push(list[k][0]);
             }
+            c.time = pt; g.selected = false;
         }
     } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
     app.endUndoGroup();

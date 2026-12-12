@@ -30,7 +30,7 @@
     place: {}, sug: {}, seed: 0,
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
-    fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
+    fin: load('fin2', { coloring: (load('fin', {}) || {}).grade || null, panning: null }),
     sides: {}, tab: 'velo',
     z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
     stage: 'fx', prev: load('prev', {})
@@ -70,7 +70,7 @@
       clips: [{ index: 1, name: 'Pink bag dance', inPoint: 0, outPoint: 3.4 }, { index: 2, name: 'Hallway walk', inPoint: 3.4, outPoint: 6.1 }, { index: 3, name: 'Mirror', inPoint: 6.1, outPoint: 9 }], markers: [] }; },
     cp_pickFolder: function () { return { ok: true, folder: 'D:/Presets/Carlly', presets: ['beat fades', 'beat rays', 'beat shakes 1', 'carlly - twix 2', 'warp for zoom in', 'warp for zoom out'].map(function (n) { return { name: n, path: 'D:/Presets/Carlly/' + n + '.ffx' }; }) }; },
     cp_apply: function (a) { window.__lastPlan = a; return { ok: true, clips: 3, beats: 22, velo: 19, zooms: 22, presets: 9, merged: 1, missing: [] }; },
-    cp_finish: function () { return { ok: true, done: ['motion blur', 'outro', 'fondu du son'] }; },
+    cp_finish: function () { return { ok: true, done: ['coloring'] }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
     cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
@@ -495,24 +495,25 @@
   /* ---------------- 5 · finitions ---------------- */
   function renderFinish() {
     var F = S.fin, rows = [
-      ['mb', '💨', 'Motion blur', 'Sur les clips et tes effets', F.mb],
-      ['grade', '🎨', 'Étalonnage', F.grade ? '★ ' + F.grade.name : 'Ton preset de couleur (.ffx) sur toute la vidéo', !!F.grade, true],
-      ['outro', '🌑', 'Outro', 'Fondu au noir sur la fin', F.outro],
-      ['audioFade', '🔉', 'Fondu du son', 'La musique s\'éteint doucement', F.audioFade]
+      ['coloring', '🎨', 'Coloring', F.coloring ? '★ ' + F.coloring.name : 'Ton preset de couleur (.ffx)'],
+      ['panning', '↔', 'Panning', F.panning ? '★ ' + F.panning.name : 'Ton preset de panning (.ffx)'],
+      ['watermark', '💧', 'Watermark', 'Bientôt', 'soon']
     ], h = '';
-    rows.forEach(function (r) { h += '<div class="frow"><span class="fi">' + r[1] + '</span><div class="ft"><b>' + r[2] + '</b><span>' + esc(r[3]) + '</span></div><span class="sw' + (r[4] ? ' on' : '') + (r[5] ? ' p' : '') + '" data-k="' + r[0] + '"></span></div>'; });
+    rows.forEach(function (r) {
+      h += '<div class="frow' + (r[4] ? ' soon' : '') + '"><span class="fi">' + r[1] + '</span><div class="ft"><b>' + r[2] + '</b><span>' + esc(r[3]) + '</span></div>' +
+        (r[4] ? '<span class="soonb">Bientôt</span>' : '<span class="sw' + (F[r[0]] ? ' on' : '') + ' p" data-k="' + r[0] + '"></span>') + '</div>';
+    });
+    h += '<p class="hint" style="margin:8px 0 0">Tout va sur <b>un seul calque d\'effet</b>, du début à la fin de tes clips.</p>';
     $('finish').innerHTML = h;
     document.querySelectorAll('#finish .sw').forEach(function (s) {
       s.onclick = function () {
         var k = s.getAttribute('data-k');
-        if (k === 'grade') {
-          if (S.fin.grade) { S.fin.grade = null; store('fin', S.fin); return renderFinish(); }
-          return jsx('cp_pickFile').then(function (r) { if (r.ok) { S.fin.grade = { path: r.path, name: r.name }; store('fin', S.fin); renderFinish(); } });
-        }
-        S.fin[k] = !S.fin[k]; store('fin', S.fin); renderFinish();
+        if (S.fin[k]) { S.fin[k] = null; store('fin2', S.fin); return renderFinish(); }
+        jsx('cp_pickFile', { dir: S.folder || '' }).then(function (r) { if (r.ok) { S.fin[k] = { path: r.path, name: r.name }; store('fin2', S.fin); renderFinish(); } });
       };
     });
   }
+
 
   /* ---------------- dock : Effets › Finitions › Export ---------------- */
   function setStage(g) {
@@ -706,7 +707,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
-      jsx('cp_finish', { motionBlur: S.fin.mb, grade: S.fin.grade ? S.fin.grade.path : null, outro: S.fin.outro ? 0.6 : 0, audioFade: S.fin.audioFade ? 1.5 : 0, audio: S.audio ? { index: S.audio.index, name: S.audio.name } : null }).then(function (r) {
+      jsx('cp_finish', { coloring: S.fin.coloring ? S.fin.coloring.path : null, panning: S.fin.panning ? S.fin.panning.path : null }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));
