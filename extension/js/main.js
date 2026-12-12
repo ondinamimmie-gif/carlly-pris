@@ -26,7 +26,7 @@
   var S = {
     comp: null, audio: null, clips: [], beats: [],
     beatMode: load('beatMode', 'auto'), sens: load('sens', 'low'),
-    folder: load('folder', ''), presets: [], pcfg: load('pcfg', {}),
+    prof: 'velo', folder: load('folder', ''), presets: [], pcfg: load('pcfg', {}),
     place: {}, sug: {}, seed: 0,
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
@@ -226,6 +226,19 @@
     try { if (cep && window.cep && window.cep.fs) { var r = window.cep.fs.readFile(p.path, window.cep.encoding.Base64); if (!r.err) t = /twixtor/i.test(atob(r.data)); } } catch (e) { }
     return (TWX[p.path] = t);
   }
+  /* ---- profils : l'onglet Soft est une copie de Velo avec ses propres réglages ---- */
+  function PK(k) { return S.prof === 'soft' ? 'soft.' + k : k; }
+  var PLACES = { velo: null, soft: null }, ZDEF = { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' };
+  function setProfile(p) {
+    if (p === S.prof) return;
+    PLACES[S.prof] = S.place;
+    S.prof = p;
+    S.folder = load(PK('folder'), ''); S.pcfg = load(PK('pcfg'), {}); S.z = load(PK('zoom'), JSON.parse(JSON.stringify(ZDEF)));
+    S.presets = [];
+    if (PLACES[p]) S.place = PLACES[p]; else { S.place = {}; }
+    folderUI(); refreshPresets(true); renderZoom(); renderSolids(); renderCards(); renderGrids();
+    if (!PLACES[p] && S.beats.length) { makeSug(); keepSug(true); renderGrids(); renderZoom(); renderSolids(); }
+  }
   function cfg(p) {
     if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false };
     var tw = isTwix(p), c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: tw ? 'clip' : 'adjust', offset: 0 });
@@ -313,9 +326,9 @@
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + (c.twix ? ' dis' : '') + '" title="' + (c.twix ? 'Twixtor always goes on the clip itself' : 'One adjustment layer per beat') + '">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats: 1st key on the beat, the middle one in the center, the last on the next beat">↔</button>' +
         '</div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
-      d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
-      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { if (c.twix && b.getAttribute('data-m') === 'adjust') return toast('Twixtor always goes on the clip itself, not on an adjustment layer.'); c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
-      d.querySelector('.stretch').onclick = function () { if (c.twix) return toast('Twixtor always goes from one beat to the next: 1st key on the beat, middle in the middle, last on the next beat.'); c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); autoPreviews(); };
+      d.querySelector('.thumb').onclick = function () { c.on = !c.on; store(PK('pcfg'), S.pcfg); renderCards(); renderGrids(); };
+      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { if (c.twix && b.getAttribute('data-m') === 'adjust') return toast('Twixtor always goes on the clip itself, not on an adjustment layer.'); c.mode = b.getAttribute('data-m'); store(PK('pcfg'), S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
+      d.querySelector('.stretch').onclick = function () { if (c.twix) return toast('Twixtor always goes from one beat to the next: 1st key on the beat, middle in the middle, last on the next beat.'); c.stretch = !c.stretch; store(PK('pcfg'), S.pcfg); renderCards(); autoPreviews(); };
 
       box.appendChild(d);
     });
@@ -568,9 +581,9 @@
       (z.center === 'auto' ? '<div class="zrow"><span class="al">Toward center</span>' + seg('pull', [[0, 'None'], [30, 'A bit'], [60, 'Medium'], [100, 'Full']]) + '</div>' +
         '' : '') +
       '<div class="stx zx">Zoom in · out · in… with the speed peak right on the beat</div></div>';
-    d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderZoom(); };
-    d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderZoom(); };
-    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); z[k] = k === 'pull' ? +v : v; store('zoom', z); renderZoom(); }; });
+    d.querySelector('.thumb').onclick = function () { z.on = !z.on; store(PK('zoom'), z); renderZoom(); };
+    d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store(PK('zoom'), z); renderZoom(); };
+    d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); z[k] = k === 'pull' ? +v : v; store(PK('zoom'), z); renderZoom(); }; });
     return d;
   }
   function anchorUI(p, c) {
@@ -584,13 +597,13 @@
   }
   function loadFolder(r) {
     if (!r.ok) { if (!r.cancel) toast(r.err || 'Dossier illisible', true); return; }
-    S.folder = r.folder; store('folder', S.folder); S.presets = [];
+    S.folder = r.folder; store(PK('folder'), S.folder); S.presets = [];
     refreshPresets(true); folderUI();
     toast('✓ Folder saved for you: ' + S.presets.length + ' presets');
   }
   $('btn-folder').onclick = function () { jsx('cp_pickFolder').then(loadFolder); };
-  $('btn-allon').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = true; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
-  $('btn-alloff').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = false; }); store('pcfg', S.pcfg); renderCards(); renderGrids(); };
+  $('btn-allon').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = true; }); store(PK('pcfg'), S.pcfg); renderCards(); renderGrids(); };
+  $('btn-alloff').onclick = function () { S.presets.forEach(function (p) { cfg(p).on = false; }); store(PK('pcfg'), S.pcfg); renderCards(); renderGrids(); };
 
   /* beats d'un clip */
   function clipBeats(c) { return S.beats.filter(function (b) { return b >= c.inPoint - 0.001 && b < c.outPoint - 0.02; }); }
@@ -657,7 +670,7 @@
     });
     renderCardsSum();
   }
-  function renderCardsSum() { if (S.presets.length) $('s4-sum').textContent = enabled().length + ' effects on · ' + countPlaced() + ' placed'; }
+  function renderCardsSum() { $('s4-sum').textContent = S.presets.length ? enabled().length + ' effects on · ' + countPlaced() + ' placed' : 'Your .ffx presets, beat by beat'; }
 
   /* ---------------- 5 · finitions ---------------- */
   /* finitions : un dossier par catégorie, tous les presets en cartes avec aperçu, 1 clic = posé sur « ✦ Finitions » */
@@ -1165,9 +1178,9 @@
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
       document.body.classList.toggle('tab-files', t === 'files');
-      document.body.classList.toggle('tab-slides', t === 'slides');
-      if (t === 'slides') scanComp(true).then(function (ok) { if (ok) openStep('s3'); });
+      document.body.classList.toggle('tab-soft', t === 'soft');
       if (t === 'files' && window.CPFiles) CPFiles.show();
+      if (t === 'velo' || t === 'soft') setProfile(t);
       if (t !== 'graphs' && t !== 'files') { S.tab = t; setStage(S.stage); renderSlides(); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
