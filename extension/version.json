@@ -1,10 +1,10 @@
 {
- "version": "5.21.0",
- "notes": "Nouveau logo Carlly Pris",
+ "version": "5.21.1",
+ "notes": "Logo : couleurs \u00e9chang\u00e9es",
  "files": {
   "index.html": "c9c1d5efb69a82b105beb062b13fbbf6c68127a5",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
-  "img/logo.png": "a634ad70f8f8586d3332bf0f5a46b946997ce90d",
+  "img/logo.png": "308465b05e4ff17f8ee3ff56ae837bdf5725d8f4",
   "img/swirl.jpg": "26eeb2d7a4a35968b60c0b73ea41a84db934c8e4",
   "presets/overlays.ffx": "0966cbab64b3c4bf76210f9c55a9fd9fb2869ede",
   "presets/wm_text.ffx": "36bbcddb9f16071439d9886d95c25b86d19dd06e",
