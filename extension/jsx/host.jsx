@@ -817,7 +817,7 @@ function cp_apply(enc) {
                 if (/twix/i.test(x.name || '') && !x.fit) { x.mode = 'clip'; x.stretch = true; }
                 if (x.mode === 'adjust') {
                     var endT = Math.max(start + 2 * fd, T1);
-                    dest = cp_adj(c, "\u2726 " + x.name + " \u00b7 " + (x.beatNo < 10 ? "0" : "") + x.beatNo, L, start, Math.min(endT, L.outPoint), 13, (P.fxFollow && faceName) ? faceName : null);
+                    dest = cp_adj(c, x.name, L, start, Math.min(endT, L.outPoint), 13, (P.fxFollow && faceName) ? faceName : null);
                     if (P.fxFollow && faceName) R.followed++;
                     dest.moveBefore(top);
                 }

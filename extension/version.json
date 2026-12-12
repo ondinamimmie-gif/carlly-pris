@@ -1,8 +1,8 @@
 {
- "version": "5.36.0",
- "notes": "Soft: new Twixtor step before Zooms (your folder, cards, beats)",
+ "version": "5.36.1",
+ "notes": "Effect adjustment layers are named after their preset",
  "files": {
-  "changelog.json": "9ba07aefce203b1cc512b23128901438a1cb93d7",
+  "changelog.json": "71009e1c03729ebadbc4d406f37c5c132adac543",
   "index.html": "2b8bba20a9fa669a0573525104de16cc83fa32d7",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -30,6 +30,6 @@
   "js/main.js": "581694294a00383dd2ddf4fe49645878c0da7a13",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "2e029211bbfe6a467b1cdab21d913014ba7211b1"
+  "jsx/host.jsx": "80389949a0f82c2b26be4c2b431ab630e0101836"
  }
 }

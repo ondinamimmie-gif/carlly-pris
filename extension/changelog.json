@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.36.1",
+  "notes": "Effect adjustment layers are named after their preset",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.36.0",
   "notes": "Soft: new Twixtor step before Zooms (your folder, cards, beats)",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.3.0",
   "notes": "Slides like Kaz: side per clip + shortcuts, effect rows with your variants",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.2.0",
-  "notes": "Slides tab is back",
   "date": "2026-12-12"
  }
 ]
