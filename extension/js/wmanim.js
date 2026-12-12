@@ -1,7 +1,7 @@
 /* Carlly - Pris | animations de texte pour WM : l'expression pour After Effects + la même chose en JS pour l'aperçu */
 window.CP_WMANIM = [
   {
-    id: 'pop', name: 'Pop rebond',
+    id: 'pop', name: 'text animation 1',
     prop: 'scale', val: [0, 0, 0],
     expr: 'freq = 1;\ndecay = 5;\nduration = 0.40;\nretard = textIndex*thisComp.frameDuration*2;\nt = time - (inPoint + retard);\nstartVal = [100,100,100];endVal = [0,0,0];\nif (t < duration){\nlinear(t,0,duration,startVal,endVal);\n}else{\namp = (endVal - startVal)/duration;\nw = freq*Math.PI*2;\nendVal + amp*(Math.sin((t-duration)*w)/Math.exp(decay*(t-duration))/w);}',
     /* même calcul que l'expression : renvoie le « montant » (100 = effet à fond, 0 = lettre normale) */
