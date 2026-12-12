@@ -611,7 +611,7 @@
           var fi = off ? null : (cep ? fontInfo(path) : { ps: 'Demo', family: 'Demo', style: 'Regular' });
           if (!off && (!fi || !fi.ps)) return toast('Je n\'arrive pas à lire cette police.', true);
           cd.classList.add('busy');
-          return jsx('cp_wmSet', off ? { ps: '' } : { ps: fi.ps, family: fi.family, style: fi.style, text: 'carlly and pris' }).then(function (r) {
+          return jsx('cp_wmSet', off ? { ps: '' } : { ps: fi.ps, family: fi.family, style: fi.style, text: 'carlly and pris', preset: (cep ? CPUpdate.extDir() : '.') + '/presets/wm_text.ffx' }).then(function (r) {
             cd.classList.remove('busy');
             if (!r.ok) return toast(r.err, true);
             S.fin.wm = off ? null : { path: path, name: (fi && fi.full) || (p ? p.name : ''), ps: fi && fi.ps }; store('fin2', S.fin); renderFinish();
@@ -824,7 +824,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Ajout des finitions…'; status('Ajout…', 'busy');
-      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris' }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
+      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Prêt'); toast('✓ Finitions : ' + (r.done.join(', ') || 'rien'));

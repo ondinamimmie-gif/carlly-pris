@@ -959,6 +959,13 @@ function cp_wmSet(enc) {
         ap.setValue([r.left + r.width / 2, r.top + r.height / 2]);
         T.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height / 2]);
         T.moveToBeginning();
+        /* ton preset de texte, posé dès qu'un texte est mis */
+        if (P.preset && new File(P.preset).exists) {
+            var sl = c.selectedLayers, sv = []; for (i = 0; i < sl.length; i++) sv.push(sl[i]);
+            for (i = 0; i < sv.length; i++) sv[i].selected = false;
+            var pt = c.time; T.selected = true; c.time = t0; T.applyPreset(new File(P.preset)); c.time = pt; T.selected = false;
+            R.preset = true;
+        }
     } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
     app.endUndoGroup();
     return cp_s(R);
