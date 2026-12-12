@@ -1091,6 +1091,21 @@ function cp_compBg(enc) {
     return cp_s({ ok: true, comp: c.name });
 }
 
+/* ---------- nouvelle compo ---------- */
+function cp_newComp(enc) {
+    var P = cp_dec(enc);
+    try {
+        app.beginUndoGroup("Carlly - Pris: new comp");
+        var n = 1, name = "Carlly Pris edit";
+        var names = {}; for (var i = 1; i <= app.project.numItems; i++) names[app.project.item(i).name] = 1;
+        while (names[name + (n > 1 ? " " + n : "")]) n++;
+        var c = app.project.items.addComp(name + (n > 1 ? " " + n : ""), Math.round(P.w), Math.round(P.h), 1, P.d, P.fps);
+        app.endUndoGroup();
+        try { c.openInViewer(); } catch (e1) { }
+        return cp_s({ ok: true, name: c.name });
+    } catch (e) { try { app.endUndoGroup(); } catch (e2) { } return cp_err("Error: " + e.toString()); }
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");

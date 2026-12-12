@@ -84,6 +84,7 @@
     cp_wmSet: function () { return { ok: true, installed: true }; },
     cp_wmAnim: function () { return { ok: true }; },
     cp_compBg: function () { return { ok: true, comp: 'Comp 1' }; },
+    cp_newComp: function () { return { ok: true, name: 'Carlly Pris edit' }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
     cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
@@ -942,6 +943,25 @@
       jsx('cp_compBg', { hex: hx }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('✦ Background of “' + (r.comp || 'the comp') + '” set to ' + (hx === 'FFC4DE' ? 'pink' : hx === 'D7FFC1' ? 'green' : 'black')); });
     };
   });
+  /* ---- nouvelle compo (par défaut 1080×1080, 60 fps) ---- */
+  var NC = load('newComp', { w: 1080, h: 1080, fps: 60, d: 30 });
+  var NCP = [[1080, 1080, '1:1'], [1080, 1920, '9:16'], [1920, 1080, '16:9'], [1440, 1080, '4:3']];
+  function ncUI() {
+    $('nc-w').value = NC.w; $('nc-h').value = NC.h; $('nc-fps').value = String(NC.fps); $('nc-d').value = NC.d;
+    $('nc-pre').innerHTML = NCP.map(function (p) { return '<button data-w="' + p[0] + '" data-h="' + p[1] + '" class="' + (NC.w === p[0] && NC.h === p[1] ? 'on' : '') + '">' + p[0] + '×' + p[1] + '<i>' + p[2] + '</i></button>'; }).join('');
+    $('nc-sum').textContent = NC.w + '×' + NC.h + ' · ' + NC.fps + ' fps · ' + NC.d + ' s';
+    document.querySelectorAll('#nc-pre button').forEach(function (b) { b.onclick = function () { NC.w = +b.getAttribute('data-w'); NC.h = +b.getAttribute('data-h'); store('newComp', NC); ncUI(); }; });
+  }
+  ['nc-w', 'nc-h', 'nc-d'].forEach(function (id) { $(id).onchange = function () { var v = Math.max(1, +$(id).value || 1); NC[id === 'nc-w' ? 'w' : id === 'nc-h' ? 'h' : 'd'] = v; store('newComp', NC); ncUI(); }; });
+  $('nc-fps').onchange = function () { NC.fps = +$('nc-fps').value; store('newComp', NC); ncUI(); };
+  $('btn-newcomp').onclick = function () {
+    jsx('cp_newComp', NC).then(function (r) {
+      if (!r.ok) return toast(r.err, true);
+      toast('✦ “' + r.name + '” created and opened');
+      setTimeout(function () { scanComp(true); }, 400);
+    });
+  };
+  ncUI();
   $('ver').onclick = function () { checkUpdate(true); };
   /* ---- Nouveautés ---- */
   function readChangelog() {

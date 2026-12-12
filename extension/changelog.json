@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.28.0",
+  "notes": "New comp: create and open a comp (1080×1080, 60 fps by default)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.27.0",
   "notes": "The whole extension is now in English, like After Effects",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.2.0",
   "notes": "Slides tab: animated futuristic meadow, fade between tabs",
-  "date": "2026-12-11"
- },
- {
-  "version": "4.1.0",
-  "notes": "Slides tab: fixed library, one effect per clip, stretched over the whole clip",
   "date": "2026-12-11"
  }
 ]

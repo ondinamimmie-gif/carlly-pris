@@ -58,6 +58,14 @@
     <div class="sh"><span class="sn">1</span><div class="st"><h2>Open your comp</h2><p id="s1-sum">No comp yet</p></div><span class="chev">⌄</span></div>
     <div class="sb">
       <button class="btn accent" id="btn-comp">🎬 Use the open comp</button>
+      <div class="newc">
+        <div class="nch"><b>＋ New comp</b><span id="nc-sum"></span></div>
+        <div class="ncpre" id="nc-pre"></div>
+        <div class="ncrow"><label>Size <input type="number" id="nc-w" min="16" max="8192"> × <input type="number" id="nc-h" min="16" max="8192"></label>
+          <label>FPS <select id="nc-fps"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>60</option></select></label>
+          <label>Length <input type="number" id="nc-d" min="1" max="3600"> s</label></div>
+        <button class="btn" id="btn-newcomp">＋ Create &amp; open the comp</button>
+      </div>
       <div class="cbg"><span>Comp background</span><button data-bg="FFC4DE" class="sw-p" title="Pink"></button><button data-bg="D7FFC1" class="sw-g" title="Green"></button><button data-bg="000000" class="sw-n" title="Black (default)"></button></div>
       <p class="hint">Put your song and clips in a comp, open it, then press the button. Only want some clips? Select them first.</p>
     </div>

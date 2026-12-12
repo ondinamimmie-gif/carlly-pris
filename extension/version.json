@@ -1,9 +1,9 @@
 {
- "version": "5.27.0",
- "notes": "The whole extension is now in English, like After Effects",
+ "version": "5.28.0",
+ "notes": "New comp: create and open a comp (1080\u00d71080, 60 fps by default)",
  "files": {
-  "changelog.json": "1bbbe9f94fe785fd5fdd95ee8988a3aa47c4328c",
-  "index.html": "85131f310f59ab9ef8dbeb4d6d9bb205e55f9394",
+  "changelog.json": "da8dd4c27aee7686be009242734cec70fab56a7e",
+  "index.html": "a9a201924ba9e78ae887811012c1a7ed2fd57e49",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -21,15 +21,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "7f7bcd3d362f0d5cdd4d9e7336102e3fc52c5c30",
+  "css/style.css": "0618fedd8237db75ab904f1262aac2a4bf9b25f3",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "863cd31ab4e79c7e84ce331a2e4f24b243682134",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "ad1ab3ffabc59fa34836078ece037d1686b5457d",
+  "js/main.js": "56cada8116c02a1d3d8369628536b1959e672c1a",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "bc0ea46e2b3be2e775ee1d5c1d56b14da2cf6f56"
+  "jsx/host.jsx": "ebf4fde2b836f6825fdbca56001d4059563bfecb"
  }
 }
