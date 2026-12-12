@@ -4,20 +4,29 @@ body{margin:0;background:transparent}
 svg{display:block}
 text{font-family:P;font-size:96px}
 </style></head><body>
-<svg id="s" width="560" height="230" viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<svg id="s" width="580" height="260" viewBox="-10 -10 580 260" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3D6"/><stop offset=".45" stop-color="#FF6FB0"/><stop offset="1" stop-color="#E83E8C"/></linearGradient>
   <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9F2D3"/><stop offset=".45" stop-color="#7FD69A"/><stop offset="1" stop-color="#3FAE66"/></linearGradient>
   <linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#5FC47E"/><stop offset=".5" stop-color="#F4C9DC"/><stop offset="1" stop-color="#FF6FB0"/></linearGradient>
   <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#5A1E3E" flood-opacity=".35"/></filter>
+  <filter id="ring" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="glow" x="-15%" y="-25%" width="130%" height="160%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="a"/><feOffset in="a" dy="9" result="ao"/>
+    <feFlood flood-color="#3A1028" flood-opacity=".45"/><feComposite in2="ao" operator="in" result="shadow"/>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="g"/><feColorMatrix in="g" type="matrix" values="1 0 0 0 .15  0 1 0 0 .15  0 0 1 0 .15  0 0 0 .75 0" result="glow"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
   <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
 </defs>
-<!-- anneau, partie arrière -->
-<path d="M70,150 C40,105 230,70 330,74 C450,79 530,100 500,128" fill="none" stroke="url(#gr)" stroke-width="7" stroke-linecap="round" opacity=".9"/>
-<g id="W"></g>
-<!-- anneau, partie avant -->
+<g filter="url(#glow)">
+<g filter="url(#ring)">
+<path d="M70,150 C40,105 230,70 330,74 C450,79 530,100 500,128" fill="none" stroke="url(#gr)" stroke-width="7" stroke-linecap="round"/>
 <path d="M500,128 C470,160 300,178 170,170 C110,166 82,160 70,150" fill="none" stroke="url(#gr)" stroke-width="8" stroke-linecap="round"/>
 <path d="M120,160 C200,172 300,172 380,163" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+</g>
+<g id="W"></g>
+</g>
 <!-- étincelles -->
 <g fill="#5FC47E"><path transform="translate(470,40)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/>
 <path transform="translate(505,72) scale(.5)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/></g>
