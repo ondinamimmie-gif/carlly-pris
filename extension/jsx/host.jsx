@@ -71,7 +71,7 @@ function cp_prevMake(enc) {
         if (P.stretch) cp_stretch(nl, 0, dur, fd);
         else cp_peakOnBeat(nl, Math.round(dur / 2 * fps) / fps, fd);
         try { cp_twixFps(fl, cp_clipFps(L)); cp_twixFps(dest, cp_clipFps(L)); } catch (e2) { }
-        try { pc.resolutionFactor = [Math.max(1, Math.round(c.width / 360)), Math.max(1, Math.round(c.width / 360))]; } catch (e3) { }
+        try { var rf = Math.max(1, Math.round(c.width / 240)); pc.resolutionFactor = [rf, rf]; } catch (e3) { }
         return cp_s({ ok: true, frames: Math.round(dur * fps), fps: fps });
     } catch (e) { cp_prevEnd(); return cp_err("Aperçu : " + e.toString()); }
 }
@@ -82,6 +82,18 @@ function cp_prevFrame(enc) {
     try { if (!f.parent.exists) f.parent.create(); } catch (e0) { }
     if (f.exists) f.remove();
     pc.saveFrameToPng(P.i / pc.frameRate, f);
+    return cp_s({ ok: true });
+}
+
+/* toutes les images de l'aperçu d'un coup (plus rapide qu'une par une) */
+function cp_prevFrames(enc) {
+    var P = cp_dec(enc); if (!CP_PREV) return cp_err("Pas d'aperçu en cours.");
+    var pc = app.project.itemByID(CP_PREV.id); if (!pc) return cp_err("Aperçu perdu.");
+    var fo = new Folder(P.dir); if (!fo.exists) fo.create();
+    for (var i = 0; i < P.n; i++) {
+        var f = new File(P.dir + "/f" + i + ".png"); if (f.exists) f.remove();
+        pc.saveFrameToPng(i / pc.frameRate, f);
+    }
     return cp_s({ ok: true });
 }
 function cp_prevEnd() {

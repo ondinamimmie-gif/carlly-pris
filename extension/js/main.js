@@ -33,7 +33,7 @@
     fin: load('fin2', { coloring: (load('fin', {}) || {}).grade || null, panning: null }),
     sides: {}, tab: 'velo',
     z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
-    stage: 'fx', prev: load('prev', {})
+    stage: 'fx', prev: load('prev2', {})
   };
 
   var STYLE = [
@@ -211,7 +211,7 @@
   function hashStr(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
   function prevClip() { var best = null; S.clips.forEach(function (c) { if (!best || c.outPoint - c.inPoint > best.outPoint - best.inPoint) best = c; }); return best; }
   function prevKey(p, c) { var cl = prevClip(); return cl ? hashStr(p.path + '|' + cl.name + '|' + (c.mode === 'clip' ? 'c' : 'a') + (c.stretch ? 's' : '')) : null; }
-  function prevOf(p, c) { var k = prevKey(p, c); return k && S.prev[k] ? { dir: S.prev[k].dir, n: S.prev[k].n, v: S.prev[k].v } : null; }
+  function prevOf(p, c) { var k = prevKey(p, c), e = k && S.prev[k]; if (e && e.err && Date.now() - (e.at || 0) > 864e5) { delete S.prev[k]; e = null; } return e ? { dir: e.dir, n: e.n, v: e.v } : null; }
   function hasPrev(pv) { return pv && pv.n > 0; }
   function prevSrc(pv, i) { return 'file:///' + (pv.dir + '/f' + i + '.png').replace(/\\/g, '/').replace(/^\/+/, '') + '?v=' + (pv.v || 0); }
   var PF = 0;
@@ -240,20 +240,18 @@
       if ($('btn-main').disabled) return new Promise(function (r) { setTimeout(r, 1500); }).then(one);
       var p = todo[i++], c = pcfgOf(p), key = prevKey(p, c), dir = (base + '/' + key).replace(/\\/g, '/');
       $('pv-line').textContent = '🎞 Aperçu de « ' + p.name + ' » (' + i + '/' + todo.length + ')…';
-      return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.4, fps: 15 }).then(function (r) {
-        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err }; return; }
-        var k = 0;
-        function frame() {
-          if (k >= r.frames) return Promise.resolve();
-          var f = dir + '/f' + k + '.png'; try { window.cep.fs.deleteFile(f); } catch (e) { }
-          return jsx('cp_prevFrame', { i: k, file: f }).then(function (r1) {
-            if (!r1.ok) throw new Error(r1.err);
-            return waitFor(function () { return !window.cep.fs.stat(f).err; }, 60000, 40);
-          }).then(function () { k++; return frame(); });
-        }
-        return frame().then(function () { return new Promise(function (rr) { setTimeout(rr, 300); }); }).then(function () {
+      var t0 = Date.now();
+      return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.2, fps: 10 }).then(function (r) {
+        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err, at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); return; }
+        var n = r.frames;
+        return jsx('cp_prevFrames', { dir: dir, n: n }).then(function (r1) {
+          if (!r1.ok) throw new Error(r1.err);
+          /* on attend toutes les images, 12 s max : sinon on garde le nom du preset */
+          return waitFor(function () { for (var q = 0; q < n; q++) if (window.cep.fs.stat(dir + '/f' + q + '.png').err) return false; return true; }, 12000, 80);
+        }).then(function () { return new Promise(function (rr) { setTimeout(rr, 150); }); }).then(function () {
           return jsx('cp_prevEnd');
-        }).then(function () { S.prev[key] = { dir: dir, n: r.frames, v: Date.now() }; store('prev', S.prev); renderCards(); renderFinish(); });
+        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); },
+          function (e) { S.prev[key] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e), at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); return jsx('cp_prevEnd'); });
       }).then(one, function () { return jsx('cp_prevEnd').then(one); });
     }
     one().then(function () {
@@ -271,7 +269,7 @@
       d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
       var pv = prevOf(p, c);
       d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
-        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : initials(p.name)) +
+        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
         '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span></div>' +
         '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="Un calque d\'effet par beat">Calque</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Directement sur le clip (clés fusionnées)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Étiré entre 2 beats : 1ère clé sur le beat, celle du milieu au centre, dernière sur le beat suivant">↔</button>' +
@@ -538,8 +536,8 @@
         list.forEach(function (p, i) {
           var pv = p.vid ? null : prevOf(p, FINC), on = cur === p.path, hu = HUES[i % HUES.length];
           h += '<div class="card fcard' + (on ? ' on' : '') + '" data-fk="' + k + '" data-fp="' + esc(p.path) + '"><div class="thumb' + (hasPrev(pv) || p.vid ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
-            (p.vid ? '<span class="vinit">' + initials(p.name) + '</span><video class="pvvid" src="' + vidSrc(p.path) + '" muted loop autoplay playsinline preload="metadata"></video>' :
-              hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : initials(p.name)) +
+            (p.vid ? '<span class="vinit"><span class="tname">' + esc(p.name) + '</span></span><video class="pvvid" src="' + vidSrc(p.path) + '" muted loop autoplay playsinline preload="metadata"></video>' :
+              hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
             (on ? '<span class="badge">✓ Posé</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>';
         });
         h += '</div>';
