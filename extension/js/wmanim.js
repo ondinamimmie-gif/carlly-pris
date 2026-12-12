@@ -11,5 +11,11 @@ window.CP_WMANIM = [
       var amp = (0 - 100) / duration, w = freq * Math.PI * 2;
       return 0 + amp * (Math.sin((t - duration) * w) / Math.exp(decay * (t - duration)) / w);
     }
+  },
+  {
+    id: 'colorwave', name: 'text animation 2', free: true,
+    prop: 'fill', val: [255 / 255, 79 / 255, 168 / 255],
+    expr: '// PC:colorwave\n50 + 50 * Math.sin(time * 5 * 1.85 - textIndex * 0.8);',
+    amount: function (time, textIndex) { return 50 + 50 * Math.sin(time * 5 * 1.85 - textIndex * 0.8); }
   }
 ];

@@ -1065,13 +1065,14 @@ function cp_wmAnim(enc) {
         for (i = an.numProperties; i >= 1; i--) if (an.property(i).name.indexOf("CP Anim") === 0) an.property(i).remove();
         if (P.expr) {
             /* lettres qui grossissent depuis leur centre */
-            try { T.property("ADBE Text Properties").property("ADBE Text More Options").property("ADBE Text Anchor Point Align").setValue([0, -50]); } catch (e0) { }
+            if (P.prop === 'scale' || P.prop === 'rotation') try { T.property("ADBE Text Properties").property("ADBE Text More Options").property("ADBE Text Anchor Point Align").setValue([0, -50]); } catch (e0) { }
             var a = an.addProperty("ADBE Text Animator"); a.name = "CP Anim · " + (P.name || "");
             var props = a.property("ADBE Text Animator Properties");
             if (P.prop === 'scale') props.addProperty("ADBE Text Scale 3D").setValue(P.val);
             else if (P.prop === 'opacity') props.addProperty("ADBE Text Opacity").setValue(P.val[0]);
             else if (P.prop === 'position') props.addProperty("ADBE Text Position 3D").setValue(P.val);
             else if (P.prop === 'rotation') props.addProperty("ADBE Text Rotation").setValue(P.val[0]);
+            else if (P.prop === 'fill') props.addProperty("ADBE Text Fill Color").setValue(P.val);
             var sel = a.property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
             sel.property("ADBE Text Expressible Amount").expression = P.expr;
         }

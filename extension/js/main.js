@@ -597,11 +597,12 @@
     document.querySelectorAll('.wma').forEach(function (el) {
       var a = WMA.filter(function (x) { return x.id === el.getAttribute('data-wa'); })[0]; if (!a) return;
       el.querySelectorAll('.wl').forEach(function (l) {
-        var amt = a.amount(t, +l.getAttribute('data-i'), fd) / 100, v;
+        var amt = a.amount(a.free ? performance.now() / 1000 : t, +l.getAttribute('data-i'), fd) / 100, v;
         if (a.prop === 'scale') { v = 1 + (a.val[0] / 100 - 1) * amt; l.style.transform = 'scale(' + v.toFixed(3) + ')'; }
         else if (a.prop === 'opacity') l.style.opacity = (1 + (a.val[0] / 100 - 1) * amt).toFixed(3);
         else if (a.prop === 'position') l.style.transform = 'translate(' + (a.val[0] * amt * 0.25).toFixed(1) + 'px,' + (a.val[1] * amt * 0.25).toFixed(1) + 'px)';
         else if (a.prop === 'rotation') l.style.transform = 'rotate(' + (a.val[0] * amt).toFixed(1) + 'deg)';
+        else if (a.prop === 'fill') { var k2 = Math.max(0, Math.min(1, amt)); l.style.color = 'rgb(' + Math.round(255 + (a.val[0] * 255 - 255) * k2) + ',' + Math.round(255 + (a.val[1] * 255 - 255) * k2) + ',' + Math.round(255 + (a.val[2] * 255 - 255) * k2) + ')'; }
       });
     });
     requestAnimationFrame(loop);

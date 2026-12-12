@@ -1,6 +1,6 @@
 {
- "version": "5.16.1",
- "notes": "WM : \u00ab text animation 1 \u00bb",
+ "version": "5.17.0",
+ "notes": "WM : text animation 2 (vague de couleur)",
  "files": {
   "index.html": "e347c4f67346b2acf87f04e467499f50b769555c",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -25,9 +25,9 @@
   "js/files.js": "b8c7eb3504fcbd6c1f3dab46229fb4c281c6da37",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
-  "js/main.js": "2e52e5ccfa61dfc14e8f0ced9f592156d125aa47",
+  "js/main.js": "6fa0157ee57ccecf94a3501e398148b2d718e513",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "js/wmanim.js": "78a44245a817640c680335874e2891c2fbaf75e2",
-  "jsx/host.jsx": "61202168a135d819eb9996b593b2906d5ed23c60"
+  "js/wmanim.js": "b00dfb2113b6c6896c9bf3174ef5de33a8087b10",
+  "jsx/host.jsx": "9cc1dc3d1e0fc4e3c8a89c2e754c3cec009c8abe"
  }
 }
