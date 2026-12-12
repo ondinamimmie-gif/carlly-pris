@@ -296,21 +296,6 @@ function cp_keyTimes(fxList) {
 }
 /* Slides : le preset a été fait sur un clip de référence (temps r0..r1 en « ticks »), ses clés vont de k0 à k1.
    On replace chaque clé au même endroit relatif sur le clip T0..T1 (courbes gardées, juste allongées). */
-function cp_faceShift(c, L, track) {
-    var fx = L.property("ADBE Effect Parade"), i;
-    for (i = fx.numProperties; i >= 1; i--) if (fx.property(i).name === "CP · Face center") fx.property(i).remove();
-    var tf = fx.addProperty("ADBE Geometry2"); tf.name = "CP · Face center";
-    var sc = [100, 100]; try { sc = L.property("ADBE Transform Group").property("ADBE Scale").value; } catch (e0) { }
-    var kx = Math.abs(sc[0]) / 100 || 1, ky = Math.abs(sc[1]) / 100 || 1;
-    var cx = L.width / 2, cy = L.height / 2, M = [c.width / 2, c.height / 2];
-    tf.property("ADBE Geometry2-0001").setValue([cx, cy]);
-    var pos = tf.property("ADBE Geometry2-0002");
-    for (i = 0; i < track.length; i++) {
-        var t = track[i][0], d = [(M[0] - track[i][1]) / kx, (M[1] - track[i][2]) / ky];
-        var k = pos.addKey(t); pos.setValueAtKey(k, [cx + d[0], cy + d[1]]);
-    }
-    return 1;
-}
 function cp_faceCenter(fxList, layer, onClip, track, T0, T1) {
     var pts = [], i, n = 0;
     function walk(g) {
@@ -543,10 +528,7 @@ function cp_grabStart() {
     if (typeof c.saveFrameToPng !== 'function') return cp_err("Your version of After Effects can't capture frames.");
     CP_HIDDEN = [];
     for (var i = 1; i <= c.numLayers; i++) { var hl = c.layer(i); if (cp_ours(hl) && hl.adjustmentLayer && hl.enabled) { hl.enabled = false; CP_HIDDEN.push(hl.name); } }
-    /* le décalage « visage au centre » d'avant ne doit pas fausser la recherche */
-    var offFx = [];
-    for (var li = 1; li <= c.numLayers; li++) { try { var ef = c.layer(li).property("ADBE Effect Parade"); for (var ei = 1; ei <= ef.numProperties; ei++) if (ef.property(ei).name === "CP \u00b7 Face center" && ef.property(ei).enabled) { ef.property(ei).enabled = false; offFx.push([li, ei]); } } catch (eo) { } }
-    CP_GRAB = { res: c.resolutionFactor, time: c.time, off: offFx };
+    CP_GRAB = { res: c.resolutionFactor, time: c.time };
     try { c.resolutionFactor = [2, 2]; } catch (e) { }
     return cp_s({ ok: true, w: c.width, h: c.height });
 }
@@ -561,7 +543,7 @@ function cp_grabOne(enc) {
 }
 function cp_grabEnd() {
     var c = cp_comp(); if (!c) return cp_s({ ok: true });
-    if (CP_GRAB) { try { c.resolutionFactor = CP_GRAB.res; } catch (e) { } try { c.time = CP_GRAB.time; } catch (e2) { } for (var oi = 0; CP_GRAB.off && oi < CP_GRAB.off.length; oi++) try { c.layer(CP_GRAB.off[oi][0]).property("ADBE Effect Parade").property(CP_GRAB.off[oi][1]).enabled = true; } catch (e3) { } CP_GRAB = null; }
+    if (CP_GRAB) { try { c.resolutionFactor = CP_GRAB.res; } catch (e) { } try { c.time = CP_GRAB.time; } catch (e2) { } CP_GRAB = null; }
     return cp_restoreLayers();
 }
 /* capture des images de la compo aux moments demandés (pour trouver la personne) */
@@ -821,7 +803,6 @@ function cp_apply(enc) {
             }
 
             /* mes presets, beat par beat */
-            var hasFace = false;
             var it = cl.presets; it.sort(function (a, b) { return a.t - b.t; });
             for (i = 0; i < it.length; i++) { try {
                 var x = it[i], f = new File(x.path); x.t = cp_snap(x.t, fd);
@@ -853,7 +834,8 @@ function cp_apply(enc) {
                 if (x.fit === 'ref') R.fitted += cp_fitRef(lprops.length ? lprops : nl2, x.t, T1, x.ref);
                 else if (x.fit === 'clip') R.fitted += cp_stretch(nl2, x.t, T1, null, true);
                 else if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
-                if (x.face) hasFace = true;
+                /* Soft : le centre de l'effet de zoom (ex. S_BlurMoCurves) suit la tête de la personne */
+                if (x.face && cl.faceTrack && cl.faceTrack.length) R.faced += cp_faceCenter(nl2, dest, dest !== L ? false : true, cl.faceTrack, x.t, Math.min(T1, L.outPoint));
                 else {
                     var span = cp_peakOnBeat(nl2, x.t, fd);
                     /* le calque d'effet doit couvrir les clés d'avant le beat */
@@ -876,8 +858,6 @@ function cp_apply(enc) {
                     }
                 }
             } catch (ep) { R.errs.push(it[i].name + " (clip " + (ci + 1) + ") : " + ep.toString()); } }
-            /* Soft : la tête de la personne est ramenée au milieu de la compo pendant les zooms (le clip est décalé) */
-            if (hasFace && cl.faceTrack && cl.faceTrack.length) { try { R.faced += cp_faceShift(c, L, cl.faceTrack); } catch (ef) { R.errs.push("Face center (clip " + (ci + 1) + "): " + ef.toString()); } }
             /* solids blancs (au-dessus de tout) */
             if (cl.solids && cl.solids.length) cp_solids(c, L, cl.solids, R);
 

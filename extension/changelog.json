@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.37.1",
+  "notes": "Soft zooms: back to the zoom center on the face (like 5.36.1)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.37.0",
   "notes": "Soft zooms: the clip is shifted so the person's head sits in the middle of the comp",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.5.0",
   "notes": "Slides tab removed, pink and green swirl background, light theme with dark text",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.4.0",
-  "notes": "Slides: all clips (even with the same name), protected effects, slide strength",
   "date": "2026-12-12"
  }
 ]
