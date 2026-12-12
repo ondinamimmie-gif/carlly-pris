@@ -1,8 +1,8 @@
 {
- "version": "5.39.0",
- "notes": "Loop: Precompose all (everything except the audio and the empty intro) + Duplicate to last beat",
+ "version": "5.39.1",
+ "notes": "Precompose all: only what is after the first beat",
  "files": {
-  "changelog.json": "596a2ca4938e97c43f50935a833000ae3d909fc2",
+  "changelog.json": "4708534fb0b874eb79106c1a6f874c93a7a3b2d3",
   "index.html": "e4fff66f4f379d72ece80f89f7f35206d56078ce",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -27,9 +27,9 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "2cbdfa3bf684ed946604198938f0cd41130b636c",
+  "js/main.js": "bfbcec0efc9215c77e532cf927ec155d6ba88a86",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "d1fcb8c21bc90670d582dfce98b0a8008adb66c0"
+  "jsx/host.jsx": "2ffa109d6146957a94c85c50f4011963713f2a6d"
  }
 }

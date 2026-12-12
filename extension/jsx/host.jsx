@@ -1297,24 +1297,22 @@ function cp_loopPrecomp(enc) {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var i, l, P = cp_dec(enc) || {};
     for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-pc") return cp_err("Already precomposed: “" + c.layer(i).name + "”. Ctrl+Z to undo it.");
-    var clips = [];
-    for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i));
-    clips.sort(function (a, b) { return a.inPoint - b.inPoint; });
-    /* l'intro : les clips du début sur lesquels il n'y a rien */
-    var skip = [], k;
-    for (k = 0; k < clips.length; k++) { if (cp_hasStuff(c, clips[k])) break; skip.push(clips[k]); }
-    if (skip.length === clips.length) skip = []; /* rien nulle part : on garde tout */
-    var idx = [], t0 = c.duration, t1 = 0;
+    /* le premier beat : beats du panneau + marqueurs de l'audio / de la compo */
+    var beats = (P.beats || []).slice(), mk = null, k, fd = c.frameDuration;
+    for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { mk = c.layer(i).marker; break; }
+    if (mk) for (i = 1; i <= mk.numKeys; i++) beats.push(mk.keyTime(i));
+    try { mk = c.markerProperty; for (i = 1; i <= mk.numKeys; i++) beats.push(mk.keyTime(i)); } catch (e0) { }
+    if (!beats.length) return cp_err("No beats: mark them first (step 2).");
+    var b0 = beats[0]; for (k = 1; k < beats.length; k++) b0 = Math.min(b0, beats[k]);
+    var idx = [], t0 = c.duration, t1 = 0, skipped = 0;
     for (i = 1; i <= c.numLayers; i++) {
         l = c.layer(i);
         if (cp_isAudio(l)) continue;
-        var sk = false; for (k = 0; k < skip.length; k++) if (skip[k] === l) sk = true;
-        if (sk) continue;
+        if (l.outPoint <= b0 + fd) { skipped++; continue; } /* tout ce qui est avant le premier beat reste dehors */
         idx.push(i); t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint);
     }
-    if (!idx.length) return cp_err("Nothing to precompose.");
-    /* les finitions qui commencent sur l'intro : la précompo démarre après l'intro */
-    if (skip.length) { var e0 = 0; for (k = 0; k < skip.length; k++) e0 = Math.max(e0, skip[k].outPoint); t0 = Math.max(t0, Math.min(e0, t1)); }
+    if (!idx.length) return cp_err("Nothing after the first beat.");
+    t0 = Math.max(t0, b0);
     app.beginUndoGroup("Carlly - Pris: precompose");
     try {
         var nm = P.name || (c.name + " · base");
@@ -1323,7 +1321,7 @@ function cp_loopPrecomp(enc) {
         if (L) { L.name = "base"; L.comment = CP_TAG + "-pc"; L.inPoint = t0; L.outPoint = t1; L.label = 11; }
     } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
-    return cp_s({ ok: true, n: idx.length, skipped: skip.length, t0: t0, t1: t1 });
+    return cp_s({ ok: true, n: idx.length, skipped: skipped, t0: t0, t1: t1, b0: b0 });
 }
 function cp_loopDup(enc) {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.39.1",
+  "notes": "Precompose all: only what is after the first beat",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.39.0",
   "notes": "Loop: Precompose all (everything except the audio and the empty intro) + Duplicate to last beat",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.8.0",
   "notes": "Finishing: Coloring and Panning folders, cards with preview, applied in 1 click",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.7.0",
-  "notes": "Finishing: Coloring, Panning (one adjustment layer), Watermark soon",
   "date": "2026-12-12"
  }
 ]
