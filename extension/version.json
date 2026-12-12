@@ -1,6 +1,6 @@
 {
- "version": "5.19.0",
- "notes": "WM : fondu lent entr\u00e9e (4), fondu lent sortie (5), machine \u00e0 \u00e9crire (6)",
+ "version": "5.20.0",
+ "notes": "WM : scale bounce (7), position bounce droite (8) et gauche (9)",
  "files": {
   "index.html": "e347c4f67346b2acf87f04e467499f50b769555c",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -27,7 +27,7 @@
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "8afe26da5eeec92ae065699291b4c55df33f71e6",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
-  "js/wmanim.js": "978bf92e1bcd97c1cab7403125299f158afd8977",
+  "js/wmanim.js": "2f7e31e64cf304190c24e3fb56f581cb16055b9e",
   "jsx/host.jsx": "9cc1dc3d1e0fc4e3c8a89c2e754c3cec009c8abe"
  }
 }
