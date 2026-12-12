@@ -650,3 +650,8 @@ body.swirl .tag{color:#E9DCE3}
 
 /* v5.10 : nom complet quand il n'y a pas d'aperçu */
 .thumb .tname{display:block;padding:0 10px;font-size:12px;font-weight:700;letter-spacing:0;line-height:1.2;text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+/* v5.10.2 : onglets sans sous-titre, centrés */
+.modes{grid-template-columns:1fr 1fr}
+.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px 10px}
+.mode .mi{grid-row:auto}
+.mode small{display:none}
