@@ -716,3 +716,6 @@ body.tab-files{padding-bottom:20px}
 
 /* v5.21 : logo */
 .brand .logo{height:88px;width:auto;display:block;margin:-6px 0 -4px -6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+/* v5.21.2 : fond plus clair */
+.sc-swirl::after{background:linear-gradient(180deg,rgba(8,12,10,.10),rgba(8,12,10,.04) 40%,rgba(8,12,10,.16))}
+.fhint{color:#2A1C25;text-shadow:0 0 8px rgba(255,255,255,.6)}
