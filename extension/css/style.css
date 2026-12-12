@@ -615,26 +615,17 @@ body.meadow{background:#86BD73}
 .lkf button{border:none;background:none;color:var(--pink);font-family:inherit;font-size:10.5px;padding:0}
 .lkb{flex:0 1 46%;min-width:110px}
 
-/* v5.5 : fond marbré rose & vert, thème clair, textes foncés (tous les onglets) */
-.sc-swirl{background:#F4C9DC url(../img/swirl.jpg) center/cover no-repeat;opacity:1}
+/* v5.6 : fond marbré rose & vert, interface foncée */
+.sc-swirl{background:#2A1C25 url(../img/swirl.jpg) center/cover no-repeat;opacity:1}
+.sc-swirl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,10,.42),rgba(8,12,10,.30) 40%,rgba(8,12,10,.48))}
 body.swirl .sc-velo{opacity:0}
-body.swirl{
-  --bg:#FFF7FB; --card:rgba(255,255,255,.78); --card2:rgba(255,255,255,.62); --elev:#F3E4EC; --line:rgba(70,30,55,.10); --line2:rgba(70,30,55,.17);
-  --ink:#2A1C25; --ink2:#5B4553; --ink3:#8B7382;
-  --sage:#5FAE74; --sage-d:#3F8F57; --sage-bg:rgba(95,174,116,.14); --sage-glow:rgba(95,174,116,.3);
-  --pink:#F0559F; --pink-d:#D93D89; --pink-bg:rgba(240,85,159,.12); --pink-glow:rgba(240,85,159,.3);
-  background:#F4C9DC;color:var(--ink)}
-body.swirl .step,body.swirl .mode,body.swirl .pill{background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.9);box-shadow:0 8px 26px -16px rgba(120,40,80,.45)}
-body.swirl .step.open{background:rgba(255,255,255,.84)}
-body.swirl .step.active{border-color:var(--pink);box-shadow:0 0 0 1px rgba(240,85,159,.35) inset,0 10px 30px -14px var(--pink-glow)}
-body.swirl .mode.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset,0 6px 20px -10px var(--pink-glow)}
-body.swirl h1,body.swirl .tag,body.swirl .foot,body.swirl .st p,body.swirl .mode small,body.swirl .hint{color:var(--ink2);text-shadow:none}
-body.swirl h1{color:var(--ink)}
-body.swirl h1 em{color:var(--pink)}
-body.swirl .dock{background:linear-gradient(180deg,rgba(255,240,247,0) 0,rgba(255,240,247,.9) 22px)}
-body.swirl .stages .sg{background:rgba(255,255,255,.8);color:var(--ink2)}
-body.swirl .orb span{background:#fff}
-body.swirl .done,body.swirl .done *{color:var(--ink)}
-body.swirl .toast{background:#2A1C25;color:#fff}
-body.swirl .done{background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 30px -16px rgba(120,40,80,.45)}
-body.swirl .done button{background:#fff;border-color:var(--line2)}
+body.swirl{background:#1A1418}
+body.swirl .step,body.swirl .mode,body.swirl .pill,body.swirl .done{background:rgba(12,16,14,.80);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(255,255,255,.10);box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
+body.swirl .step.open{background:rgba(12,16,14,.86)}
+body.swirl .step.active{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,143,200,.3) inset,0 10px 34px -12px var(--pink-glow)}
+body.swirl .mode.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset,0 6px 22px -8px var(--pink-glow)}
+body.swirl h1,body.swirl .tag{text-shadow:0 1px 10px rgba(0,0,0,.55)}
+body.swirl .dock{background:linear-gradient(180deg,rgba(12,16,14,0) 0,rgba(12,16,14,.88) 22px)}
+body.swirl .stages .sg{background:rgba(12,16,14,.8)}
+body.swirl .foot{color:var(--ink2)}
+body.swirl .tag{color:#E9DCE3}
