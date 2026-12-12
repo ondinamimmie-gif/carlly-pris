@@ -402,7 +402,7 @@
       '<div class="zrow"><span class="al">Zoom</span><label class="off-in"><input type="number" min="105" max="250" value="' + z.size + '">%</label>' + seg('curve', [['douce', 'Doux'], ['normale', 'Normal'], ['seche', 'Sec']]) + '</div>' +
       '<div class="zrow"><span class="al">Centré</span>' + seg('center', [['auto', '✦ Sur la personne'], ['mid', 'Milieu']]) + '</div>' +
       (z.center === 'auto' ? '<div class="zrow"><span class="al">Vers le centre</span>' + seg('pull', [[0, 'Non'], [30, 'Un peu'], [60, 'Moyen'], [100, 'À fond']]) + '</div>' +
-        '<div class="zrow"><span class="al">Tes effets</span>' + seg('fx', [['oui', '✦ Centrés sur le visage'], ['non', 'Au milieu']]) + '</div>' : '') +
+        '' : '') +
       '<div class="stx zx">Zoom avant · arrière · avant… le pic de vitesse pile sur le beat</div></div>';
     d.querySelector('.thumb').onclick = function () { z.on = !z.on; store('zoom', z); renderZoom(); };
     d.querySelector('input').onchange = function (e) { z.size = Math.max(105, Math.min(250, +e.target.value || 125)); store('zoom', z); renderZoom(); };
@@ -718,7 +718,7 @@
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
       return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom, solids: sol };
     });
-    return { style: style, clips: clips, fxFollow: S.z.on && S.z.center === 'auto' && S.z.fx !== 'non' };
+    return { style: style, clips: clips, fxFollow: false };
   }
   function summary(plan) {
     var parts = [];
