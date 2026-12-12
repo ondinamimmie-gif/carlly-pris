@@ -1,6 +1,6 @@
 {
- "version": "5.10.2",
- "notes": "Onglets centr\u00e9s sans sous-titre",
+ "version": "5.10.3",
+ "notes": "Finitions : ic\u00f4nes retir\u00e9es",
  "files": {
   "index.html": "4c5e287b91633f8721c6d69001e3d0eb757c9c88",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -17,7 +17,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "8c1e277191eb226ba2aba9b9885d541086c47e6f",
+  "css/style.css": "936a223decf9ab2acef67eeb844e9d4e1c1064db",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",

@@ -655,3 +655,4 @@ body.swirl .tag{color:#E9DCE3}
 .mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px 10px}
 .mode .mi{grid-row:auto}
 .mode small{display:none}
+#finish .fsh .fi{display:none}
