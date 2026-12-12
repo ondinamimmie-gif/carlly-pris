@@ -1,9 +1,9 @@
 {
- "version": "5.25.0",
- "notes": "Bouton \u00ab Update auto \u00bb : les nouveaut\u00e9s de chaque mise \u00e0 jour",
+ "version": "5.26.0",
+ "notes": "Fond de la compo en rose (ou vert) en 1 clic",
  "files": {
-  "changelog.json": "aa3185d3a269c1f7a9a9566d47dd0f0d139523ec",
-  "index.html": "564fc1ada39f51b77d887056f47460ec7e7be0aa",
+  "changelog.json": "f6353d3fdc2c0a45d1e9e18e19d62c342bf626f5",
+  "index.html": "8a649e89b032c9d25751542351123f1c5754cf68",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -21,15 +21,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "f0c4b309e6c7832d4980a27cd8f006f12f2d08af",
+  "css/style.css": "7f7bcd3d362f0d5cdd4d9e7336102e3fc52c5c30",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "b8c7eb3504fcbd6c1f3dab46229fb4c281c6da37",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9a498957fcf2f9e8a87596fb6d4c5d989482b6c1",
-  "js/main.js": "07ea574f6dec94d98b180b89a731f9f69c17cd76",
+  "js/main.js": "91e275c4a0c32de4e7cc58306d9069b9080adcb5",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
   "js/wmanim.js": "2f7e31e64cf304190c24e3fb56f581cb16055b9e",
-  "jsx/host.jsx": "9cc1dc3d1e0fc4e3c8a89c2e754c3cec009c8abe"
+  "jsx/host.jsx": "de22c8bef558b41b65d1dbfb68799fb823a85b54"
  }
 }

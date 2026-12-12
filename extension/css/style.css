@@ -742,3 +742,10 @@ body.tab-files{padding-bottom:20px}
 .nv em{font-style:normal;font-size:8.5px;font-weight:700;background:var(--pink);color:#3A0D24;padding:1px 6px;border-radius:5px}
 .nn{font-size:11px;color:var(--ink2);margin-top:3px;line-height:1.35}
 .nfoot{margin-top:9px;display:flex;justify-content:center}
+
+/* v5.26 : fond de compo */
+.cbg{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:10.5px;color:var(--ink3)}
+.cbg span{flex:1}
+.cbg button{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;transition:.15s}
+.cbg button:hover{transform:scale(1.12);border-color:#fff}
+.sw-p{background:#FFC4DE}.sw-g{background:#D7FFC1}.sw-n{background:#000}

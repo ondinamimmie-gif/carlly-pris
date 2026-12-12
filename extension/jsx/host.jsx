@@ -1081,6 +1081,16 @@ function cp_wmAnim(enc) {
     return cp_s({ ok: true });
 }
 
+/* ---------- couleur de fond de la compo ouverte ---------- */
+function cp_compBg(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), h = P.hex;
+    app.beginUndoGroup("Carlly - Pris : fond de compo");
+    c.bgColor = [parseInt(h.substr(0, 2), 16) / 255, parseInt(h.substr(2, 2), 16) / 255, parseInt(h.substr(4, 2), 16) / 255];
+    app.endUndoGroup();
+    return cp_s({ ok: true, comp: c.name });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

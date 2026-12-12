@@ -83,6 +83,7 @@
     cp_ovlSet: function () { return { ok: true }; },
     cp_wmSet: function () { return { ok: true, installed: true }; },
     cp_wmAnim: function () { return { ok: true }; },
+    cp_compBg: function () { return { ok: true, comp: 'Comp 1' }; },
     cp_export: function () { return { ok: true }; }, cp_takeBack: function () { return { ok: true, count: 8 }; },
     cp_pickFile: function () { return { ok: true, path: 'D:/grade.ffx', name: 'grade pink' }; },
     cp_graphApply: function () { return { ok: true, segments: 2 }; }, cp_graphRead: function () { return { ok: true, x1: 0.85, y1: 0, x2: 0.15, y2: 1 }; }
@@ -935,6 +936,12 @@
     if (busy) return setTimeout(function () { whenIdle(fn); }, 5000);
     fn();
   }
+  document.querySelectorAll('.cbg [data-bg]').forEach(function (b) {
+    b.onclick = function () {
+      var hx = b.getAttribute('data-bg');
+      jsx('cp_compBg', { hex: hx }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('✦ Fond de « ' + (r.comp || 'la compo') + ' » en ' + (hx === 'FFC4DE' ? 'rose' : hx === 'D7FFC1' ? 'vert' : 'noir')); });
+    };
+  });
   $('ver').onclick = function () { checkUpdate(true); };
   /* ---- Nouveautés ---- */
   function readChangelog() {

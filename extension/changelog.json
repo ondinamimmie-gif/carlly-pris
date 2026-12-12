@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.26.0",
+  "notes": "Fond de la compo en rose (ou vert) en 1 clic",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.25.0",
   "notes": "Bouton « Update auto » : les nouveautés de chaque mise à jour",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.0.0",
   "notes": "Nouvel onglet Slides : chaque clip entre et sort en glissant sur ses beats",
-  "date": "2026-12-11"
- },
- {
-  "version": "3.7.1",
-  "notes": "Courbe des Graphs fluide et malléable",
   "date": "2026-12-11"
  }
 ]
