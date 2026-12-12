@@ -764,6 +764,7 @@ function cp_apply(enc) {
                 var lprops = [];
                 if (x.layerProps) for (j = 0; j < x.layerProps.length; j++) { var lp = L.property("ADBE Transform Group").property(x.layerProps[j]); if (lp) { cp_clearKeys(lp, L.inPoint - fd, L.outPoint + fd); lprops.push(lp); } }
                 var start = x.t;
+                if (x.mode === 'adjust' && /twix/i.test(x.name || '')) x.mode = 'clip';
                 if (x.mode === 'adjust') {
                     var endT = Math.max(start + 2 * fd, T1);
                     dest = cp_adj(c, "\u2726 " + x.name + " \u00b7 " + (x.beatNo < 10 ? "0" : "") + x.beatNo, L, start, Math.min(endT, L.outPoint), 13, (P.fxFollow && faceName) ? faceName : null);

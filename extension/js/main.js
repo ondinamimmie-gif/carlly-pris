@@ -215,7 +215,22 @@
   var HUES = [['#D7FFC1', '#8CD86A'], ['#FFC4DE', '#C2668F'], ['#D7FFC1', '#FFC4DE'], ['#FFC4DE', '#8CD86A'], ['#B6E89B', '#1E3A2A'], ['#F7A8CB', '#2A1520']];
   var ZOOM = { name: 'Zoom velocity', path: '__zoom__', zoom: true };
   var ZINF = { douce: 70, normale: 85, seche: 95 };
-  function cfg(p) { if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false }; var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
+  /* Twixtor = toujours sur le clip lui-même (jamais sur un calque d'effet) : par le nom, ou parce que le .ffx contient Twixtor */
+  var TWX = {};
+  function isTwix(p) {
+    if (/twix/i.test(p.name)) return true;
+    if (TWX[p.path] !== undefined) return TWX[p.path];
+    var t = false;
+    try { if (cep && window.cep && window.cep.fs) { var r = window.cep.fs.readFile(p.path, window.cep.encoding.Base64); if (!r.err) t = /twixtor/i.test(atob(r.data)); } } catch (e) { }
+    return (TWX[p.path] = t);
+  }
+  function cfg(p) {
+    if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false };
+    var tw = isTwix(p), c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: tw ? 'clip' : 'adjust', offset: 0 });
+    if (tw) { c.mode = 'clip'; c.twix = true; }
+    if (c.stretch === undefined) c.stretch = tw;
+    return c;
+  }
   function enabled() { return S.presets.filter(function (p) { return cfg(p).on; }); }
   function initials(n) { return n.replace(/[^a-z0-9 ]/gi, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
 
@@ -292,11 +307,11 @@
       d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
         (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
         '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span>' + pvBtn(p, c) + '</div>' +
-        '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="One adjustment layer per beat">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
+        '<div class="cbody"><div class="cname">' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + (c.twix ? ' dis' : '') + '" title="' + (c.twix ? 'Twixtor always goes on the clip itself' : 'One adjustment layer per beat') + '">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats: 1st key on the beat, the middle one in the center, the last on the next beat">↔</button>' +
         '</div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store('pcfg', S.pcfg); renderCards(); renderGrids(); };
-      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
+      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { if (c.twix && b.getAttribute('data-m') === 'adjust') return toast('Twixtor always goes on the clip itself, not on an adjustment layer.'); c.mode = b.getAttribute('data-m'); store('pcfg', S.pcfg); renderCards(); renderGrids(); autoPreviews(); }; });
       d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store('pcfg', S.pcfg); renderCards(); autoPreviews(); };
 
       box.appendChild(d);
