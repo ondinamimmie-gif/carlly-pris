@@ -1,6 +1,6 @@
 {
- "version": "5.15.1",
- "notes": "SCP : les aper\u00e7us s'affichent enfin (carte \u00e9cras\u00e9e)",
+ "version": "5.15.2",
+ "notes": "Files : nouveaux fichiers d\u00e9tect\u00e9s et aper\u00e7us faits tout seuls",
  "files": {
   "index.html": "28bf15985faaef06cbbcb82a8d1c051bb2a9d322",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -22,7 +22,7 @@
   "css/style.css": "046d7961c3f2712c18e89b552d3eb0acce19f58a",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
-  "js/files.js": "e75e580ecba1d936c19678657825dd409881664d",
+  "js/files.js": "b8c7eb3504fcbd6c1f3dab46229fb4c281c6da37",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
   "js/main.js": "b4798f84164e0678e1d0359457fbacb9b710718a",

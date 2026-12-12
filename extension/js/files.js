@@ -204,7 +204,19 @@
     pump();
   }
   KINDS.forEach(function (K) { refresh(K[0]); });
-  setInterval(function () { if (!document.body.classList.contains('tab-files')) return; var ch = false; KINDS.forEach(function (K) { if (refresh(K[0])) ch = true; }); if (ch) render(); }, 4000);
+  /* surveille les dossiers : un nouveau fichier = son aperçu se fait tout seul, même si l'onglet n'est pas ouvert */
+  function queueMissing() {
+    lists.scp.forEach(function (p) { if (!scpPrev[p.path] && scpQueue.indexOf(p) < 0) scpQueue.push(p); });
+    lists.audio.concat(lists.sfx).forEach(function (p) { if (!waves[p.path] && queue.indexOf(p) < 0) queue.push(p); });
+    scpPump(); pump();
+  }
+  setInterval(function () {
+    var ch = false; KINDS.forEach(function (K) { if (refresh(K[0])) ch = true; });
+    var failed = false; for (var k in scpPrev) if (scpPrev[k] && !scpPrev[k].n && Date.now() - (scpPrev[k].at || 0) > 30000) failed = true;
+    if (failed) retryFailed();
+    if (!ch && !failed) return;
+    if (document.body.classList.contains('tab-files')) render(); else queueMissing();
+  }, 3000);
   function retryFailed() { var ch = false; for (var k in scpPrev) if (scpPrev[k] && !scpPrev[k].n && Date.now() - (scpPrev[k].at || 0) > 30000) { delete scpPrev[k]; ch = true; } if (ch) A.store('scpPrev', scpPrev); }
   window.CPFiles = { show: function () { retryFailed(); KINDS.forEach(function (K) { refresh(K[0]); }); render(); } };
 })();
