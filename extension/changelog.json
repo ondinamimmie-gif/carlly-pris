@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.39.0",
+  "notes": "Loop: Precompose all (everything except the audio and the empty intro) + Duplicate to last beat",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.38.0",
   "notes": "Finishing: new Loop section (your folder, 1 click = on the whole comp)",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.7.0",
   "notes": "Finishing: Coloring, Panning (one adjustment layer), Watermark soon",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.6.0",
-  "notes": "Dark interface on the swirl background",
   "date": "2026-12-12"
  }
 ]

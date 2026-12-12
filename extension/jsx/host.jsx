@@ -1278,3 +1278,75 @@ function cp_graphRead() {
     return cp_s({ ok: true, x1: x1, y1: y1, x2: x2, y2: y2 });
 }
 function spatialIdx(d, dim) { return dim === 0 ? 0 : d; }
+
+
+/* ---------- Loop : précompose tout sauf l'audio (et sauf l'intro vide), puis duplique la précompo au dernier beat ---------- */
+function cp_hasStuff(c, L) {
+    var fd = c.frameDuration, i, l, j, tr;
+    try { if (L.property("ADBE Effect Parade").numProperties > 0) return true; } catch (e) { }
+    try { tr = L.property("ADBE Transform Group"); for (j = 1; j <= tr.numProperties; j++) if (tr.property(j).numKeys > 0 || tr.property(j).expressionEnabled) return true; } catch (e2) { }
+    try { if (L.parent) return true; } catch (e3) { }
+    for (i = 1; i <= c.numLayers; i++) {
+        l = c.layer(i); if (l === L || cp_isAudio(l) || cp_isClip(l)) continue;
+        if (l.comment === CP_TAG + "-fin" || l.comment === CP_TAG + "-ovl" || l.comment === CP_TAG + "-wm") continue; /* les finitions couvrent tout : ça ne compte pas */
+        if (Math.min(l.outPoint, L.outPoint) - Math.max(l.inPoint, L.inPoint) > fd) return true;
+    }
+    return false;
+}
+function cp_loopPrecomp(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var i, l, P = cp_dec(enc) || {};
+    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-pc") return cp_err("Already precomposed: “" + c.layer(i).name + "”. Ctrl+Z to undo it.");
+    var clips = [];
+    for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i));
+    clips.sort(function (a, b) { return a.inPoint - b.inPoint; });
+    /* l'intro : les clips du début sur lesquels il n'y a rien */
+    var skip = [], k;
+    for (k = 0; k < clips.length; k++) { if (cp_hasStuff(c, clips[k])) break; skip.push(clips[k]); }
+    if (skip.length === clips.length) skip = []; /* rien nulle part : on garde tout */
+    var idx = [], t0 = c.duration, t1 = 0;
+    for (i = 1; i <= c.numLayers; i++) {
+        l = c.layer(i);
+        if (cp_isAudio(l)) continue;
+        var sk = false; for (k = 0; k < skip.length; k++) if (skip[k] === l) sk = true;
+        if (sk) continue;
+        idx.push(i); t0 = Math.min(t0, l.inPoint); t1 = Math.max(t1, l.outPoint);
+    }
+    if (!idx.length) return cp_err("Nothing to precompose.");
+    /* les finitions qui commencent sur l'intro : la précompo démarre après l'intro */
+    if (skip.length) { var e0 = 0; for (k = 0; k < skip.length; k++) e0 = Math.max(e0, skip[k].outPoint); t0 = Math.max(t0, Math.min(e0, t1)); }
+    app.beginUndoGroup("Carlly - Pris: precompose");
+    try {
+        var nm = P.name || (c.name + " · base");
+        var pc = c.layers.precompose(idx, nm, true), L = null;
+        for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (l.source === pc) { L = l; break; } }
+        if (L) { L.name = "base"; L.comment = CP_TAG + "-pc"; L.inPoint = t0; L.outPoint = t1; L.label = 11; }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, n: idx.length, skipped: skip.length, t0: t0, t1: t1 });
+}
+function cp_loopDup(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P = cp_dec(enc) || {}, i, l, B = null, fd = c.frameDuration;
+    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-pc") { B = c.layer(i); break; }
+    if (!B) return cp_err("Precompose first (button on the left).");
+    /* les beats : ceux du panneau + les marqueurs de l'audio / de la compo */
+    var beats = (P.beats || []).slice(), mk = null;
+    for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { mk = c.layer(i).marker; break; }
+    if (mk) for (i = 1; i <= mk.numKeys; i++) beats.push(mk.keyTime(i));
+    try { mk = c.markerProperty; for (i = 1; i <= mk.numKeys; i++) beats.push(mk.keyTime(i)); } catch (e0) { }
+    var last = -1;
+    for (i = 0; i < beats.length; i++) if (beats[i] > B.inPoint + fd && beats[i] < B.outPoint - fd && beats[i] > last) last = beats[i];
+    if (last < 0) return cp_err("No beat inside the precomp.");
+    app.beginUndoGroup("Carlly - Pris: duplicate");
+    try {
+        for (i = c.numLayers; i >= 1; i--) if (c.layer(i).comment === CP_TAG + "-pcdup") c.layer(i).remove();
+        var len = B.outPoint - B.inPoint, D = B.duplicate();
+        D.startTime = B.startTime + (last - B.inPoint);
+        D.inPoint = last; D.outPoint = Math.min(c.duration, last + len);
+        D.name = "copy"; D.comment = CP_TAG + "-pcdup"; D.label = 1;
+        D.moveBefore(B);
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, at: last });
+}

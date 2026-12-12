@@ -82,6 +82,8 @@
     cp_finish: function () { return { ok: true, done: ['coloring'] }; },
     cp_finSet: function () { return { ok: true }; },
     cp_ovlSet: function () { return { ok: true }; },
+    cp_loopPrecomp: function () { return { ok: true, n: 7, skipped: 1 }; },
+    cp_loopDup: function () { return { ok: true, at: 8.55 }; },
     cp_wmSet: function () { return { ok: true, installed: true }; },
     cp_wmAnim: function () { return { ok: true }; },
     cp_compBg: function () { return { ok: true, comp: 'Comp 1' }; },
@@ -894,6 +896,7 @@
         h += '</div>';
       }
       if (k === 'wm') h += wmAnimHTML();
+      if (k === 'loop') h += '<div class="lpbtns"><button class="chip" id="lp-pc" title="Everything except the audio (and the empty intro clip) goes into one precomp">▣ Precompose all</button><button class="chip" id="lp-dup" title="Duplicates the precomp and starts the copy on the last beat">⧉ Duplicate to last beat</button></div>';
       h += '</div>';
     });
     h += '<p class="hint" style="margin:8px 0 0">Tap a preset: it is applied right away on <b>a single adjustment layer</b> “✦ Finishing”, from the start to the end of your clips. Tap it again to remove it. An overlay goes on top of everything, for the whole length, with your Deep Glow + Drop Shadow preset.</p>';
@@ -904,6 +907,20 @@
         jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; S.finDir[k] = r.folder; store('finDir', S.finDir); finScan(k); renderFinish(); autoPreviews(); });
       };
     });
+    if ($('lp-pc')) $('lp-pc').onclick = function () {
+      var b = this; b.classList.add('busy');
+      jsx('cp_loopPrecomp', {}).then(function (r) {
+        b.classList.remove('busy'); if (!r.ok) return toast(r.err, true);
+        toast('▣ ' + r.n + ' layer(s) precomposed into “base”' + (r.skipped ? ' · intro left out (' + r.skipped + ' clip)' : ''));
+      });
+    };
+    if ($('lp-dup')) $('lp-dup').onclick = function () {
+      var b = this; b.classList.add('busy');
+      jsx('cp_loopDup', { beats: S.beats }).then(function (r) {
+        b.classList.remove('busy'); if (!r.ok) return toast(r.err, true);
+        toast('⧉ “copy” starts on the last beat (' + (+r.at).toFixed(2) + ' s)');
+      });
+    };
     document.querySelectorAll('#finish .wmacard').forEach(function (cd) {
       cd.onclick = function () {
         var id = cd.getAttribute('data-wa'); S.fin.wmAnim = S.fin.wmAnim === id ? '' : id; store('fin2', S.fin);

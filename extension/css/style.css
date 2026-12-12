@@ -774,3 +774,4 @@ body.tab-files{padding-bottom:20px}
 body:not(.tab-soft) .fsec-wm,body:not(.tab-soft) .only-soft{display:none}
 body.tab-soft .no-soft{display:none}
 body:not(.tab-soft) .only-soft-step{display:none}
+.lpbtns{display:flex;gap:8px;margin-top:8px}.lpbtns .chip{flex:1;justify-content:center}.lpbtns .chip.busy{opacity:.5;pointer-events:none}
