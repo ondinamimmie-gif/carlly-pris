@@ -593,11 +593,12 @@
     return h + '</div>';
   }
   (function loop() {
-    var t = (performance.now() / 1000) % 2.4, fd = 1 / 30;
+    var now = performance.now() / 1000, fd = 1 / 30;
     document.querySelectorAll('.wma').forEach(function (el) {
       var a = WMA.filter(function (x) { return x.id === el.getAttribute('data-wa'); })[0]; if (!a) return;
-      el.querySelectorAll('.wl').forEach(function (l) {
-        var amt = a.amount(a.free ? performance.now() / 1000 : t, +l.getAttribute('data-i'), fd) / 100, v;
+      var per = a.period || 2.4, t = a.free ? now : now % per, ls = el.querySelectorAll('.wl'), tot = ls.length;
+      ls.forEach(function (l) {
+        var amt = a.amount(t, +l.getAttribute('data-i'), fd, tot, per - 0.3) / 100, v;
         if (a.prop === 'scale') { v = 1 + (a.val[0] / 100 - 1) * amt; l.style.transform = 'scale(' + v.toFixed(3) + ')'; }
         else if (a.prop === 'opacity') l.style.opacity = (1 + (a.val[0] / 100 - 1) * amt).toFixed(3);
         else if (a.prop === 'position') l.style.transform = 'translate(' + (a.val[0] * amt * 0.25).toFixed(1) + 'px,' + (a.val[1] * amt * 0.25).toFixed(1) + 'px)';
