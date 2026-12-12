@@ -1298,7 +1298,6 @@ function cp_hasStuff(c, L) {
 function cp_loopPrecomp(enc) {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var i, l, P = cp_dec(enc) || {};
-    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).comment === CP_TAG + "-pc") return cp_err("Already precomposed: “" + c.layer(i).name + "”. Ctrl+Z to undo it.");
     /* le premier beat : beats du panneau + marqueurs de l'audio / de la compo */
     var beats = (P.beats || []).slice(), mk = null, k, fd = c.frameDuration;
     for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { mk = c.layer(i).marker; break; }

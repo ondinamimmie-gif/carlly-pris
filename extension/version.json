@@ -1,8 +1,8 @@
 {
- "version": "5.39.4",
- "notes": "The base and copy precomps now count as clips: effects use the comp beats from step 2",
+ "version": "5.39.5",
+ "notes": "Precompose all works again even if you already precomposed",
  "files": {
-  "changelog.json": "2fcf846430994bda84aa7b96ef889ff4b621dbe7",
+  "changelog.json": "d007b8afc0eb040f868e41e8827083e86d8f4ae9",
   "index.html": "e4fff66f4f379d72ece80f89f7f35206d56078ce",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -30,6 +30,6 @@
   "js/main.js": "bfbcec0efc9215c77e532cf927ec155d6ba88a86",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "aee1637fcc33ccfb6b20b749be3cea72570da9b6"
+  "jsx/host.jsx": "9d2f32d560152910116a33b89068e49ddc847ab5"
  }
 }

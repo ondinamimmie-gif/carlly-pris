@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.39.5",
+  "notes": "Precompose all works again even if you already precomposed",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.39.4",
   "notes": "The base and copy precomps now count as clips: effects use the comp beats from step 2",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.10.2",
   "notes": "Centered tabs without subtitle",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.10.1",
-  "notes": "Zoom: “Your effects” row removed",
   "date": "2026-12-12"
  }
 ]
