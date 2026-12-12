@@ -6,9 +6,9 @@ text{font-family:P;font-size:96px}
 </style></head><body>
 <svg id="s" width="580" height="260" viewBox="-10 -10 580 260" xmlns="http://www.w3.org/2000/svg">
 <defs>
-  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3D6"/><stop offset=".45" stop-color="#FF6FB0"/><stop offset="1" stop-color="#E83E8C"/></linearGradient>
-  <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9F2D3"/><stop offset=".45" stop-color="#7FD69A"/><stop offset="1" stop-color="#3FAE66"/></linearGradient>
-  <linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#5FC47E"/><stop offset=".5" stop-color="#F4C9DC"/><stop offset="1" stop-color="#FF6FB0"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6F1"/><stop offset=".45" stop-color="#FFC4DE"/><stop offset="1" stop-color="#F29BC3"/></linearGradient>
+  <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1FFE8"/><stop offset=".45" stop-color="#D7FFC1"/><stop offset="1" stop-color="#A9E58A"/></linearGradient>
+  <linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#B6E89B"/><stop offset=".5" stop-color="#FFF4F8"/><stop offset="1" stop-color="#F7A8CB"/></linearGradient>
   <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#5A1E3E" flood-opacity=".35"/></filter>
   <filter id="ring" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="glow" x="-15%" y="-25%" width="130%" height="160%">
@@ -28,9 +28,9 @@ text{font-family:P;font-size:96px}
 <g id="W"></g>
 </g>
 <!-- étincelles -->
-<g fill="#5FC47E"><path transform="translate(470,40)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/>
+<g fill="#B6E89B"><path transform="translate(470,40)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/>
 <path transform="translate(505,72) scale(.5)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/></g>
-<g fill="#FF6FB0"><path transform="translate(40,190) scale(.8)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/></g>
+<g fill="#F7A8CB"><path transform="translate(40,190) scale(.8)" d="M0,-20 C2,-4 4,-2 20,0 C4,2 2,4 0,20 C-2,4 -4,2 -20,0 C-4,-2 -2,-4 0,-20Z"/></g>
 </svg>
 <script>
 function word(txt,x,y,fill,dark,rim,id){
@@ -44,7 +44,7 @@ function word(txt,x,y,fill,dark,rim,id){
 }
 document.fonts.load('96px P').then(function(){
   var W=document.getElementById('W');
-  W.innerHTML=word('Carlly',40,112,'gg','#2A7F4A','#2A7F4A','a')+word('Pris',250,196,'gp','#B8226A','#B8226A','b');
+  W.innerHTML=word('Carlly',40,112,'gg','#5E9E45','#5E9E45','a')+word('Pris',250,196,'gp','#C2668F','#C2668F','b');
   // reflets
   W.innerHTML+='<g fill="#fff" opacity=".85" filter="url(#soft)"><ellipse cx="92" cy="58" rx="9" ry="4" transform="rotate(-30 92 58)"/><ellipse cx="300" cy="140" rx="8" ry="3.5" transform="rotate(-30 300 140)"/><ellipse cx="205" cy="62" rx="5" ry="2.5" transform="rotate(-25 205 62)"/></g>';
   document.title='ok';

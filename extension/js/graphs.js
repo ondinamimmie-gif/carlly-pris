@@ -23,9 +23,9 @@ window.CPGraphs = (function () {
     for (var i = 0; i <= 4; i++) s += '<line class="grid" x1="' + px(i / 4) + '" y1="8" x2="' + px(i / 4) + '" y2="222"/>';
     for (var j = -2; j <= 6; j++) { var v = j / 4; if (py(v) > 6 && py(v) < 224) s += '<line class="grid" x1="' + X0 + '" y1="' + py(v) + '" x2="' + (X0 + XW) + '" y2="' + py(v) + '"/>'; }
     s += '<rect class="box" x="' + X0 + '" y="' + Y1 + '" width="' + XW + '" height="' + U + '"/>';
-    s += '<line id="ga0" class="arm" stroke="#2E7A47"/><line id="ga1" class="arm" stroke="#C8357F"/><path id="gc" class="curve"/>';
+    s += '<line id="ga0" class="arm" stroke="#5E9E45"/><line id="ga1" class="arm" stroke="#C2668F"/><path id="gc" class="curve"/>';
     s += '<circle id="gz0" class="hz" r="18" fill="transparent"/><circle id="gz1" class="hz" r="18" fill="transparent"/>';
-    s += '<circle id="gh0" class="h" fill="#3F9A5C" r="8"/><circle id="gh1" class="h" fill="#E0479A" r="8"/>';
+    s += '<circle id="gh0" class="h" fill="#8CD86A" r="8"/><circle id="gh1" class="h" fill="#E98AB6" r="8"/>';
     $('gsvg').innerHTML = s;
     el = { a0: $('ga0'), a1: $('ga1'), c: $('gc'), h0: $('gh0'), h1: $('gh1'), z0: $('gz0'), z1: $('gz1') };
   }

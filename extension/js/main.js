@@ -210,7 +210,7 @@
   }
 
   /* ---------------- 4 · mes effets ---------------- */
-  var HUES = [['#9DD4AA', '#3E7A52'], ['#FF8FC8', '#8C2A5E'], ['#B9E3C2', '#FF8FC8'], ['#FFB3D9', '#4E8F64'], ['#7FC495', '#1E3A2A'], ['#FF6FB7', '#2A1520']];
+  var HUES = [['#D7FFC1', '#8CD86A'], ['#FFC4DE', '#C2668F'], ['#D7FFC1', '#FFC4DE'], ['#FFC4DE', '#8CD86A'], ['#B6E89B', '#1E3A2A'], ['#F7A8CB', '#2A1520']];
   var ZOOM = { name: 'Zoom velocity', path: '__zoom__', zoom: true };
   var ZINF = { douce: 70, normale: 85, seche: 95 };
   function cfg(p) { if (p.zoom) return { on: S.z.on, mode: 'zoom', stretch: false }; var c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: /twix/i.test(p.name) ? 'clip' : 'adjust', offset: 0 }); if (c.stretch === undefined) c.stretch = /twix/i.test(p.name); return c; }
