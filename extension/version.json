@@ -1,9 +1,9 @@
 {
- "version": "5.39.5",
- "notes": "Precompose all works again even if you already precomposed",
+ "version": "5.40.0",
+ "notes": "New Transition step after the effects (folder + cards, placement coming soon)",
  "files": {
-  "changelog.json": "d007b8afc0eb040f868e41e8827083e86d8f4ae9",
-  "index.html": "e4fff66f4f379d72ece80f89f7f35206d56078ce",
+  "changelog.json": "5821ec3a177fcd55a880f4fb7d5842a545f0ec43",
+  "index.html": "007d021c1216353ddcdbad97e59aaf6c47fd729f",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -27,7 +27,7 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "bfbcec0efc9215c77e532cf927ec155d6ba88a86",
+  "js/main.js": "c946508dfea5365030935496653de4b2ed9b4a7d",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
   "jsx/host.jsx": "9d2f32d560152910116a33b89068e49ddc847ab5"

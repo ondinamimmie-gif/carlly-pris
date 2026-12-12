@@ -105,7 +105,7 @@
     setTimeout(function () { try { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 60);
   }
   function renumber() {
-    var soft = S.prof === 'soft', map = soft ? { tw: 3, 3: 4, 4: 5, 5: 6, 6: 7 } : { 3: 3, 4: 4, 5: 5, 6: 6 };
+    var soft = S.prof === 'soft', map = soft ? { tw: 3, 3: 4, 4: 5, tr: 6, 5: 7, 6: 8 } : { 3: 3, 4: 4, tr: 5, 5: 6, 6: 7 };
     Object.keys(map).forEach(function (k) { var s = stepEl(k); if (s && !s.classList.contains('ok')) s.querySelector('.sn').textContent = map[k]; });
   }
   function okStep(n, txt) { var s = stepEl(n); s.classList.add('ok'); s.classList.remove('open', 'active'); s.querySelector('.sn').textContent = '✓'; if (txt) s.querySelector('.st p').textContent = txt; }
@@ -325,7 +325,7 @@
     if (PLACES[p]) S.place = PLACES[p]; else { S.place = {}; }
     folderUI(); refreshPresets(true); renderZoom(); renderSolids(); renderCards(); renderGrids();
     if (p === 'soft') { GROUPS.forEach(function (G) { G.list = []; G.refresh(true); }); } else renderZoom();
-    renumber();
+    renumber(); renderTrans();
     if (!PLACES[p] && S.beats.length) { makeSug(); keepSug(true); renderGrids(); renderZoom(); renderSolids(); }
   }
   function cfg(p) {
@@ -833,6 +833,36 @@
     var sig = list.map(function (p) { return p.path; }).join('|'), old = S.finList[k].map(function (p) { return p.path; }).join('|');
     S.finList[k] = list; return sig !== old;
   }
+  /* ---- Transition : un dossier de presets par onglet (Velo / Soft) ; la façon de les poser viendra plus tard ---- */
+  var TR = { list: [], sig: '' };
+  function trDir() { return load('trdir.' + S.prof, ''); }
+  function trScan() {
+    var d = trDir(), list = [];
+    if (d && cep && window.cep && window.cep.fs && !window.cep.fs.stat(d).err) list = scanDir(d.replace(/\\/g, '/'), 0, []);
+    else if (d && !cep) list = ['Zoom in', 'Spin', 'Whip left', 'Flash'].map(function (n) { return { name: n, path: d + '/' + n + '.ffx' }; });
+    list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    var sig = S.prof + '|' + list.map(function (p) { return p.path; }).join('|'), ch = sig !== TR.sig;
+    TR.list = list; TR.sig = sig; return ch;
+  }
+  function renderTrans() {
+    trScan();
+    var d = trDir(), h = '<div class="fsh"><div class="ft"><b>Transitions</b><span>' + (d ? TR.list.length + ' preset(s)' : 'No folder yet') + '</span></div>' +
+      '<button class="chip' + (d ? ' ghost' : ' first') + '" id="tr-fd">' + (d ? 'Change folder' : '📁 Choose my folder') + '</button></div>';
+    if (!d) h += '<div class="empty">Your transitions folder: all your .ffx files will show up here.</div>';
+    else if (!TR.list.length) h += '<div class="empty">No .ffx files in this folder.</div>';
+    else {
+      h += '<div class="cards fcards">';
+      TR.list.forEach(function (p, i) { var hu = HUES[i % HUES.length]; h += '<div class="card trcard"><div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="tname">' + esc(p.name) + '</span></div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>'; });
+      h += '</div>';
+    }
+    h += '<p class="hint" style="margin:8px 0 0">Coming soon: how the transitions are placed between your clips.</p>';
+    $('trans').innerHTML = h;
+    $('str-sum').textContent = d && TR.list.length ? TR.list.length + ' transition preset(s)' : 'Your transition presets';
+    $('tr-fd').onclick = function () { jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; store('trdir.' + S.prof, r.folder); renderTrans(); }); };
+    document.querySelectorAll('#trans .trcard').forEach(function (cd) { cd.onclick = function () { toast('Transitions are not placed yet: coming soon.'); }; });
+  }
+  setTimeout(function () { renumber(); renderTrans(); }, 0);
+  setInterval(function () { if (trScan()) renderTrans(); }, 4000);
   function finAll() { return S.finList.coloring.concat(S.finList.panning, S.finList.loop); }  /* les overlays ont leur propre aperçu : la vidéo */
   setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);
 
