@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.39.2",
+  "notes": "Precompose all: like AE with Move all attributes + Adjust composition duration to the selected layers",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.39.1",
   "notes": "Precompose all: only what is after the first beat",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.9.0",
   "notes": "Overlays: videos folder, video preview, applied in 1 click with your preset",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.8.0",
-  "notes": "Finishing: Coloring and Panning folders, cards with preview, applied in 1 click",
   "date": "2026-12-12"
  }
 ]
