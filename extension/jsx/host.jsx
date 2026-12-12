@@ -21,7 +21,9 @@ function cp_clearKeys(g, t0, t1) {
 }
 function cp_comp() { var c = app.project.activeItem; return (c && c instanceof CompItem) ? c : null; }
 function cp_dec(enc) { return eval('(' + decodeURIComponent(enc) + ')'); }
-function cp_ours(l) { return l.comment && l.comment.indexOf(CP_TAG) === 0 && l.comment !== CP_TAG + "-clip"; }
+/* « base » et « copy » (précompos du Loop) restent des clips : on peut y mettre des effets sur les beats de la compo */
+function cp_clipTag(l) { return l.comment === CP_TAG + "-clip" || l.comment === CP_TAG + "-pc" || l.comment === CP_TAG + "-pcdup"; }
+function cp_ours(l) { return l.comment && l.comment.indexOf(CP_TAG) === 0 && !cp_clipTag(l); }
 function cp_layer(c, ref) {
     if (!ref) return null;
     if (ref.index >= 1 && ref.index <= c.numLayers && c.layer(ref.index).name === ref.name) return c.layer(ref.index);
@@ -1187,7 +1189,7 @@ function cp_takeBack() {
     for (i = c.numLayers; i >= 1; i--) { var l = c.layer(i); if (cp_ours(l)) { l.remove(); n++; } }
     for (i = 1; i <= c.numLayers; i++) {
         var L = c.layer(i);
-        if (L.comment !== CP_TAG + "-clip") continue;
+        if (!cp_clipTag(L)) continue;
         try { if (L.timeRemapEnabled) L.timeRemapEnabled = false; } catch (e) { }
         var op = L.property("ADBE Transform Group").property("ADBE Opacity");
         while (op.numKeys > 0) op.removeKey(1); op.setValue(100);
@@ -1195,7 +1197,7 @@ function cp_takeBack() {
         for (j = fx.numProperties; j >= 1; j--) if (fx.property(j).name.indexOf("CP · ") === 0) fx.property(j).remove();
         try { if (L.hasAudio && !L.audioEnabled) L.audioEnabled = true; } catch (e5) { }
         try { L.frameBlendingType = FrameBlendingType.NO_FRAME_BLEND; } catch (e6) { }
-        L.comment = ""; n++;
+        if (L.comment === CP_TAG + "-clip") L.comment = ""; n++;
     }
     app.endUndoGroup();
     return cp_s({ ok: true, count: n });
