@@ -1,8 +1,8 @@
 {
- "version": "5.36.1",
- "notes": "Effect adjustment layers are named after their preset",
+ "version": "5.37.0",
+ "notes": "Soft zooms: the clip is shifted so the person's head sits in the middle of the comp",
  "files": {
-  "changelog.json": "71009e1c03729ebadbc4d406f37c5c132adac543",
+  "changelog.json": "73db3bbdd0300c7dd2c1a08d6271074156506853",
   "index.html": "2b8bba20a9fa669a0573525104de16cc83fa32d7",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -27,9 +27,9 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "581694294a00383dd2ddf4fe49645878c0da7a13",
+  "js/main.js": "1c2db9ffc006f83ba6c70950df3001b2bbe44e79",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "80389949a0f82c2b26be4c2b431ab630e0101836"
+  "jsx/host.jsx": "aa56a6760a9ba53d5c07c0a935151dcd009be759"
  }
 }
