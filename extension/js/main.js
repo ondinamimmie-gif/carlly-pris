@@ -31,6 +31,7 @@
     style: load('style', { velo: 'normal', zsize: 'normal', zmotion: 'normal', center: 'mid', blur: 'normal', fade: 'normal' }),
     custom: load('custom', { zsize: 14, blur: 5, fade: 25 }),
     fin: load('fin', { mb: true, grade: null, outro: true, audioFade: true }),
+    sl: load('slides2', { on: { twix: true, flash: true, blur: true, fade: true, zoom: true, shake: true, pan: false, tile: true, mute: true, blend: true }, zoom: 'z_inout' }),
     sides: {}, tab: 'velo',
     z: load('zoom', { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' }),
     stage: 'fx', prev: load('prev', {})
@@ -102,6 +103,7 @@
       S.markers = r.markers;
       okStep(1, '« ' + r.comp.name + ' » · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
       if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); }
+      renderSlides();
       setTimeout(autoPreviews, 400);
       return true;
     });
@@ -110,6 +112,8 @@
     status('Lecture…', 'busy');
     scanComp(false).then(function (ok) { status('Prêt'); if (ok) openStep(S.tab === 'slides' ? 's3' : 2); });
   };
+  /* dans l'onglet Slides : les clips de la compo ouverte sont captés tout seuls */
+  setInterval(function () { if (S.tab === 'slides' && cep && !$('btn-main').disabled) scanComp(true); }, 2500);
 
   /* ---------------- 2 · beats ---------------- */
   document.querySelectorAll('.radio').forEach(function (r) {
@@ -309,7 +313,7 @@
     var changed = list.length !== S.presets.length || added.length;
     if (!changed) return;
     var first = !S.presets.length;
-    S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI();
+    S.presets = list; makeSug(); renderCards(); renderGrids(); folderUI(); renderSlides();
     if (!silent && !first && added.length) toast('✦ ' + (added.length > 1 ? added.length + ' nouveaux presets : ' : 'Nouveau preset : ') + added.join(', '));
     setTimeout(autoPreviews, 400);
   }
@@ -349,7 +353,70 @@
   }
   $('btn-zall').onclick = function () { S.clips.forEach(function (c, ci) { var n = clipBeats(c).length; S.place[key(ci, ZOOM)] = Array.apply(null, Array(n)).map(function (_, i) { return i; }); }); renderZoom(); };
   $('btn-zwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.place[key(ci, ZOOM)] = []; }); renderZoom(); };
-
+  /* ---------------- SLIDES : bibliothèque fixe (dans l'extension), réglée clip par clip, comme Kaz ---------------- */
+  var LIB = window.CP_SLIB || { r0: -512, r1: 20992, presets: [] };
+  var PID = {}; LIB.presets.forEach(function (p) { PID[p.id] = p; });
+  var FX = [['twix', '🌀'], ['fade', '◐'], ['blur', '💧'], ['flash', '⚡'], ['shake', '〰'], ['pan', '↔']];
+  var ZO = [['z_in', 'In'], ['z_out', 'Out'], ['z_inout', 'In→Out'], ['z_outin', 'Out→In']];
+  S.cl = {}; /* réglages par clip : {in:'g'|'d'|'', out:'g'|'d'|'', zoom:'', fx:{twix:true,...}} */
+  function loadSlib() {}
+  function clipSet(ci) {
+    var c = S.clips[ci], k = c ? c.name + '#' + ci : ci;
+    if (!S.cl[k]) S.cl[k] = { in: ci % 2 === 0 ? 'g' : 'd', out: ci % 2 === 0 ? 'g' : 'd', zoom: '', fx: {} };
+    return S.cl[k];
+  }
+  function segBtns(kind, ci, cur, opts) { return '<div class="slseg">' + opts.map(function (o) { return '<button data-k="' + kind + '" data-c="' + ci + '" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  function mmss(t) { var s = Math.floor(t + 1e-6); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function renderSlides() {
+    if (!$('slib')) return;
+    /* --- tableau « comme Kaz » : Entre par / Sort par --- */
+    var t = $('sl-table'), h = '';
+    if (!S.clips.length) h = '<div class="empty">Étape 1 d\'abord : ta compo.</div>';
+    else {
+      h += '<div class="kh"><span></span><span>Entre par</span><span>Sort par</span></div>';
+      S.clips.forEach(function (c, ci) {
+        var s = clipSet(ci);
+        h += '<div class="kr"><span class="kn"><b>Clip ' + (ci + 1) + '</b><i>' + mmss(c.inPoint) + '</i></span>' +
+          segBtns('in', ci, s.in, [['g', 'Gauche'], ['d', 'Droite']]) + segBtns('out', ci, s.out, [['g', 'Gauche'], ['d', 'Droite']]) + '</div>';
+      });
+      $('s3s-sum').textContent = S.clips.length + ' clips · ' + S.clips.map(function (_, ci) { return clipSet(ci).in === 'g' ? '←' : '→'; }).join('');
+    }
+    t.innerHTML = h;
+    /* --- ce qui va dessus : interrupteurs pour tous les clips (comme Kaz) --- */
+    var ON = S.sl.on, box = $('slib');
+    var TG = [['twix', '🏃', 'Velocity'], ['flash', '⚡', 'Flash'], ['blur', '⬜', 'Blur'], ['fade', '◐', 'Fade'], ['zoom', '🔍', 'Zooms'], ['shake', '〰', 'Shakes'],
+      ['tile', '⬡', 'Motion Tile'], ['mute', '🔇', 'Clip sound off'], ['blend', '▦', 'Frame Blending'], ['pan', '↔', 'Panning']];
+    h = '<div class="wgo"><div class="wgh">🍀 <b>What goes on</b> <span>Décoche ce que tu ne veux pas</span></div><div class="tgs">' +
+      TG.map(function (t) { return '<button class="tg' + (ON[t[0]] ? ' on' : '') + '" data-t="' + t[0] + '"><span class="ti">' + t[1] + '</span><span class="tn">' + t[2] + '</span><i class="sw2"></i></button>'; }).join('') + '</div></div>';
+    if (ON.zoom) h += '<div class="srow"><div class="srow-h"><b>🔍 Zooms</b><span>Ton preset de zoom sur chaque clip</span></div><div class="seg">' +
+      ZO.map(function (o) { return '<button data-zs="' + o[0] + '" class="' + (S.sl.zoom === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    box.innerHTML = h;
+    var cnt = TG.filter(function (t) { return ON[t[0]]; }).length;
+    $('s4s-sum').textContent = cnt + ' activé' + (cnt > 1 ? 's' : '') + ' · sur tous les clips';
+    box.querySelectorAll('.tg').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-t'); ON[k] = !ON[k]; store('slides2', S.sl); renderSlides(); }; });
+    box.querySelectorAll('[data-zs]').forEach(function (b) { b.onclick = function () { S.sl.zoom = b.getAttribute('data-zs'); store('slides2', S.sl); renderSlides(); }; });
+    document.querySelectorAll('#sl-table .slseg button').forEach(function (b) {
+      b.onclick = function () { var s = clipSet(+b.getAttribute('data-c')); s[b.getAttribute('data-k')] = b.getAttribute('data-v'); renderSlides(); };
+    });
+    if (!$('sl-style')) return;
+  }
+  function libPath(p) { return (cep ? CPUpdate.extDir() : '.') + '/slides-lib/' + p.file; }
+  function buildSlidesPlan() {
+    var fps = (S.comp && S.comp.fps) || 30, ON = S.sl.on;
+    var clips = S.clips.map(function (c, ci) {
+      var s = clipSet(ci), t = Math.round(c.inPoint * fps) / fps, ids = [];
+      ids.push(s.in === 'd' ? 'in_d' : 'in_g'); ids.push(s.out === 'd' ? 'out_d' : 'out_g');
+      if (ON.zoom && S.sl.zoom) ids.push(S.sl.zoom);
+      ['twix', 'fade', 'blur', 'flash', 'shake', 'pan'].forEach(function (k) { if (ON[k]) ids.push(k); });
+      var pr = ids.map(function (id) {
+        var p = PID[id];
+        return { t: t, path: libPath(p), name: p.label, offset: 0, mode: p.mode, stretch: true, fit: 'ref', layerProps: p.layerProps,
+          ref: { k0: p.k0, k1: p.k1, r0: LIB.r0, r1: LIB.r1, full: !!p.full }, beatNo: ci + 1 };
+      });
+      return { ref: { index: c.index, name: c.name }, beats: [t], presets: pr, skipVelo: true, zoom: null, solids: [], mute: !!ON.mute, tile: !!ON.tile, blend: !!ON.blend };
+    });
+    return { style: { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 }, clips: clips, fxFollow: false };
+  }
 
 
   /* ---------------- 5 · solids ---------------- */
@@ -674,6 +741,15 @@
   $('btn-main').onclick = function () {
     var btn = $('btn-main');
     if (S.stage === 'fx') {
+      if (S.tab === 'slides') {
+        btn.disabled = true; btn.textContent = '◌ Je lis ta compo…';
+        return scanComp(false).then(function (ok) {
+          btn.disabled = false; setStage('fx');
+          if (!ok) return;
+          if (!S.clips.length) return toast('Aucun clip dans la compo ouverte.', true);
+          runApply(buildSlidesPlan());
+        });
+      }
       if (!S.comp) { openStep(1); return toast('Étape 1 : utilise ta compo ouverte.', true); }
       if (!S.beats.length) { openStep(2); return toast('Étape 2 : il faut des beats.', true); }
       runApply(buildPlan());
@@ -755,14 +831,16 @@
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
       document.body.classList.toggle('meadow', t !== 'graphs');
-      if (t !== 'graphs') { S.tab = t; setStage(S.stage); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
+      document.body.classList.toggle('tab-slides', t === 'slides');
+      if (t === 'slides') scanComp(true).then(function (ok) { if (ok) openStep('s3'); });
+      if (t !== 'graphs') { S.tab = t; setStage(S.stage); renderSlides(); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
   });
   window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc };
 
   /* ---------------- démarrage ---------------- */
-  syncBeatUI(); renderZoom(); renderSolids(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
+  loadSlib(); syncBeatUI(); renderZoom(); renderSolids(); renderSlides(); renderCards(); renderGrids(); renderFinish(); setStage('fx'); openStep(1);
   folderUI(); refreshPresets(true);
   setInterval(function () { refreshPresets(false); }, 3000);
   window.addEventListener('focus', function () { refreshPresets(false); });
