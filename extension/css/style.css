@@ -672,3 +672,33 @@ body.swirl .tag{color:#E9DCE3}
 .wmcard.on .thumb.has.wmthumb{background:linear-gradient(135deg,#2E5A3E,#7A2E58)!important}
 .wmtxt{text-shadow:none!important}
 .wmcard .cbody{display:none}.wmcard{overflow:hidden}
+
+/* v5.14 : onglet Files */
+.modes{grid-template-columns:1fr 1fr 1fr}
+.fpanel{display:none;position:relative;z-index:1}
+body.tab-files .fpanel{display:block}
+body.tab-files #steps,body.tab-files .dock{display:none}
+body.tab-files{padding-bottom:20px}
+.fhint{font-size:10.5px;color:#E9DCE3;margin:0 2px 8px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.fbox{background:rgba(12,16,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.10);border-radius:var(--r);padding:10px 11px;margin-bottom:10px}
+.fbh{display:flex;align-items:center;gap:8px;cursor:pointer}
+.fbh b{font-size:14px}.fbh span{flex:1;font-size:10.5px;color:var(--ink3)}
+.fchev{font-style:normal;color:var(--ink3);transition:.2s}
+.fbox.open .fchev{transform:rotate(180deg)}
+.fbb{display:none;margin-top:10px}
+.fbox.open .fbb{display:block}
+.csub{font-size:9.5px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard{cursor:pointer}
+.scard .thumb.has{aspect-ratio:9/12}
+.arow{display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);margin-bottom:6px;cursor:pointer;transition:.15s}
+.arow:hover{border-color:rgba(255,143,200,.5);background:rgba(255,143,200,.05)}
+.fplay{width:30px;height:30px;border-radius:50%;flex:none;border:1px solid var(--line2);background:var(--elev);color:var(--ink);font-size:10px;padding:0}
+.fplay.on{background:linear-gradient(135deg,#9DD4AA,#FF8FC8);color:#1B1118;border-color:transparent}
+.ainfo{flex:1;min-width:0}
+.aname{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbox{margin-top:4px;height:38px;background:#050806;border-radius:8px;overflow:hidden}
+.wv{width:100%;height:100%;display:block}
+.wv.wait{opacity:.35}
+.aadd{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--pink);border:1px solid rgba(255,143,200,.35);font-size:14px}
+.fl.busy{opacity:.5;pointer-events:none}
+.fl.done{border-color:var(--sage)!important;box-shadow:0 0 0 1px var(--sage) inset}

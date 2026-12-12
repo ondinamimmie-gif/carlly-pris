@@ -873,11 +873,13 @@
       var t = b.getAttribute('data-tab');
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
-      if (t !== 'graphs') { S.tab = t; setStage(S.stage); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
+      document.body.classList.toggle('tab-files', t === 'files');
+      if (t === 'files' && window.CPFiles) CPFiles.show();
+      if (t !== 'graphs' && t !== 'files') { S.tab = t; setStage(S.stage); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
   });
-  window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc };
+  window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
 
   /* ---------------- démarrage ---------------- */
   FINK.forEach(function (f) { finScan(f[0]); });

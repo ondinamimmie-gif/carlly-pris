@@ -971,6 +971,31 @@ function cp_wmSet(enc) {
     return cp_s(R);
 }
 
+
+/* ---------- Files : importer un audio / sfx / scenepack dans la compo, à la tête de lecture ---------- */
+function cp_importFile(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");
+    var P = cp_dec(enc), f = new File(P.path), i, item = null;
+    if (!f.exists) return cp_err("Fichier introuvable.");
+    app.beginUndoGroup("Carlly - Pris : import");
+    try {
+        for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
+        if (!item) item = app.project.importFile(new ImportOptions(f));
+        var L = c.layers.add(item);
+        L.startTime = c.time;
+        if (P.kind === 'scp' && L.hasVideo && L.width && L.height) {
+            var k = Math.max(c.width / L.width, c.height / L.height) * 100;
+            L.property("ADBE Transform Group").property("ADBE Scale").setValue([k, k]);
+            L.property("ADBE Transform Group").property("ADBE Position").setValue([c.width / 2, c.height / 2]);
+        }
+        L.label = P.kind === 'audio' ? 8 : P.kind === 'sfx' ? 11 : 13;
+        for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = false;
+        L.selected = true;
+    } catch (e) { app.endUndoGroup(); return cp_err("Erreur : " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, name: item.name, at: c.time });
+}
+
 /* ---------- Export ---------- */
 function cp_export() {
     var c = cp_comp(); if (!c) return cp_err("Ouvre ta compo.");

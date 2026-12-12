@@ -1,0 +1,140 @@
+/* Carlly - Pris | onglet Files : audios, scenepacks (scp), sfx — un dossier chacun, aperçus, 1 clic = importé */
+(function () {
+  var A = window.CPApp, $ = function (id) { return document.getElementById(id); };
+  var KINDS = [
+    ['audio', 'Audios', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Tes musiques'],
+    ['scp', 'SCP', /\.(mp4|mov|m4v|webm|avi|mkv)$/i, 'Tes scenepacks'],
+    ['sfx', 'SFX', /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac)$/i, 'Tes sons']
+  ];
+  var dirs = A.load('filesDir', { audio: '', scp: '', sfx: '' }), lists = { audio: [], scp: [], sfx: [] };
+  var waves = A.load('waves', {}), open = A.load('filesOpen', { audio: true, scp: true, sfx: true });
+  var fs = window.cep && window.cep.fs;
+
+  function scan(dir, rx, depth, out, base) {
+    var r = fs.readdir(dir); if (r.err) return out;
+    r.data.forEach(function (n) {
+      if (n.charAt(0) === '.') return;
+      var p = dir + '/' + n;
+      if (rx.test(n)) out.push({ name: n.replace(rx, ''), path: p, sub: base || '' });
+      else if (depth < 3) { var st = fs.stat(p); if (!st.err && st.data.isDirectory()) scan(p, rx, depth + 1, out, base ? base + ' / ' + n : n); }
+    });
+    return out;
+  }
+  function refresh(k) {
+    var d = dirs[k], K = KINDS.filter(function (x) { return x[0] === k; })[0], list = [];
+    if (d && A.cep && fs && !fs.stat(d).err) list = scan(d.replace(/\\/g, '/'), K[2], 0, []);
+    else if (d && !A.cep) list = (k === 'scp' ? ['Scene 01', 'Scene 02', 'Scene 03', 'Scene 04'] : k === 'audio' ? ['up all night', 'silly watch', 'crazy'] : ['whoosh', 'impact', 'riser', 'click']).map(function (n) { return { name: n, path: d + '/' + n + (k === 'scp' ? '.mp4' : '.mp3'), sub: '' }; });
+    list.sort(function (a, b) { return (a.sub + a.name).toLowerCase() < (b.sub + b.name).toLowerCase() ? -1 : 1; });
+    var sig = list.map(function (p) { return p.path; }).join('|'), old = lists[k].map(function (p) { return p.path; }).join('|');
+    lists[k] = list; return sig !== old;
+  }
+
+  /* ---- vague audio (vert → rose) ---- */
+  var NB = 56;
+  function fakePeaks(path) { var h = A.hashStr(path), x = parseInt(h, 36) || 7, o = []; for (var i = 0; i < NB; i++) { x = (x * 9301 + 49297) % 233280; var env = Math.pow(Math.sin(Math.PI * (i + .5) / NB), .6); o.push(+(0.12 + env * (x / 233280) * 0.88).toFixed(3)); } return o; }
+  function waveSVG(pk) {
+    var W = 220, H = 64, bw = W / NB, s = '';
+    for (var i = 0; i < NB; i++) {
+      var v = pk ? pk[i] : 0.06, h = Math.max(2.4, v * (H - 8)), x = i * bw + bw * 0.28;
+      s += '<rect x="' + x.toFixed(2) + '" y="' + (H / 2 - h / 2).toFixed(2) + '" width="' + (bw * 0.44).toFixed(2) + '" height="' + h.toFixed(2) + '" rx="' + (bw * 0.22).toFixed(2) + '"/>';
+    }
+    return '<svg class="wv' + (pk ? '' : ' wait') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><g fill="url(#wgrad)" filter="url(#wglow)">' + s + '</g></svg>';
+  }
+  var AC = null, busy = false, queue = [];
+  function decode(p) {
+    return new Promise(function (res) {
+      try {
+        var r = fs.readFile(p.path, window.cep.encoding.Base64); if (r.err) return res(null);
+        var bin = atob(r.data), buf = new ArrayBuffer(bin.length), u = new Uint8Array(buf);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        AC.decodeAudioData(buf, function (ab) {
+          var ch = ab.getChannelData(0), seg = Math.floor(ch.length / NB), pk = [], mx = 0;
+          for (var b = 0; b < NB; b++) { var sum = 0, n = 0; for (var j = b * seg; j < (b + 1) * seg; j += 64) { sum += ch[j] * ch[j]; n++; } var v = Math.sqrt(sum / Math.max(1, n)); pk.push(v); if (v > mx) mx = v; }
+          res(pk.map(function (v) { return +(mx ? Math.pow(v / mx, .8) : 0).toFixed(3); }));
+        }, function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  }
+  function pump() {
+    if (busy || !queue.length) return;
+    var p = queue.shift(); if (waves[p.path]) return pump();
+    busy = true;
+    (A.cep ? decode(p) : Promise.resolve(fakePeaks(p.path))).then(function (pk) {
+      busy = false; waves[p.path] = pk || 'x'; A.store('waves', waves);
+      var el = document.querySelector('.fl[data-p="' + cssq(p.path) + '"] .wbox'); if (el) el.innerHTML = waveSVG(pk || fakePeaks(p.path));
+      setTimeout(pump, 30);
+    });
+  }
+  function cssq(s) { return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
+
+  /* ---- écoute ---- */
+  var player = null, playing = '';
+  function play(path, btn) {
+    if (player) { player.pause(); player = null; }
+    document.querySelectorAll('.fplay.on').forEach(function (b) { b.classList.remove('on'); b.textContent = '▶'; });
+    if (playing === path) { playing = ''; return; }
+    playing = path; player = new Audio(A.vidSrc(path)); player.play().catch(function () { });
+    btn.classList.add('on'); btn.textContent = '❚❚';
+    player.onended = function () { btn.classList.remove('on'); btn.textContent = '▶'; playing = ''; };
+  }
+
+  function render() {
+    var h = '<div class="fhint">Touche un fichier : il arrive dans ta compo, <b>à la tête de lecture</b>.</div>';
+    KINDS.forEach(function (K) {
+      var k = K[0], list = lists[k], op = open[k] !== false;
+      h += '<div class="fbox' + (op ? ' open' : '') + '" data-k="' + k + '"><div class="fbh"><b>' + K[1] + '</b><span>' + (dirs[k] ? list.length + ' fichier' + (list.length > 1 ? 's' : '') : K[3]) + '</span>' +
+        '<button class="chip' + (dirs[k] ? ' ghost' : ' first') + '" data-dir="' + k + '">' + (dirs[k] ? 'Changer de dossier' : '📁 Choisir mon dossier') + '</button><i class="fchev">⌄</i></div><div class="fbb">';
+      if (!dirs[k]) h += '<div class="empty">' + K[3] + ' : choisis ton dossier, tout ce qu\'il contient apparaîtra ici.</div>';
+      else if (!list.length) h += '<div class="empty">Rien dans ce dossier.</div>';
+      else if (k === 'scp') {
+        h += '<div class="cards fcards">';
+        list.forEach(function (p) {
+          h += '<div class="card fl scard" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><div class="thumb has"><span class="vinit"><span class="tname">' + A.esc(p.name) + '</span></span>' +
+            '<video class="pvvid" src="' + A.vidSrc(p.path) + '" muted loop playsinline preload="metadata"></video></div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '</div></div>';
+        });
+        h += '</div>';
+      } else {
+        list.forEach(function (p) {
+          var pk = waves[p.path]; if (pk === 'x') pk = fakePeaks(p.path);
+          h += '<div class="fl arow" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><button class="fplay" data-play="' + A.esc(p.path) + '">' + (playing === p.path ? '❚❚' : '▶') + '</button>' +
+            '<div class="ainfo"><div class="aname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '<div class="wbox">' + waveSVG(pk || null) + '</div></div><span class="aadd">＋</span></div>';
+          if (!pk) queue.push(p);
+        });
+      }
+      h += '</div></div>';
+    });
+    $('files-body').innerHTML = h;
+    document.querySelectorAll('#files-body [data-dir]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); var k = b.getAttribute('data-dir');
+        A.jsx('cp_pickFolder').then(function (r) { if (!r || !r.ok) return; dirs[k] = r.folder; A.store('filesDir', dirs); refresh(k); render(); }); };
+    });
+    document.querySelectorAll('#files-body .fbh').forEach(function (hd) {
+      hd.onclick = function () { var k = hd.parentNode.getAttribute('data-k'); open[k] = !(open[k] !== false); A.store('filesOpen', open); hd.parentNode.classList.toggle('open', open[k]); };
+    });
+    document.querySelectorAll('#files-body .fplay').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); play(b.getAttribute('data-play'), b); }; });
+    document.querySelectorAll('#files-body .fl').forEach(function (el) {
+      el.onclick = function () {
+        var k = el.getAttribute('data-k'), path = el.getAttribute('data-p');
+        el.classList.add('busy');
+        A.jsx('cp_importFile', { path: path, kind: k }).then(function (r) {
+          el.classList.remove('busy');
+          if (!r.ok) return A.toast(r.err, true);
+          el.classList.add('done'); setTimeout(function () { el.classList.remove('done'); }, 900);
+          A.toast('✦ ' + (r.name || '') + ' ajouté à ta compo');
+        });
+      };
+    });
+    /* les scenepacks ne bougent qu'au survol (moins lourd) */
+    document.querySelectorAll('#files-body .scard').forEach(function (c) {
+      var v = c.querySelector('video');
+      c.onmouseenter = function () { try { v.play(); } catch (e) { } };
+      c.onmouseleave = function () { try { v.pause(); } catch (e) { } };
+      v.addEventListener('loadeddata', function () { try { v.currentTime = Math.min(1, (v.duration || 2) / 3); } catch (e) { } });
+    });
+    pump();
+  }
+  KINDS.forEach(function (K) { refresh(K[0]); });
+  setInterval(function () { if (!document.body.classList.contains('tab-files')) return; var ch = false; KINDS.forEach(function (K) { if (refresh(K[0])) ch = true; }); if (ch) render(); }, 4000);
+  window.CPFiles = { show: function () { KINDS.forEach(function (K) { refresh(K[0]); }); render(); } };
+})();

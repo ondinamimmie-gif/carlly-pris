@@ -20,9 +20,18 @@
 </header>
 
 <div class="modes">
+  <button class="mode" data-tab="files"><span class="mi">🗂</span><b>Files</b></button>
   <button class="mode on" data-tab="velo"><span class="mi">⚡</span><b>Velo</b></button>
   <button class="mode" data-tab="graphs"><span class="mi">〽</span><b>Graphs</b></button>
 </div>
+
+<section class="fpanel" id="files">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <linearGradient id="wgrad" gradientUnits="userSpaceOnUse" x1="0" x2="220" y1="0" y2="0"><stop offset="0" stop-color="#7FD69A"/><stop offset=".5" stop-color="#C9E8CF"/><stop offset="1" stop-color="#FF7FC0"/></linearGradient>
+    <filter id="wglow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs></svg>
+  <div id="files-body"></div>
+</section>
 
 <section class="gpanel" id="graphs">
   <div class="gedit">
@@ -140,5 +149,6 @@
 <script src="js/beats.js"></script>
 <script src="js/main.js"></script>
 <script src="js/graphs.js"></script>
+<script src="js/files.js"></script>
 </body>
 </html>
