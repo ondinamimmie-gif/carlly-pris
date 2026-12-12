@@ -773,3 +773,4 @@ body.tab-files{padding-bottom:20px}
 .modes{grid-template-columns:repeat(4,1fr)}
 body:not(.tab-soft) .fsec-wm,body:not(.tab-soft) .only-soft{display:none}
 body.tab-soft .no-soft{display:none}
+body:not(.tab-soft) .only-soft-step{display:none}

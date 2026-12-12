@@ -102,6 +102,10 @@
     var s = stepEl(n); if (!s) return; s.classList.add('open', 'active');
     setTimeout(function () { try { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 60);
   }
+  function renumber() {
+    var soft = S.prof === 'soft', map = soft ? { tw: 3, 3: 4, 4: 5, 5: 6, 6: 7 } : { 3: 3, 4: 4, 5: 5, 6: 6 };
+    Object.keys(map).forEach(function (k) { var s = stepEl(k); if (s && !s.classList.contains('ok')) s.querySelector('.sn').textContent = map[k]; });
+  }
   function okStep(n, txt) { var s = stepEl(n); s.classList.add('ok'); s.classList.remove('open', 'active'); s.querySelector('.sn').textContent = '✓'; if (txt) s.querySelector('.st p').textContent = txt; }
   document.querySelectorAll('.sh').forEach(function (h) { h.onclick = function () { h.parentNode.classList.toggle('open'); }; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -116,7 +120,7 @@
       if (r.markers.length && S.beatMode === 'me' && !S.beats.length) S.beats = r.markers;
       S.markers = r.markers;
       okStep(1, '“' + r.comp.name + '” · ' + (r.clips.length ? r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') : 'no clips yet') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
-      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); if (S.prof === 'soft') zGrids(); }
+      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); if (S.prof === 'soft') softGrids(); }
       renderSlides();
       setTimeout(autoPreviews, 400);
       return true;
@@ -148,7 +152,7 @@
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
     okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(S.tab === 'slides' ? 's3' : 3);
-    renderTL(); renderGrids(); renderZoom(); renderSolids(); if (S.prof === 'soft') zGrids(); status('Ready');
+    renderTL(); renderGrids(); renderZoom(); renderSolids(); if (S.prof === 'soft') softGrids(); status('Ready');
   }
   $('btn-beats').onclick = function () {
     if (!S.comp) return toast('Start with step 1: use your open comp.', true);
@@ -227,76 +231,86 @@
     return (TWX[p.path] = t);
   }
 
-  /* ---------------- Soft : zooms en presets (un dossier à toi, comme les effets) ---------------- */
-  S.zfolder = load('soft.zfolder', ''); S.zpresets = [];
-  function zEnabled() { return S.zpresets.filter(function (p) { return cfg(p).on; }); }
-  function refreshZPresets() {
-    if (!S.zfolder) { S.zpresets = []; return zUI(); }
-    var list;
-    if (cep && window.cep && window.cep.fs) {
-      if (window.cep.fs.stat(S.zfolder).err) { $('zfolder-line').textContent = '⚠ Folder not found: ' + S.zfolder; return; }
-      list = scanDir(S.zfolder.replace(/\\/g, '/'), 0, []);
-    } else list = ['zoom in soft', 'zoom out soft', 'zoom punch'].map(function (n) { return { name: n, path: S.zfolder + '/' + n + '.ffx' }; });
-    list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
-    list.forEach(function (p) { p.zp = true; p.keys = (cep && window.CPFfx) ? CPFfx.infoFile(p.path) : { n: 3, peak: 2 }; });
-    var sig = list.map(function (p) { return p.path; }).join('|'), old = S.zpresets.map(function (p) { return p.path; }).join('|');
-    if (sig === old) return;
-    S.zpresets = list; zUI();
-  }
-  function zUI() {
-    var has = !!S.zfolder, short = has ? S.zfolder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
-    $('btn-zfolder').textContent = has ? 'Change folder' : '📁 Choose my zoom presets folder';
-    $('btn-zfolder').className = has ? 'chip ghost' : 'chip first';
-    $('zfolder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.zpresets.length + ' zoom preset' + (S.zpresets.length > 1 ? 's' : '') + ' · <span class="live">● updates by itself</span>'
-      : 'Choose the folder where you keep your zoom .ffx files. <b>Just once</b>: they show up here by themselves.';
-    var box = $('zcards'); box.innerHTML = '';
-    if (!S.zpresets.length) box.innerHTML = '<div class="empty">Add your zoom presets folder to see them here ✦</div>';
-    S.zpresets.forEach(function (p, i) {
-      var c = cfg(p), hu = HUES[(i + 3) % HUES.length], d = document.createElement('div'), pv = prevOf(p, c);
-      d.className = 'card' + (c.on ? ' on' : '');
-      d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
-        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
-        '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span>' + pvBtn(p, c) + '</div>' +
-        '<div class="cbody"><div class="cname">🔍 ' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="One adjustment layer per beat">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
-        '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats">↔</button></div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
-      d.querySelector('.thumb').onclick = function () { c.on = !c.on; store(PK('pcfg'), S.pcfg); zUI(); };
-      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store(PK('pcfg'), S.pcfg); zUI(); }; });
-      d.querySelector('.stretch').onclick = function () { toast('Zoom presets always go from one beat to the next: 1st key on the beat, the middle one in the center, the last on the next beat.'); };
-      box.appendChild(d);
-    });
-    zGrids();
-  }
-  function zGrids() {
-    var box = $('zpgrids'), E = zEnabled(), tot = 0;
-    if (!S.clips.length || !S.beats.length || !E.length) {
-      box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Step 1 first: your comp.' : !S.beats.length ? 'Step 2 first: the beats.' : 'Turn on at least one zoom preset.') + '</div>';
-    } else {
-      var h = '';
-      S.clips.forEach(function (c, ci) {
-        var B = clipBeats(c);
-        h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
-        if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">No beats in this clip.</p></div>'; return; }
-        E.forEach(function (p) {
-          var k = key(ci, p), on = S.place[k] || []; tot += on.length;
-          h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '">🔍 ' + esc(p.name) + '</button><div class="cells">';
-          B.forEach(function (_, bi) { h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on z' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>'; });
-          h += '</div></div>';
-        });
-        h += '</div>';
+  /* ---------------- Soft : groupes de presets à toi (Twixtor, Zooms) : un dossier, des cartes, des beats ---------------- */
+  function PresetGroup(o) {
+    var G = { o: o, folder: load(o.fkey, ''), list: [] };
+    G.enabled = function () { return G.list.filter(function (p) { return cfg(p).on; }); };
+    G.refresh = function (force) {
+      if (!G.folder) { G.list = []; return G.ui(); }
+      var list;
+      if (cep && window.cep && window.cep.fs) {
+        if (window.cep.fs.stat(G.folder).err) { $(o.id + 'folder-line').textContent = '⚠ Folder not found: ' + G.folder; return; }
+        list = scanDir(G.folder.replace(/\\/g, '/'), 0, []);
+      } else list = o.demo.map(function (n) { return { name: n, path: G.folder + '/' + n + '.ffx' }; });
+      list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+      list.forEach(function (p) { p[o.flag] = true; p.keys = (cep && window.CPFfx) ? CPFfx.infoFile(p.path) : { n: 3, peak: 2 }; });
+      var sig = list.map(function (p) { return p.path; }).join('|'), old = G.list.map(function (p) { return p.path; }).join('|');
+      if (sig === old && !force) return;
+      G.list = list; G.ui();
+    };
+    G.ui = function () {
+      var has = !!G.folder, short = has ? G.folder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
+      $(o.id + 'folder').textContent = has ? 'Change folder' : '📁 Choose my ' + o.word + ' presets folder';
+      $(o.id + 'folder').className = has ? 'chip ghost' : 'chip first';
+      $(o.id + 'folder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + G.list.length + ' ' + o.word + ' preset' + (G.list.length > 1 ? 's' : '') + ' · <span class="live">● updates by itself</span>'
+        : 'Choose the folder where you keep your ' + o.word + ' .ffx files. <b>Just once</b>: they show up here by themselves.';
+      var box = $(o.id + 'cards'); box.innerHTML = '';
+      if (!G.list.length) box.innerHTML = '<div class="empty">Add your ' + o.word + ' presets folder to see them here ✦</div>';
+      G.list.forEach(function (p, i) {
+        var c = cfg(p), hu = HUES[(i + o.hue) % HUES.length], d = document.createElement('div'), pv = prevOf(p, c);
+        d.className = 'card' + (c.on ? ' on' : '') + (c.mode === 'clip' ? ' clip' : '');
+        d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+          (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
+          '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span>' + pvBtn(p, c) + '</div>' +
+          '<div class="cbody"><div class="cname">' + o.icon + ' ' + esc(p.name) + '</div>' +
+          (o.clipOnly ? '<div class="stx">On the clip itself · 1st key on the beat, middle in the middle, last on the next beat</div>'
+            : '<div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="One adjustment layer per beat">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div></div><div class="stx">↔ 1st key on the beat, the middle one in the center, the last on the next beat</div>') + '</div>';
+        d.querySelector('.thumb').onclick = function () { c.on = !c.on; store(PK('pcfg'), S.pcfg); G.ui(); };
+        d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store(PK('pcfg'), S.pcfg); G.ui(); }; });
+        box.appendChild(d);
       });
-      box.innerHTML = h;
-      box.querySelectorAll('.gname').forEach(function (el) { el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), n = +el.getAttribute('data-n'), a = S.place[k] || []; S.place[k] = a.length >= n ? [] : Array.apply(null, Array(n)).map(function (_, i) { return i; }); zGrids(); }; });
-      box.querySelectorAll('.cell').forEach(function (el) { el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), b = +el.getAttribute('data-b'), a = S.place[k] || (S.place[k] = []), i = a.indexOf(b); if (i >= 0) a.splice(i, 1); else a.push(b); zGrids(); }; });
-    }
-    if (S.prof === 'soft') $('s3-sum').textContent = S.zpresets.length ? zEnabled().length + ' zoom preset' + (zEnabled().length > 1 ? 's' : '') + ' on · ' + tot + ' placed' : 'Your zoom presets, beat by beat';
+      G.grids();
+    };
+    G.grids = function () {
+      var box = $(o.id + 'pgrids'), E = G.enabled(), tot = 0;
+      if (!S.clips.length || !S.beats.length || !E.length) {
+        box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Step 1 first: your comp.' : !S.beats.length ? 'Step 2 first: the beats.' : 'Turn on at least one ' + o.word + ' preset.') + '</div>';
+      } else {
+        var h = '';
+        S.clips.forEach(function (c, ci) {
+          var B = clipBeats(c);
+          h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
+          if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">No beats in this clip.</p></div>'; return; }
+          E.forEach(function (p) {
+            var k = key(ci, p), on = S.place[k] || []; tot += on.length;
+            h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '">' + o.icon + ' ' + esc(p.name) + '</button><div class="cells">';
+            B.forEach(function (_, bi) { h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on ' + o.cell : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>'; });
+            h += '</div></div>';
+          });
+          h += '</div>';
+        });
+        box.innerHTML = h;
+        box.querySelectorAll('.gname').forEach(function (el) { el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), n = +el.getAttribute('data-n'), a = S.place[k] || []; S.place[k] = a.length >= n ? [] : Array.apply(null, Array(n)).map(function (_, i) { return i; }); G.grids(); }; });
+        box.querySelectorAll('.cell').forEach(function (el) { el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), b = +el.getAttribute('data-b'), a = S.place[k] || (S.place[k] = []), i = a.indexOf(b); if (i >= 0) a.splice(i, 1); else a.push(b); G.grids(); }; });
+      }
+      if (S.prof === 'soft') $(o.sum).textContent = G.list.length ? E.length + ' ' + o.word + ' preset' + (E.length > 1 ? 's' : '') + ' on · ' + tot + ' placed' : 'Your ' + o.word + ' presets, beat by beat';
+    };
+    $(o.id + 'folder').onclick = function () {
+      jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; G.folder = r.folder; store(o.fkey, G.folder); G.list = []; G.refresh(true); toast('✓ ' + o.word + ' folder saved'); });
+    };
+    $(o.id + 'allon').onclick = function () { G.list.forEach(function (p) { cfg(p).on = true; }); store(PK('pcfg'), S.pcfg); G.ui(); };
+    $(o.id + 'alloff').onclick = function () { G.list.forEach(function (p) { cfg(p).on = false; }); store(PK('pcfg'), S.pcfg); G.ui(); };
+    $(o.id + 'wipe').onclick = function () { S.clips.forEach(function (c, ci) { G.list.forEach(function (p) { delete S.place[key(ci, p)]; }); }); G.grids(); };
+    return G;
   }
-  $('btn-zfolder').onclick = function () {
-    jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; S.zfolder = r.folder; store('soft.zfolder', S.zfolder); S.zpresets = []; refreshZPresets(); toast('✓ Zoom folder saved'); });
-  };
-  $('btn-zallon').onclick = function () { S.zpresets.forEach(function (p) { cfg(p).on = true; }); store(PK('pcfg'), S.pcfg); zUI(); };
-  $('btn-zalloff').onclick = function () { S.zpresets.forEach(function (p) { cfg(p).on = false; }); store(PK('pcfg'), S.pcfg); zUI(); };
-  $('btn-zpwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.zpresets.forEach(function (p) { delete S.place[key(ci, p)]; }); }); zGrids(); };
-  setInterval(function () { if (S.prof === 'soft') refreshZPresets(); }, 4000);
+  var GZ = PresetGroup({ id: 'z', fkey: 'soft.zfolder', word: 'zoom', icon: '🔍', flag: 'zp', cell: 'z', hue: 3, sum: 's3-sum', demo: ['zoom in soft', 'zoom out soft', 'zoom punch'] });
+  var GT = PresetGroup({ id: 't', fkey: 'soft.twfolder', word: 'Twixtor', icon: '🌀', flag: 'tp', cell: 'p', hue: 1, sum: 'stw-sum', clipOnly: true, demo: ['soft twixtor', 'reverse twixtor'] });
+  var GROUPS = [GT, GZ];
+  function softAll() { return GT.list.concat(GZ.list); }
+  function softEnabled() { return GT.enabled().concat(GZ.enabled()); }
+  function softUI() { GROUPS.forEach(function (G) { G.ui(); }); }
+  function softGrids() { GROUPS.forEach(function (G) { G.grids(); }); }
+  setInterval(function () { if (S.prof === 'soft') GROUPS.forEach(function (G) { G.refresh(); }); }, 4000);
   /* ---- profils : l'onglet Soft est une copie de Velo avec ses propres réglages ---- */
   function PK(k) { return S.prof === 'soft' ? 'soft.' + k : k; }
   var PLACES = { velo: null, soft: null }, ZDEF = { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' };
@@ -308,7 +322,8 @@
     S.presets = [];
     if (PLACES[p]) S.place = PLACES[p]; else { S.place = {}; }
     folderUI(); refreshPresets(true); renderZoom(); renderSolids(); renderCards(); renderGrids();
-    if (p === 'soft') { S.zpresets = []; refreshZPresets(); } else renderZoom();
+    if (p === 'soft') { GROUPS.forEach(function (G) { G.list = []; G.refresh(true); }); } else renderZoom();
+    renumber();
     if (!PLACES[p] && S.beats.length) { makeSug(); keepSug(true); renderGrids(); renderZoom(); renderSolids(); }
   }
   function cfg(p) {
@@ -316,7 +331,8 @@
     var tw = isTwix(p), c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: tw ? 'clip' : 'adjust', offset: 0 });
     /* Twixtor : toujours sur le clip ET toujours étiré d'un beat au suivant (1ère clé sur le beat, milieu au milieu, dernière sur le beat suivant) */
     if (tw) { c.mode = 'clip'; c.twix = true; c.stretch = true; }
-    if (p.zp) { c.stretch = true; c.zlock = true; }
+    if (p.zp) { c.stretch = true; }
+    if (p.tp) { c.mode = 'clip'; c.twix = true; c.stretch = true; }
     if (c.stretch === undefined) c.stretch = tw;
     return c;
   }
@@ -345,14 +361,14 @@
   /* bouton 🎞 sur une carte : fabrique (ou refait) son aperçu, seulement quand on appuie */
   function pvBtn(p, c) { var pv = prevOf(p, c); return '<button class="pvbtn" data-pp="' + esc(p.path) + '" title="' + (hasPrev(pv) ? 'Redo the preview' : 'Make the preview') + '">' + (hasPrev(pv) ? '⟳' : '🎞') + '</button>'; }
   function pvAsk(path) {
-    var p = S.presets.concat(finAll(), S.zpresets || []).filter(function (q) { return q.path === path; })[0]; if (!p) return;
+    var p = S.presets.concat(finAll(), softAll()).filter(function (q) { return q.path === path; })[0]; if (!p) return;
     if (!S.clips.length) return toast('Step 1 first: a comp with a clip (the preview uses your clip).', true);
     var k = prevKey(p, pcfgOf(p)); delete S.prev[k]; store('prev2', S.prev); PV_REQ[k] = 1; renderCards(); renderFinish(); autoPreviews();
     toast('🎞 Making the preview of “' + p.name + '”…');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pvbtn'); if (!b) return; e.stopPropagation(); e.preventDefault(); pvAsk(b.getAttribute('data-pp')); }, true);
   function autoPreviews() {
-    var allP = S.presets.concat(finAll(), S.zpresets || []);
+    var allP = S.presets.concat(finAll(), softAll());
     if (!cep || !S.clips.length || !allP.length) return;
     if (PV_BUSY) { PV_AGAIN = true; return; }
     var todo = allP.filter(function (p) { var k = prevKey(p, pcfgOf(p)); return !p.zoom && k && PV_REQ[k] && !prevOf(p, pcfgOf(p)); });
@@ -367,7 +383,7 @@
       $('pv-line').textContent = '🎞 Preview of “' + p.name + '” (' + i + '/' + todo.length + ')…';
       var t0 = Date.now();
       return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.2, fps: 10 }).then(function (r) {
-        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err, at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); return; }
+        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err, at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); if (S.prof === 'soft') softUI(); return; }
         var n = r.frames;
         return jsx('cp_prevFrames', { dir: dir, n: n }).then(function (r1) {
           if (!r1.ok) throw new Error(r1.err);
@@ -375,8 +391,8 @@
           return waitFor(function () { for (var q = 0; q < n; q++) if (window.cep.fs.stat(dir + '/f' + q + '.png').err) return false; return true; }, 12000, 80);
         }).then(function () { return new Promise(function (rr) { setTimeout(rr, 150); }); }).then(function () {
           return jsx('cp_prevEnd');
-        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; delete PV_REQ[key]; store('prev2', S.prev); renderCards(); renderFinish(); },
-          function (e) { S.prev[key] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e), at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); return jsx('cp_prevEnd'); });
+        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; delete PV_REQ[key]; store('prev2', S.prev); renderCards(); renderFinish(); if (S.prof === 'soft') softUI(); },
+          function (e) { S.prev[key] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e), at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); if (S.prof === 'soft') softUI(); return jsx('cp_prevEnd'); });
       }).then(one, function () { return jsx('cp_prevEnd').then(one); });
     }
     one().then(function () {
@@ -1105,13 +1121,14 @@
         var mv = zoomWindows(c, zb.filter(function (bi) { return B[bi] !== undefined; }).map(function (bi) { return B[bi]; }));
         if (mv.length) zoom = { moves: mv, size: S.z.size, infl: ZINF[S.z.curve] || 85, pull: (S.z.pull == null ? 30 : S.z.pull) / 100, track: null, spans: zoomSpans(c, mv) };
       }
-      (S.prof === 'soft' ? E.concat(zEnabled()) : E).forEach(function (p) {
+      (S.prof === 'soft' ? E.concat(softEnabled()) : E).forEach(function (p) {
         if (p.zoom) return;
         var k = cfg(p);
         (S.place[key(ci, p)] || []).forEach(function (bi) {
           if (B[bi] === undefined) return;
           var it = { t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 };
           if (p.zp) { it.face = true; it.t1 = B[bi + 1] !== undefined ? B[bi + 1] : c.outPoint; }
+          if (p.tp) { it.mode = 'clip'; it.stretch = true; }
           pr.push(it);
         });
       });
@@ -1302,7 +1319,7 @@
       document.body.classList.toggle('tab-soft', t === 'soft');
       if (t === 'files' && window.CPFiles) CPFiles.show();
       if (t === 'velo' || t === 'soft') setProfile(t);
-      if (t !== 'graphs' && t !== 'files') { S.tab = t; setStage(S.stage); renderSlides(); var f6 = stepEl(6); if (f6 && !f6.classList.contains('ok')) f6.querySelector('.sn').textContent = '6'; }
+      if (t !== 'graphs' && t !== 'files') { S.tab = t; setStage(S.stage); renderSlides(); renumber(); }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
   });
