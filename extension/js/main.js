@@ -261,7 +261,7 @@
         '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats">↔</button></div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
       d.querySelector('.thumb').onclick = function () { c.on = !c.on; store(PK('pcfg'), S.pcfg); zUI(); };
       d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store(PK('pcfg'), S.pcfg); zUI(); }; });
-      d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store(PK('pcfg'), S.pcfg); zUI(); };
+      d.querySelector('.stretch').onclick = function () { toast('Zoom presets always go from one beat to the next: 1st key on the beat, the middle one in the center, the last on the next beat.'); };
       box.appendChild(d);
     });
     zGrids();
@@ -316,6 +316,7 @@
     var tw = isTwix(p), c = S.pcfg[p.path] || (S.pcfg[p.path] = { on: true, mode: tw ? 'clip' : 'adjust', offset: 0 });
     /* Twixtor : toujours sur le clip ET toujours étiré d'un beat au suivant (1ère clé sur le beat, milieu au milieu, dernière sur le beat suivant) */
     if (tw) { c.mode = 'clip'; c.twix = true; c.stretch = true; }
+    if (p.zp) { c.stretch = true; c.zlock = true; }
     if (c.stretch === undefined) c.stretch = tw;
     return c;
   }
@@ -1054,6 +1055,45 @@
       });
     });
   }
+
+  /* Soft : trouve la tête de la personne pendant chaque zoom (même capture que le zoom velocity) */
+  function analyseFaces(plan, progress) {
+    var jobs = plan.clips.filter(function (c) { return c.faceTimes && c.faceTimes.length; });
+    if (!jobs.length || !cep) return Promise.resolve({ total: 0, found: 0 });
+    var all = []; jobs.forEach(function (j) { j.faceTimes.forEach(function (t) { all.push(t); }); });
+    var dir = CPUpdate.sysPath('userData') + '/Carlly-Pris/frames', stamp = Date.now(), models = CPUpdate.extDir() + '/models';
+    return jsx('cp_grabStart').then(function (g) {
+      if (!g.ok) throw new Error(g.err);
+      var res = [], i = 0, t0 = Date.now();
+      function next() {
+        if (i >= all.length) return Promise.resolve();
+        var idx = i++, f = (dir + '/cpf_' + stamp + '_' + idx + '.png').replace(/\\/g, '/');
+        var left = idx ? Math.round((Date.now() - t0) / idx * (all.length - idx) / 1000) : 0;
+        progress('◌ Finding the face ' + (idx + 1) + '/' + all.length + (left ? ' · ~' + left + ' s' : '') + '…');
+        return jsx('cp_grabOne', { t: all[idx], file: f }).then(function (r1) {
+          if (!r1.ok) throw new Error(r1.err);
+          return waitFor(function () { return !window.cep.fs.stat(f).err; }, 90000, 60);
+        }).then(function () {
+          var tries = 0;
+          return (function attempt() { return CPFocus.find(f, models).catch(function (e) { if (++tries > 30) throw e; return new Promise(function (r2) { setTimeout(r2, 150); }).then(attempt); }); })();
+        }).then(function (p) {
+          var kx = g.w / p.w, ky = g.h / p.h;
+          res[idx] = { t: all[idx], cands: (p.cands || []).map(function (q) { return { x: q.x * kx, y: q.y * ky, size: q.size * kx, score: q.score }; }), head: p.head ? { x: p.head.x * kx, y: p.head.y * ky } : null };
+          try { window.cep.fs.deleteFile(f); } catch (e) { }
+          return next();
+        });
+      }
+      return next().then(function () { return jsx('cp_grabEnd'); }, function (e) { return jsx('cp_grabEnd').then(function () { throw e; }); }).then(function () {
+        var o = 0, found = 0;
+        jobs.forEach(function (j) {
+          var pts = chooseSubject(res.slice(o, o + j.faceTimes.length), g.w, g.h); o += j.faceTimes.length;
+          pts.forEach(function (q) { if (q.ok) found++; });
+          j.faceTrack = smoothTrack(pts);
+        });
+        return { total: all.length, found: found };
+      });
+    });
+  }
   function buildPlan() {
     var E = enabled();
     var style = { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 };
@@ -1068,12 +1108,21 @@
       (S.prof === 'soft' ? E.concat(zEnabled()) : E).forEach(function (p) {
         if (p.zoom) return;
         var k = cfg(p);
-        (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
+        (S.place[key(ci, p)] || []).forEach(function (bi) {
+          if (B[bi] === undefined) return;
+          var it = { t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 };
+          if (p.zp) { it.face = true; it.t1 = B[bi + 1] !== undefined ? B[bi + 1] : c.outPoint; }
+          pr.push(it);
+        });
       });
       var sol = [];
       SOLIDS.forEach(function (p) { (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) sol.push({ t: B[bi], kind: p.kind }); }); });
+      /* moments où chercher le visage (pendant chaque zoom Soft) */
+      var fps = (S.comp && S.comp.fps) || 30, ft = [], seen = {};
+      pr.forEach(function (x) { if (!x.face) return; for (var t = x.t; t <= x.t1 + 1e-6; t += 3 / fps) ft.push(t); ft.push(x.t1); });
+      ft = ft.map(function (t) { return +(Math.round(t * fps) / fps).toFixed(5); }).filter(function (t) { if (seen[t]) return false; seen[t] = 1; return t < c.outPoint; }).sort(function (a, b) { return a - b; });
       var skip = pr.some(function (x) { return x.stretch && x.mode === 'clip'; });
-      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom, solids: sol };
+      return { ref: { index: c.index, name: c.name }, beats: B, presets: pr, skipVelo: skip, zoom: zoom, solids: sol, faceTimes: ft, faceTrack: null };
     });
     return { style: style, clips: clips, fxFollow: false };
   }
@@ -1110,7 +1159,7 @@
       var btn = $('btn-main');
       btn.disabled = true; status('Adding…', 'busy');
       var t0 = Date.now();
-      analyseZoom(plan, function (msg) { btn.textContent = msg; }).then(function (info) {
+      analyseZoom(plan, function (msg) { btn.textContent = msg; }).then(function (info) { return S.prof === 'soft' ? analyseFaces(plan, function (msg) { btn.textContent = msg; }).then(function (fi) { return fi.total ? fi : info; }) : info; }).then(function (info) {
       btn.textContent = S.tab === 'slides' ? '◌ Making the slides…' : '◌ Adding the effects…';
       S.lastFocus = info;
       jsx('cp_apply', plan).then(function (r) {
@@ -1118,7 +1167,7 @@
         if (!r.ok) { setStage('fx'); return fail(r); }
         status('Ready');
         $('d-comp').textContent = S.comp.name;
-        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets fitted to their clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Your effects are right on your beats.') + (r.merged ? ' ' + r.merged + ' effect(s) merged into the clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) stretched between beats.' : '') + (r.anchored ? ' ' + r.anchored + ' aligned on their strongest key.' : '') + (r.tiles ? ' Motion Tile centered on ' + r.tiles + ' effect(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effect(s) centered on the face.' : '') + (r.tracked ? ', face tracked on ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (found on ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % of frames)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) already parented: no zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effect(s) stretched over their clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' sliding clip(s).' : '') + (r.solids ? ' ⬜ ' + r.solids + ' white solid(s).' : '') + (r.twixFps ? ' Twixtor set to ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Not found: ' + r.missing.join(', ') : '') + (r.errs && r.errs.length ? ' ⚠ ' + r.errs.length + ' issue(s): ' + r.errs.slice(0, 3).join(' · ') : '');
+        $('d-txt').textContent = (S.tab === 'slides' ? r.clips + ' clips · ' + r.presets + ' presets fitted to their clips · ' : r.clips + ' clips · ' + r.beats + ' beats · ') + ((Date.now() - t0) / 1000).toFixed(1) + 's.' + (S.tab === 'slides' ? '' : ' Your effects are right on your beats.') + (r.merged ? ' ' + r.merged + ' effect(s) merged into the clip.' : '') + (r.stretched ? ' ' + r.stretched + ' preset(s) stretched between beats.' : '') + (r.anchored ? ' ' + r.anchored + ' aligned on their strongest key.' : '') + (r.tiles ? ' Motion Tile centered on ' + r.tiles + ' effect(s).' : '') + (r.zooms ? ' 🔍 ' + r.zooms + ' zoom(s)' + (r.followed ? ' ' + r.followed + ' effect(s) centered on the face.' : '') + (r.tracked ? ', face tracked on ' + r.tracked + ' clip(s)' + (S.lastFocus && S.lastFocus.total ? ' (found on ' + Math.round(100 * S.lastFocus.found / S.lastFocus.total) + ' % of frames)' : '') : '') + '.' : '') + (r.zoomSkip ? ' (' + r.zoomSkip + ' clip(s) already parented: no zoom)' : '') + (r.fitted ? ' ⇆ ' + r.fitted + ' effect(s) stretched over their clip.' : '') + (r.slides ? ' ⇆ ' + r.slides + ' sliding clip(s).' : '') + (r.solids ? ' ⬜ ' + r.solids + ' white solid(s).' : '') + (r.faced ? ' 🎯 ' + r.faced + ' zoom center(s) on the face.' : '') + (r.twixFps ? ' Twixtor set to ' + (Math.round(r.fps * 1000) / 1000) + ' fps.' : '') + (r.twix ? '' : '') + (r.missing.length ? ' Not found: ' + r.missing.join(', ') : '') + (r.errs && r.errs.length ? ' ⚠ ' + r.errs.length + ' issue(s): ' + r.errs.slice(0, 3).join(' · ') : '');
         $('d-line').textContent = summary(plan);
         $('done').className = 'done show';
         setStage('fin'); btn.classList.add('done'); btn.textContent = '✓ Effects added'; setTimeout(function () { setStage('fin'); }, 1400);

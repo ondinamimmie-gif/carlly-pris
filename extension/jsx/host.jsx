@@ -296,6 +296,34 @@ function cp_keyTimes(fxList) {
 }
 /* Slides : le preset a été fait sur un clip de référence (temps r0..r1 en « ticks »), ses clés vont de k0 à k1.
    On replace chaque clé au même endroit relatif sur le clip T0..T1 (courbes gardées, juste allongées). */
+function cp_faceCenter(fxList, layer, onClip, track, T0, T1) {
+    var pts = [], i, n = 0;
+    function walk(g) {
+        if (g.propertyType === PropertyType.PROPERTY) {
+            var vt = g.propertyValueType;
+            if ((vt === PropertyValueType.TwoD_SPATIAL || vt === PropertyValueType.TwoD) && /center|centre|anchor/i.test(g.name)) pts.push(g);
+            return;
+        }
+        for (var k = 1; k <= g.numProperties; k++) walk(g.property(k));
+    }
+    for (i = 0; i < fxList.length; i++) walk(fxList[i]);
+    if (!pts.length) return 0;
+    /* positions de la tête pendant le zoom (+ un point juste avant et juste après) */
+    var sel = [];
+    for (i = 0; i < track.length; i++) if (track[i][0] >= T0 - 0.2 && track[i][0] <= T1 + 0.2) sel.push(track[i]);
+    if (!sel.length) { var best = track[0], bd = 1e9; for (i = 0; i < track.length; i++) { var d = Math.abs(track[i][0] - T0); if (d < bd) { bd = d; best = track[i]; } } sel = [best]; }
+    for (i = 0; i < pts.length; i++) {
+        var P = pts[i];
+        try { P.expression = ""; P.expressionEnabled = false; } catch (e0) { }
+        while (P.numKeys > 0) P.removeKey(1);
+        if (sel.length === 1) P.setValue([sel[0][1], sel[0][2]]);
+        else for (var k = 0; k < sel.length; k++) { var idx = P.addKey(sel[k][0]); P.setValueAtKey(idx, [sel[k][1], sel[k][2]]); }
+        /* sur le clip, les points d'effet sont dans l'espace du calque */
+        if (onClip) try { P.expression = "fromComp(value)"; } catch (e1) { }
+        n++;
+    }
+    return n;
+}
 function cp_fitRef(list, T0, T1, ref) {
     if (!ref || T1 - T0 < 1e-4) return 0;
     var ts = cp_keyTimes(list);
@@ -696,7 +724,7 @@ function cp_apply(enc) {
         if (Lz) used[Lz.index] = 1;
         LZ.push(Lz);
     }
-    R.errs = [];
+    R.errs = []; R.faced = 0;
     try {
         for (var ci = 0; ci < P.clips.length; ci++) {
             var cl = P.clips[ci], L = LZ[ci];
@@ -806,6 +834,8 @@ function cp_apply(enc) {
                 if (x.fit === 'ref') R.fitted += cp_fitRef(lprops.length ? lprops : nl2, x.t, T1, x.ref);
                 else if (x.fit === 'clip') R.fitted += cp_stretch(nl2, x.t, T1, null, true);
                 else if (x.stretch) R.stretched += cp_stretch(nl2, x.t, Math.min(T1, L.outPoint), fd);
+                /* Soft : le centre de l'effet de zoom (ex. S_BlurMoCurves) suit la tête de la personne */
+                if (x.face && cl.faceTrack && cl.faceTrack.length) R.faced += cp_faceCenter(nl2, dest, dest !== L ? false : true, cl.faceTrack, x.t, Math.min(T1, L.outPoint));
                 else {
                     var span = cp_peakOnBeat(nl2, x.t, fd);
                     /* le calque d'effet doit couvrir les clés d'avant le beat */

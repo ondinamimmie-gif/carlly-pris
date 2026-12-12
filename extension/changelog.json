@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.35.0",
+  "notes": "Soft zooms: keys from beat to beat (middle in the center), zoom center on the person's face",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.34.0",
   "notes": "Soft: zooms are now your own presets (folder, cards, beats)",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.1.0",
   "notes": "New background: soft pencil meadow, Pris and Carlly sleeping",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.0.1",
-  "notes": "Previews made automatically",
   "date": "2026-12-12"
  }
 ]
