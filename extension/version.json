@@ -1,9 +1,10 @@
 {
- "version": "5.20.0",
- "notes": "WM : scale bounce (7), position bounce droite (8) et gauche (9)",
+ "version": "5.21.0",
+ "notes": "Nouveau logo Carlly Pris",
  "files": {
-  "index.html": "e347c4f67346b2acf87f04e467499f50b769555c",
+  "index.html": "c9c1d5efb69a82b105beb062b13fbbf6c68127a5",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
+  "img/logo.png": "a634ad70f8f8586d3332bf0f5a46b946997ce90d",
   "img/swirl.jpg": "26eeb2d7a4a35968b60c0b73ea41a84db934c8e4",
   "presets/overlays.ffx": "0966cbab64b3c4bf76210f9c55a9fd9fb2869ede",
   "presets/wm_text.ffx": "36bbcddb9f16071439d9886d95c25b86d19dd06e",
@@ -19,7 +20,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "faf1d658eafc74ed17641aefbe04a324dabf523b",
+  "css/style.css": "3d1d3dd6fada9d272b6f1df25759388ee086203e",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "b8c7eb3504fcbd6c1f3dab46229fb4c281c6da37",

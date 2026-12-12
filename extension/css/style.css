@@ -713,3 +713,6 @@ body.tab-files{padding-bottom:20px}
 .wmacard.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset,0 6px 20px -8px var(--pink-glow)}
 .wmacard.on .badge{background:var(--pink);color:#3A0D24}
 .wma .wl{display:inline-block;transform-origin:50% 60%;will-change:transform}
+
+/* v5.21 : logo */
+.brand .logo{height:88px;width:auto;display:block;margin:-6px 0 -4px -6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
