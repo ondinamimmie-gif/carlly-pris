@@ -1,6 +1,6 @@
 {
- "version": "5.24.0",
- "notes": "Tous les verts et roses aux teintes du fond",
+ "version": "5.24.1",
+ "notes": "Fond un peu assombri",
  "files": {
   "index.html": "f09e99ed7fef483deeb7d459b32453b569b25ac8",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
@@ -20,7 +20,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "e319407f2f01bd5e217d0a00fbd9c5b2a0a1163d",
+  "css/style.css": "9925b9ffcd04fea3d775beab6bdad84633ccf898",
   "js/beats.js": "eda8752bef5332108f3cbf2c6b27b20c6a02a74a",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "b8c7eb3504fcbd6c1f3dab46229fb4c281c6da37",
