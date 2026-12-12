@@ -82,6 +82,7 @@
     cp_finish: function () { return { ok: true, done: ['coloring'] }; },
     cp_finSet: function () { return { ok: true }; },
     cp_ovlSet: function () { return { ok: true }; },
+    cp_trSet: function () { return { ok: true, n: 3 }; },
     cp_loopPrecomp: function () { return { ok: true, n: 7, skipped: 1, b0: 0.35 }; },
     cp_loopDup: function () { return { ok: true, at: 8.55 }; },
     cp_wmSet: function () { return { ok: true, installed: true }; },
@@ -833,36 +834,32 @@
     var sig = list.map(function (p) { return p.path; }).join('|'), old = S.finList[k].map(function (p) { return p.path; }).join('|');
     S.finList[k] = list; return sig !== old;
   }
-  /* ---- Transition : un dossier de presets par onglet (Velo / Soft) ; la façon de les poser viendra plus tard ---- */
-  var TR = { list: [], sig: '' };
-  function trDir() { return load('trdir.' + S.prof, ''); }
-  function trScan() {
-    var d = trDir(), list = [];
-    if (d && cep && window.cep && window.cep.fs && !window.cep.fs.stat(d).err) list = scanDir(d.replace(/\\/g, '/'), 0, []);
-    else if (d && !cep) list = ['Zoom in', 'Spin', 'Whip left', 'Flash'].map(function (n) { return { name: n, path: d + '/' + n + '.ffx' }; });
-    list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
-    var sig = S.prof + '|' + list.map(function (p) { return p.path; }).join('|'), ch = sig !== TR.sig;
-    TR.list = list; TR.sig = sig; return ch;
-  }
+  /* ---- Transition : les presets de Pris, livrés avec l'extension (in = au début du clip, out = finit à la fin du clip) ---- */
+  var TRP = ['pris left in rotate', 'pris left out rotate', 'pris right in rotate', 'pris right out rotate'];
+  var TRON = load('tron', {});
+  function trPath(n) { return (cep ? CPUpdate.extDir() : '.') + '/presets/transitions/' + n + '.ffx'; }
   function renderTrans() {
-    trScan();
-    var d = trDir(), h = '<div class="fsh"><div class="ft"><b>Transitions</b><span>' + (d ? TR.list.length + ' preset(s)' : 'No folder yet') + '</span></div>' +
-      '<button class="chip' + (d ? ' ghost' : ' first') + '" id="tr-fd">' + (d ? 'Change folder' : '📁 Choose my folder') + '</button></div>';
-    if (!d) h += '<div class="empty">Your transitions folder: all your .ffx files will show up here.</div>';
-    else if (!TR.list.length) h += '<div class="empty">No .ffx files in this folder.</div>';
-    else {
-      h += '<div class="cards fcards">';
-      TR.list.forEach(function (p, i) { var hu = HUES[i % HUES.length]; h += '<div class="card trcard"><div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="tname">' + esc(p.name) + '</span></div><div class="cbody"><div class="cname">' + esc(p.name) + '</div></div></div>'; });
-      h += '</div>';
-    }
-    h += '<p class="hint" style="margin:8px 0 0">Coming soon: how the transitions are placed between your clips.</p>';
+    var h = '<div class="cards fcards">';
+    TRP.forEach(function (n, i) {
+      var hu = HUES[i % HUES.length], on = !!TRON[n], dir = / out /.test(n) ? 'out' : 'in';
+      h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-tr="' + esc(n) + '"><div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>' + (on ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
+    });
+    h += '</div><p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). <b>In</b> starts at the beginning of the clip, <b>out</b> ends at the end of the clip. Tap it again to remove it.</p>';
     $('trans').innerHTML = h;
-    $('str-sum').textContent = d && TR.list.length ? TR.list.length + ' transition preset(s)' : 'Your transition presets';
-    $('tr-fd').onclick = function () { jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; store('trdir.' + S.prof, r.folder); renderTrans(); }); };
-    document.querySelectorAll('#trans .trcard').forEach(function (cd) { cd.onclick = function () { toast('Transitions are not placed yet: coming soon.'); }; });
+    var nOn = TRP.filter(function (n) { return TRON[n]; }).length;
+    $('str-sum').textContent = nOn ? nOn + ' transition(s) applied' : 'In and out rotations';
+    document.querySelectorAll('#trans .trcard').forEach(function (cd) {
+      cd.onclick = function () {
+        var n = cd.getAttribute('data-tr'), off = !!TRON[n]; cd.classList.add('busy');
+        jsx('cp_trSet', { path: trPath(n), name: n, dir: / out /.test(n) ? 'out' : 'in', off: off }).then(function (r) {
+          cd.classList.remove('busy'); if (!r.ok) return toast(r.err, true);
+          if (off) delete TRON[n]; else TRON[n] = 1; store('tron', TRON); renderTrans();
+          toast(off ? n + ' removed' : '✦ ' + n + ' on ' + r.n + ' clip(s)');
+        });
+      };
+    });
   }
   setTimeout(function () { renumber(); renderTrans(); }, 0);
-  setInterval(function () { if (trScan()) renderTrans(); }, 4000);
   function finAll() { return S.finList.coloring.concat(S.finList.panning, S.finList.loop); }  /* les overlays ont leur propre aperçu : la vidéo */
   setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);
 

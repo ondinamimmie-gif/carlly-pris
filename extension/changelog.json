@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.41.0",
+  "notes": "Transition: Pris's 4 rotate presets built in (in = start of the clip, out = ends at the end of the clip)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.40.0",
   "notes": "New Transition step after the effects (folder + cards, placement coming soon)",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.10.4",
   "notes": "Graphs: transparent editor, dark curve",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.10.3",
-  "notes": "Finishing: icons removed",
   "date": "2026-12-12"
  }
 ]

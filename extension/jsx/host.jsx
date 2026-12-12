@@ -1355,3 +1355,46 @@ function cp_loopDup(enc) {
     app.endUndoGroup();
     return cp_s({ ok: true, at: last });
 }
+
+
+/* ---------- Transitions : presets « in » (clés au début du clip) et « out » (dernière clé à la fin du clip) ---------- */
+/* P = {path, name, dir:'in'|'out', off:bool} — sur les clips sélectionnés, sinon sur tous les clips */
+function cp_trSet(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P = cp_dec(enc), i, j, l, fd = c.frameDuration, tag = "CP tr · " + P.name, R = { ok: true, n: 0 };
+    var sel = c.selectedLayers, L = [];
+    for (i = 0; i < sel.length; i++) if (cp_isClip(sel[i])) L.push(sel[i]);
+    if (!L.length) for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) L.push(c.layer(i));
+    if (!L.length) return cp_err("No clips in this comp.");
+    app.beginUndoGroup("Carlly - Pris: transition");
+    try {
+        for (i = 1; i <= c.numLayers; i++) {
+            l = c.layer(i); if (!cp_isClip(l)) continue;
+            var fx0 = l.property("ADBE Effect Parade");
+            for (j = fx0.numProperties; j >= 1; j--) if (fx0.property(j).name === tag) fx0.property(j).remove();
+        }
+        if (P.off) { app.endUndoGroup(); return cp_s(R); }
+        var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Preset not found."); }
+        var ss = []; for (i = 0; i < sel.length; i++) ss.push(sel[i]);
+        for (i = 0; i < ss.length; i++) ss[i].selected = false;
+        var pt = c.time;
+        for (i = 0; i < L.length; i++) {
+            var A = L[i], fx = A.property("ADBE Effect Parade"), n0 = fx.numProperties;
+            c.time = A.inPoint; A.selected = true; A.applyPreset(f); A.selected = false;
+            fx = A.property("ADBE Effect Parade");
+            var nl = []; for (j = n0 + 1; j <= fx.numProperties; j++) nl.push(fx.property(j));
+            if (!nl.length) continue;
+            var kt = cp_keyTimes(nl);
+            if (kt.length) {
+                var d = P.dir === 'out' ? (A.outPoint - fd) - kt[kt.length - 1] : A.inPoint - kt[0];
+                cp_retime(nl, function (t) { return t + d; }, 1, fd);
+            }
+            for (j = 0; j < nl.length; j++) nl[j].name = tag;
+            R.n++;
+        }
+        c.time = pt;
+        for (i = 0; i < ss.length; i++) try { ss[i].selected = true; } catch (e1) { }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s(R);
+}

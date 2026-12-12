@@ -1,14 +1,18 @@
 {
- "version": "5.40.0",
- "notes": "New Transition step after the effects (folder + cards, placement coming soon)",
+ "version": "5.41.0",
+ "notes": "Transition: Pris's 4 rotate presets built in (in = start of the clip, out = ends at the end of the clip)",
  "files": {
-  "changelog.json": "5821ec3a177fcd55a880f4fb7d5842a545f0ec43",
-  "index.html": "007d021c1216353ddcdbad97e59aaf6c47fd729f",
+  "changelog.json": "4e7e328542d4f4f069f9bd19089c6e35f294d7ab",
+  "index.html": "46a3df6c0c5ef2125c3274d23498d320546e4ef2",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
   "presets/overlays.ffx": "0966cbab64b3c4bf76210f9c55a9fd9fb2869ede",
   "presets/wm_text.ffx": "36bbcddb9f16071439d9886d95c25b86d19dd06e",
+  "presets/transitions/pris left in rotate.ffx": "10b7041b8f94c36f54273a482c46417eb22f235c",
+  "presets/transitions/pris left out rotate.ffx": "b0fd9edc1deeb26096775b558cbc507d2034958d",
+  "presets/transitions/pris right in rotate.ffx": "3011035204df953f0e7518c091092fdde1d962b5",
+  "presets/transitions/pris right out rotate.ffx": "c66a19fc1f8d88af2d7bf8adbb4d188c081a64c1",
   "models/blazeface.bin": "3151355fcffc6ba51a90992d207fa7aa0e4f3faa",
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
   "models/movenet-lightning.bin": "662cb280dd328e2d4dd9c3638ef84e1169497f17",
@@ -27,9 +31,9 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "c946508dfea5365030935496653de4b2ed9b4a7d",
+  "js/main.js": "a0c874babf25fcb56b026b666136e5a18ac35bb9",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "9d2f32d560152910116a33b89068e49ddc847ab5"
+  "jsx/host.jsx": "75bd0f28fdd8412053aebd0e823a82d43243e941"
  }
 }
