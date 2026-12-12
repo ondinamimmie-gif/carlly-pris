@@ -4,6 +4,13 @@ Le panneau compare ce fichier (sur GitHub) avec sa copie locale et ne téléchar
 import hashlib, json, os, sys
 ext = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'extension')
 ver, notes = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else '')
+# historique des nouveautés (affiché dans le panneau)
+import datetime
+cl_p = os.path.join(ext, 'changelog.json')
+cl = json.load(open(cl_p, encoding='utf-8')) if os.path.exists(cl_p) else []
+cl = [x for x in cl if x.get('version') != ver]
+cl.insert(0, {'version': ver, 'notes': notes, 'date': datetime.date.today().isoformat()})
+json.dump(cl[:60], open(cl_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 files = {}
 for d, _, fs in os.walk(ext):
     for f in sorted(fs):

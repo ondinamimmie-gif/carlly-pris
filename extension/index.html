@@ -13,7 +13,7 @@
 
 <header class="top">
   <div class="brand"><img class="logo" src="img/logo.png" alt="Carlly Pris"><span id="ver" hidden></span></div>
-  <div class="hr"><button class="upd" id="upd"></button><div class="pill" id="status"><i></i><span>Prêt</span></div></div>
+  <div class="hr"><button class="upd" id="upd"></button><button class="autob" id="autob" title="Les mises à jour s'installent toutes seules · touche pour voir les nouveautés"><i></i>Update auto</button><div class="pill" id="status"><i></i><span>Prêt</span></div></div>
 </header>
 
 <div class="modes">
@@ -21,6 +21,11 @@
   <button class="mode on" data-tab="velo"><span class="mi">⚡</span><b>Velo</b></button>
   <button class="mode" data-tab="graphs"><span class="mi">〽</span><b>Graphs</b></button>
 </div>
+
+<div class="news" id="news"><div class="nbox"><div class="nh"><b>✦ Nouveautés</b><span id="news-ver"></span><button class="nx" id="news-x">×</button></div>
+  <div class="nauto"><i></i>Mises à jour automatiques : le panneau vérifie toutes les 2 minutes et s'installe tout seul.</div>
+  <div class="nlist" id="news-list"></div>
+  <div class="nfoot"><button class="chip" id="news-check">⟳ Vérifier maintenant</button></div></div></div>
 
 <section class="fpanel" id="files">
   <svg width="0" height="0" style="position:absolute"><defs>

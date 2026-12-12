@@ -920,7 +920,9 @@
   function doInstall(info) {
     if (INSTALLING) return; INSTALLING = true;
     var b = $('upd'); b.disabled = true; status('Mise à jour…', 'busy');
+    var fromV = CPUpdate.local().version;
     CPUpdate.install(info, function (i, n) { b.textContent = '◌ ' + i + '/' + n; }).then(function () {
+      store('justUpdated', fromV);
       toast('✓ Mis à jour en v' + info.remote.version + (info.remote.notes ? ' : ' + info.remote.notes : '') + '. Rechargement…');
       /* recharge le moteur After Effects puis le panneau, sans cache */
       loadHost();
@@ -934,6 +936,34 @@
     fn();
   }
   $('ver').onclick = function () { checkUpdate(true); };
+  /* ---- Nouveautés ---- */
+  function readChangelog() {
+    return new Promise(function (res) {
+      try {
+        if (cep && window.cep && window.cep.fs) { var r = window.cep.fs.readFile(CPUpdate.extDir() + '/changelog.json'); if (!r.err) return res(JSON.parse(r.data)); }
+      } catch (e) { }
+      try { var x = new XMLHttpRequest(); x.open('GET', 'changelog.json', true); x.onload = function () { try { res(JSON.parse(x.responseText)); } catch (e) { res([]); } }; x.onerror = function () { res([]); }; x.send(); } catch (e2) { res([]); }
+    });
+  }
+  function vnum(v) { return String(v || '0').split('.').map(function (n) { return ('000' + n).slice(-3); }).join('.'); }
+  function showNews(since) {
+    readChangelog().then(function (cl) {
+      var lv = CPUpdate.local().version, h = '';
+      $('news-ver').textContent = 'v' + lv;
+      if (!cl.length) h = '<div class="empty">Pas encore d\'historique.</div>';
+      cl.slice(0, 25).forEach(function (x, i) {
+        var fresh = since ? vnum(x.version) > vnum(since) : i === 0;
+        h += '<div class="nitem' + (fresh ? ' fresh' : '') + '"><div class="nv"><b>v' + esc(x.version) + '</b>' + (fresh ? '<em>Nouveau</em>' : '') + '<span>' + esc(x.date || '') + '</span></div><div class="nn">' + esc(x.notes || '') + '</div></div>';
+      });
+      $('news-list').innerHTML = h; $('news').classList.add('show');
+    });
+  }
+  $('autob').onclick = function () { showNews(); };
+  $('news-x').onclick = function () { $('news').classList.remove('show'); };
+  $('news').onclick = function (e) { if (e.target === $('news')) $('news').classList.remove('show'); };
+  $('news-check').onclick = function () { checkUpdate(true); };
+  /* juste après une mise à jour automatique : on montre ce qui a changé */
+  (function () { var j = load('justUpdated', null); if (j) { store('justUpdated', null); setTimeout(function () { showNews(j); }, 600); } })();
   loadHost(); checkUpdate(false);
   /* vérifie les nouvelles versions toutes les 2 minutes, et quand tu reviens sur le panneau */
   var lastCheck = Date.now();
