@@ -1,8 +1,8 @@
 {
- "version": "5.29.0",
- "notes": "Files: a song sets the comp length, or opens a new comp with it",
+ "version": "5.29.1",
+ "notes": "Step 1 works with an empty comp (no clips needed)",
  "files": {
-  "changelog.json": "5dbd14d1453916c2071c34e654dbcd99782b157f",
+  "changelog.json": "7e072b5c398c07b810c33f868e92a7479aa715e6",
   "index.html": "a9a201924ba9e78ae887811012c1a7ed2fd57e49",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -27,9 +27,9 @@
   "js/files.js": "4e05772e7a0d570b7605cf0977324472c23b53d8",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "c7ae868268040d7065e072645845b10b6e3e98ad",
+  "js/main.js": "bced58b3b93527b4ed6a404a4b59924a97ce872f",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "0de8c6e880e936e8d78b6137d4fbbc5e72981297"
+  "jsx/host.jsx": "9630084689e8833530f19455a28287f9ad057775"
  }
 }

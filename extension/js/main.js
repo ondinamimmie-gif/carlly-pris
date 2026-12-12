@@ -114,7 +114,7 @@
       S.comp = r.comp; S.audio = r.audio; S.clips = r.clips;
       if (r.markers.length && S.beatMode === 'me' && !S.beats.length) S.beats = r.markers;
       S.markers = r.markers;
-      okStep(1, '“' + r.comp.name + '” · ' + r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
+      okStep(1, '“' + r.comp.name + '” · ' + (r.clips.length ? r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') : 'no clips yet') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
       if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); }
       setTimeout(autoPreviews, 400);
       return true;

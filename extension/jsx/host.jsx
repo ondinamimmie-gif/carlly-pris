@@ -110,7 +110,7 @@ function cp_scan() {
         if (!A) for (i = 1; i <= c.numLayers; i++) if (cp_isAudio(c.layer(i))) { A = c.layer(i); break; }
         /* 1 seul clip sélectionné (souvent laissé par AE) = on prend TOUS les clips ; 2+ sélectionnés = seulement ceux-là */
         if (clips.length < 2) { clips = []; for (i = 1; i <= c.numLayers; i++) if (cp_isClip(c.layer(i))) clips.push(c.layer(i)); }
-        if (!clips.length) return cp_err("No video clips in the comp.");
+        /* pas encore de clip : ce n'est pas grave, la compo est quand même prise */
         clips.sort(function (a, b) { return a.inPoint - b.inPoint; });
         var out = [];
         for (i = 0; i < clips.length; i++) out.push({ index: clips[i].index, name: clips[i].name, inPoint: clips[i].inPoint, outPoint: clips[i].outPoint });

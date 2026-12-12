@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.29.1",
+  "notes": "Step 1 works with an empty comp (no clips needed)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.29.0",
   "notes": "Files: a song sets the comp length, or opens a new comp with it",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.4.0",
   "notes": "Slides like Kaz: your 14 presets built in, per-clip settings, fitted to each clip's length",
-  "date": "2026-12-11"
- },
- {
-  "version": "4.3.0",
-  "notes": "Pastel meadow (pink clouds, hills, flower field) + Carlly and Pris mascots",
   "date": "2026-12-11"
  }
 ]
