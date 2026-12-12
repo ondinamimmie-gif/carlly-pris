@@ -1,9 +1,9 @@
 {
- "version": "5.37.1",
- "notes": "Soft zooms: back to the zoom center on the face (like 5.36.1)",
+ "version": "5.38.0",
+ "notes": "Finishing: new Loop section (your folder, 1 click = on the whole comp)",
  "files": {
-  "changelog.json": "c8a4f91aecad1d533796c17aeb992159e1958c96",
-  "index.html": "2b8bba20a9fa669a0573525104de16cc83fa32d7",
+  "changelog.json": "07a9a0bec660dcbd66ca7037dc72dcc02ee46c37",
+  "index.html": "e4fff66f4f379d72ece80f89f7f35206d56078ce",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -27,7 +27,7 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "581694294a00383dd2ddf4fe49645878c0da7a13",
+  "js/main.js": "a78664139ce1592bc1704b8b78b0e8d74845591f",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
   "jsx/host.jsx": "80389949a0f82c2b26be4c2b431ab630e0101836"

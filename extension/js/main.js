@@ -763,8 +763,8 @@
 
   /* ---------------- 5 · finitions ---------------- */
   /* finitions : un dossier par catégorie, tous les presets en cartes avec aperçu, 1 clic = posé sur « ✦ Finitions » */
-  var FINK = [['coloring', '🎨', 'Coloring', 'Your color presets folder'], ['panning', '↔', 'Panning', 'Your panning presets folder'], ['overlay', '✨', 'Overlays', 'Your overlay videos folder', true], ['wm', '', 'WM', 'Your fonts folder (.ttf, .otf)', 'font']];
-  S.finDir = load('finDir', { coloring: '', panning: '', overlay: '' }); if (S.finDir.overlay === undefined) S.finDir.overlay = ''; S.finList = { coloring: [], panning: [], overlay: [], wm: [] }; if (S.finDir.wm === undefined) S.finDir.wm = '';
+  var FINK = [['coloring', '🎨', 'Coloring', 'Your color presets folder'], ['panning', '↔', 'Panning', 'Your panning presets folder'], ['loop', '🔁', 'Loop', 'Your loop presets folder'], ['overlay', '✨', 'Overlays', 'Your overlay videos folder', true], ['wm', '', 'WM', 'Your fonts folder (.ttf, .otf)', 'font']];
+  S.finDir = load('finDir', { coloring: '', panning: '', overlay: '' }); if (S.finDir.overlay === undefined) S.finDir.overlay = ''; S.finList = { coloring: [], panning: [], loop: [], overlay: [], wm: [] }; if (S.finDir.wm === undefined) S.finDir.wm = ''; if (S.finDir.loop === undefined) S.finDir.loop = '';
   var VIDX = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
   function scanVid(dir, depth, out) {
     var r = window.cep.fs.readdir(dir); if (r.err) return out;
@@ -831,7 +831,7 @@
     var sig = list.map(function (p) { return p.path; }).join('|'), old = S.finList[k].map(function (p) { return p.path; }).join('|');
     S.finList[k] = list; return sig !== old;
   }
-  function finAll() { return S.finList.coloring.concat(S.finList.panning); }  /* les overlays ont leur propre aperçu : la vidéo */
+  function finAll() { return S.finList.coloring.concat(S.finList.panning, S.finList.loop); }  /* les overlays ont leur propre aperçu : la vidéo */
   setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);
 
   /* ---- WM : animations de texte, avec aperçu qui calcule la même chose que l'expression ---- */
@@ -940,7 +940,7 @@
       };
     });
   }
-  function f2(k) { return k === 'coloring' ? 'Coloring' : k === 'overlay' ? 'Overlay' : k === 'wm' ? 'WM' : 'Panning'; }
+  function f2(k) { return k === 'coloring' ? 'Coloring' : k === 'overlay' ? 'Overlay' : k === 'wm' ? 'WM' : k === 'loop' ? 'Loop' : 'Panning'; }
 
 
 
@@ -1194,7 +1194,7 @@
   function runFinish() {
       var btn = $('btn-main');
       btn.disabled = true; btn.textContent = '◌ Adding the finishing…'; status('Adding…', 'busy');
-      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.prof === 'soft' && S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }).then(function () { return S.fin.wmAnim ? wmAnimApply() : null; }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.overlay ? 'overlay' : '', S.prof === 'soft' && S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
+      jsx('cp_finSet', { kind: 'coloring', path: S.fin.coloring ? S.fin.coloring.path : null }).then(function () { return jsx('cp_finSet', { kind: 'panning', path: S.fin.panning ? S.fin.panning.path : null }); }).then(function () { return jsx('cp_finSet', { kind: 'loop', path: S.fin.loop ? S.fin.loop.path : null }); }).then(function () { return S.fin.overlay ? jsx('cp_ovlSet', { path: S.fin.overlay.path, preset: CPUpdate.extDir() + '/presets/overlays.ffx' }) : null; }).then(function () { return S.prof === 'soft' && S.fin.wm && S.fin.wm.ps ? jsx('cp_wmSet', { ps: S.fin.wm.ps, text: 'carlly and pris', preset: CPUpdate.extDir() + '/presets/wm_text.ffx' }).then(function () { return S.fin.wmAnim ? wmAnimApply() : null; }) : null; }).then(function () { return { ok: true, done: [S.fin.coloring ? 'coloring' : '', S.fin.panning ? 'panning' : '', S.fin.loop ? 'loop' : '', S.fin.overlay ? 'overlay' : '', S.prof === 'soft' && S.fin.wm ? 'WM' : ''].filter(Boolean) }; }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return fail(r);
         status('Ready'); toast('✓ Finishing: ' + (r.done.join(', ') || 'nothing'));
