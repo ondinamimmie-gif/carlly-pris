@@ -703,3 +703,4 @@ body.tab-files{padding-bottom:20px}
 .fl.busy{opacity:.5;pointer-events:none}
 .fl.done{border-color:var(--sage)!important;box-shadow:0 0 0 1px var(--sage) inset}
 .spimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.perr{color:#FF9CC8!important;white-space:normal}

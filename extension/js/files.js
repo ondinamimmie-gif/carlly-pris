@@ -110,7 +110,7 @@
       return waitAll(dir, n, 20000);
     }).then(function () { return new Promise(function (r) { setTimeout(r, 200); }); }).then(function () {
       scpPrev[p.path] = { dir: dir, n: n, v: Date.now() };
-    }, function () { scpPrev[p.path] = { dir: dir, n: 0, v: 0 }; }).then(function () {
+    }, function (e) { scpPrev[p.path] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e).slice(0, 120), at: Date.now() }; }).then(function () {
       A.store('scpPrev', scpPrev); return A.jsx('cp_scpEnd');
     }).then(function () {
       scpBusy = false;
@@ -133,7 +133,8 @@
           var sp = scpPrev[p.path], ok = sp && sp.n > 0;
           h += '<div class="card fl scard" data-k="' + k + '" data-p="' + A.esc(p.path) + '"><div class="thumb has"><span class="vinit"><span class="tname">' + A.esc(p.name) + '</span></span>' +
             (ok ? '<img class="spimg" data-dir="' + A.esc(sp.dir) + '" data-n="' + sp.n + '" data-v="' + sp.v + '" src="' + frameSrc(sp, 0) + '">' : '') +
-            '</div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') + '</div></div>';
+            '</div><div class="cbody"><div class="cname">' + A.esc(p.name) + '</div>' + (p.sub ? '<div class="csub">' + A.esc(p.sub) + '</div>' : '') +
+            (sp && sp.err ? '<div class="csub perr">⚠ ' + A.esc(sp.err) + '</div>' : '') + '</div></div>';
           if (!sp) scpQueue.push(p);
         });
         h += '</div>';
@@ -173,5 +174,6 @@
   }
   KINDS.forEach(function (K) { refresh(K[0]); });
   setInterval(function () { if (!document.body.classList.contains('tab-files')) return; var ch = false; KINDS.forEach(function (K) { if (refresh(K[0])) ch = true; }); if (ch) render(); }, 4000);
-  window.CPFiles = { show: function () { KINDS.forEach(function (K) { refresh(K[0]); }); render(); } };
+  function retryFailed() { var ch = false; for (var k in scpPrev) if (scpPrev[k] && !scpPrev[k].n && Date.now() - (scpPrev[k].at || 0) > 30000) { delete scpPrev[k]; ch = true; } if (ch) A.store('scpPrev', scpPrev); }
+  window.CPFiles = { show: function () { retryFailed(); KINDS.forEach(function (K) { refresh(K[0]); }); render(); } };
 })();
