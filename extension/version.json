@@ -1,8 +1,8 @@
 {
- "version": "5.22.1",
- "notes": "Fond l\u00e9g\u00e8rement flou",
+ "version": "5.23.0",
+ "notes": "Mises \u00e0 jour automatiques sans fermer le panneau",
  "files": {
-  "index.html": "c9c1d5efb69a82b105beb062b13fbbf6c68127a5",
+  "index.html": "906561d6afd26f9e1a1f68a1a96842cd3ed49789",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "1e35588d8d8d8565b2a1a71a93c5df0bb2143180",
   "img/swirl.jpg": "8cacd2a43cb7a49a4a1b0d9d515f72b6c48a0b01",
@@ -26,7 +26,7 @@
   "js/files.js": "b8c7eb3504fcbd6c1f3dab46229fb4c281c6da37",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "4058cc08685d23fe0ac3205b28caba41dd60a8e4",
-  "js/main.js": "8afe26da5eeec92ae065699291b4c55df33f71e6",
+  "js/main.js": "f92843fe9cad6a314d5b2328dd7bce7f6a400e84",
   "js/update.js": "32c016a0772f0612f30cd844a60bf367d0ea41bc",
   "js/wmanim.js": "2f7e31e64cf304190c24e3fb56f581cb16055b9e",
   "jsx/host.jsx": "9cc1dc3d1e0fc4e3c8a89c2e754c3cec009c8abe"

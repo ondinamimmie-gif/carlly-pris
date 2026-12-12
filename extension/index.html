@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Carlly - Pris</title>
-<link rel="stylesheet" href="css/style.css">
+<script>document.write('<link rel="stylesheet" href="css/style.css?v='+Date.now()+'">');</script>
 </head>
 <body class="swirl">
 <div class="scene" aria-hidden="true">
@@ -139,14 +139,6 @@
 </footer>
 
 <div class="toast" id="toast"></div>
-<script src="js/update.js"></script>
-<script src="lib/human.js"></script>
-<script src="js/focus.js"></script>
-<script src="js/ffx.js"></script>
-<script src="js/beats.js"></script>
-<script src="js/wmanim.js"></script>
-<script src="js/main.js"></script>
-<script src="js/graphs.js"></script>
-<script src="js/files.js"></script>
+<script>(function(){var v=Date.now();["js/update.js", "lib/human.js", "js/focus.js", "js/ffx.js", "js/beats.js", "js/wmanim.js", "js/main.js", "js/graphs.js", "js/files.js"].forEach(function(s){document.write('<script src="'+s+'?v='+v+'"><\/script>');});})();</script>
 </body>
 </html>

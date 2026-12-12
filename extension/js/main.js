@@ -910,18 +910,35 @@
       if (!info.available) { if (manual) toast('✓ Tu as la dernière version (v' + lv + ')'); return; }
       b.textContent = '✦ Mise à jour v' + info.remote.version; b.className = 'upd show';
       b.title = info.remote.notes || '';
-      b.onclick = function () {
-        b.disabled = true; status('Mise à jour…', 'busy');
-        CPUpdate.install(info, function (i, n) { b.textContent = '◌ ' + i + '/' + n; }).then(function () {
-          toast('✓ Mis à jour en v' + info.remote.version + (info.remote.notes ? ' : ' + info.remote.notes : '') + '. Rechargement…');
-          setTimeout(function () { location.reload(); }, 1600);
-        }).catch(function (e) { b.disabled = false; b.textContent = '✦ Réessayer la mise à jour'; fail({ err: 'Mise à jour impossible : ' + e.message }); });
-      };
-      if (manual) toast('✦ Nouvelle version v' + info.remote.version + ' dispo');
+      b.onclick = function () { doInstall(info); };
+      /* automatique : dès qu'une version sort, elle s'installe toute seule et le panneau se recharge */
+      if (!manual) whenIdle(function () { doInstall(info); });
+      else toast('✦ Nouvelle version v' + info.remote.version + ' dispo');
     }).catch(function () { if (manual) toast('Pas de connexion pour vérifier les mises à jour.', true); });
+  }
+  var INSTALLING = false;
+  function doInstall(info) {
+    if (INSTALLING) return; INSTALLING = true;
+    var b = $('upd'); b.disabled = true; status('Mise à jour…', 'busy');
+    CPUpdate.install(info, function (i, n) { b.textContent = '◌ ' + i + '/' + n; }).then(function () {
+      toast('✓ Mis à jour en v' + info.remote.version + (info.remote.notes ? ' : ' + info.remote.notes : '') + '. Rechargement…');
+      /* recharge le moteur After Effects puis le panneau, sans cache */
+      loadHost();
+      setTimeout(function () { location.replace(location.pathname + '?u=' + Date.now() + location.hash); }, 1400);
+    }).catch(function (e) { INSTALLING = false; b.disabled = false; b.textContent = '✦ Réessayer la mise à jour'; fail({ err: 'Mise à jour impossible : ' + e.message }); });
+  }
+  /* on attend que rien ne tourne (application des effets, aperçus) avant de recharger */
+  function whenIdle(fn) {
+    var busy = ($('btn-main') && $('btn-main').disabled) || (typeof PV_BUSY !== 'undefined' && PV_BUSY);
+    if (busy) return setTimeout(function () { whenIdle(fn); }, 5000);
+    fn();
   }
   $('ver').onclick = function () { checkUpdate(true); };
   loadHost(); checkUpdate(false);
+  /* vérifie les nouvelles versions toutes les 2 minutes, et quand tu reviens sur le panneau */
+  var lastCheck = Date.now();
+  setInterval(function () { if (!INSTALLING) { lastCheck = Date.now(); checkUpdate(false); } }, 120000);
+  window.addEventListener('focus', function () { if (!INSTALLING && Date.now() - lastCheck > 45000) { lastCheck = Date.now(); checkUpdate(false); } });
 
   /* ---------------- onglets Velo / Graphs ---------------- */
   document.querySelectorAll('.mode[data-tab]').forEach(function (b) {
