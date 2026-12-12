@@ -974,15 +974,24 @@ function cp_wmSet(enc) {
 
 /* ---------- Files : importer un audio / sfx / scenepack dans la compo, à la tête de lecture ---------- */
 function cp_importFile(enc) {
-    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
-    var P = cp_dec(enc), f = new File(P.path), i, item = null;
+    var P = cp_dec(enc), c = cp_comp(), f = new File(P.path), i, item = null, made = false;
+    if (!c && P.kind !== 'audio') return cp_err("Open your comp.");
     if (!f.exists) return cp_err("File not found.");
     app.beginUndoGroup("Carlly - Pris: import");
     try {
         for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); try { if (it instanceof FootageItem && it.file && it.file.fsName === f.fsName) { item = it; break; } } catch (e0) { } }
         if (!item) item = app.project.importFile(new ImportOptions(f));
+        var ad = Math.max(1 / 60, item.duration || 1);
+        if (P.kind === 'audio') {
+            /* pas de compo ouverte : on en crée une à la bonne taille, de la durée de l'audio */
+            if (!c) {
+                var N = P.nc || { w: 1080, h: 1080, fps: 60 }, nm = item.name.replace(/\.[^.]+$/, "");
+                c = app.project.items.addComp(nm, Math.round(N.w), Math.round(N.h), 1, ad, N.fps); made = true;
+            } else c.duration = ad;
+            c.workAreaStart = 0; try { c.workAreaDuration = ad; } catch (ew) { }
+        }
         var L = c.layers.add(item);
-        L.startTime = c.time;
+        L.startTime = P.kind === 'audio' ? 0 : c.time;
         if (P.kind === 'scp' && L.hasVideo && L.width && L.height) {
             var k = Math.max(c.width / L.width, c.height / L.height) * 100;
             L.property("ADBE Transform Group").property("ADBE Scale").setValue([k, k]);
@@ -993,7 +1002,8 @@ function cp_importFile(enc) {
         L.selected = true;
     } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
-    return cp_s({ ok: true, name: item.name, at: c.time });
+    if (made) try { c.openInViewer(); } catch (eo) { }
+    return cp_s({ ok: true, name: item.name, at: c.time, made: made ? c.name : "", dur: P.kind === 'audio' ? c.duration : 0 });
 }
 
 

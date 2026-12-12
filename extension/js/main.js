@@ -1009,7 +1009,7 @@
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
     };
   });
-  window.CPApp = { jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
+  window.CPApp = { newComp: function () { return NC; }, scan: function () { return scanComp(true); }, jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
 
   /* ---------------- démarrage ---------------- */
   FINK.forEach(function (f) { finScan(f[0]); });

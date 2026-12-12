@@ -1,8 +1,8 @@
 {
- "version": "5.28.0",
- "notes": "New comp: create and open a comp (1080\u00d71080, 60 fps by default)",
+ "version": "5.29.0",
+ "notes": "Files: a song sets the comp length, or opens a new comp with it",
  "files": {
-  "changelog.json": "da8dd4c27aee7686be009242734cec70fab56a7e",
+  "changelog.json": "5dbd14d1453916c2071c34e654dbcd99782b157f",
   "index.html": "a9a201924ba9e78ae887811012c1a7ed2fd57e49",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -24,12 +24,12 @@
   "css/style.css": "0618fedd8237db75ab904f1262aac2a4bf9b25f3",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
-  "js/files.js": "863cd31ab4e79c7e84ce331a2e4f24b243682134",
+  "js/files.js": "4e05772e7a0d570b7605cf0977324472c23b53d8",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "56cada8116c02a1d3d8369628536b1959e672c1a",
+  "js/main.js": "c7ae868268040d7065e072645845b10b6e3e98ad",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "ebf4fde2b836f6825fdbca56001d4059563bfecb"
+  "jsx/host.jsx": "0de8c6e880e936e8d78b6137d4fbbc5e72981297"
  }
 }

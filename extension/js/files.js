@@ -151,7 +151,7 @@
     });
   }
   function render() {
-    var h = '<div class="fhint">Tap a file: it lands in your comp, <b>at the playhead</b>.</div>';
+    var h = '<div class="fhint">Tap a file: it lands in your comp, <b>at the playhead</b>. A song starts at 0 and sets the comp length (no comp open? one is created).</div>';
     KINDS.forEach(function (K) {
       var k = K[0], list = lists[k], op = open[k] !== false;
       h += '<div class="fbox' + (op ? ' open' : '') + '" data-k="' + k + '"><div class="fbh"><b>' + K[1] + '</b><span>' + (dirs[k] ? list.length + ' file' + (list.length > 1 ? 's' : '') : K[3]) + '</span>' +
@@ -192,9 +192,10 @@
       el.onclick = function () {
         var k = el.getAttribute('data-k'), path = el.getAttribute('data-p');
         el.classList.add('busy');
-        A.jsx('cp_importFile', { path: path, kind: k }).then(function (r) {
+        A.jsx('cp_importFile', { path: path, kind: k, nc: A.newComp ? A.newComp() : null }).then(function (r) {
           el.classList.remove('busy');
           if (!r.ok) return A.toast(r.err, true);
+          if (k === 'audio') { if (A.scan) setTimeout(A.scan, 300); return A.toast(r.made ? '✦ New comp “' + r.made + '” with your song (' + Math.round(r.dur) + ' s)' : '✦ Song added · comp set to ' + Math.round(r.dur) + ' s'); }
           el.classList.add('done'); setTimeout(function () { el.classList.remove('done'); }, 900);
           A.toast('✦ ' + (r.name || '') + ' added to your comp');
         });
