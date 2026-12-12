@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.32.0",
+  "notes": "Slides tab is back (between Velo and Graphs), with the missing fitting fixed",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.31.2",
   "notes": "Twixtor: keys back on your beats (always stretched beat to beat)",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "4.8.0",
   "notes": "Slides tab removed",
-  "date": "2026-12-12"
- },
- {
-  "version": "4.7.1",
-  "notes": "Slides: all clips in the comp, even if one clip is selected",
   "date": "2026-12-12"
  }
 ]

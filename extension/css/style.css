@@ -770,3 +770,4 @@ body.tab-files{padding-bottom:20px}
 .wvbtn{margin-left:6px;border:1px solid var(--line2);background:var(--elev);color:var(--ink2);border-radius:6px;font-size:10px;padding:0 6px;height:18px;vertical-align:1px;cursor:pointer}
 .wvbtn:hover{border-color:var(--pink);color:var(--ink)}
 .mini button.dis{opacity:.3;cursor:not-allowed}
+.modes{grid-template-columns:repeat(4,1fr)}

@@ -294,6 +294,23 @@ function cp_keyTimes(fxList) {
     out.sort(function (a, b) { return a - b; });
     return out;
 }
+/* Slides : le preset a été fait sur un clip de référence (temps r0..r1 en « ticks »), ses clés vont de k0 à k1.
+   On replace chaque clé au même endroit relatif sur le clip T0..T1 (courbes gardées, juste allongées). */
+function cp_fitRef(list, T0, T1, ref) {
+    if (!ref || T1 - T0 < 1e-4) return 0;
+    var ts = cp_keyTimes(list);
+    if (!ts.length) return 0;
+    if (ref.full || !(ref.r1 > ref.r0)) return ts.length > 1 ? cp_stretch(list, T0, T1, null, true) : 0;
+    var tF = ts[0], tL = ts[ts.length - 1], span = ref.r1 - ref.r0, spt;
+    if (ref.k1 > ref.k0 && tL - tF > 1e-6) spt = (tL - tF) / (ref.k1 - ref.k0);
+    else spt = (T1 - T0) / span;
+    var g = (T1 - T0) / span, f = g / spt;
+    cp_retime(list, function (t) {
+        var tick = ref.k0 + (t - tF) / spt;
+        return T0 + (tick - ref.r0) * g;
+    }, f, null);
+    return 1;
+}
 /* 1ère clé -> T0 (le beat), dernière -> T1 (beat suivant), le reste en proportion ; avec 3 clés, le milieu pile au centre */
 function cp_stretch(fxList, T0, T1, FD, exact) {
     var ts = cp_keyTimes(fxList);
