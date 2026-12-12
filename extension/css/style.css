@@ -772,3 +772,4 @@ body.tab-files{padding-bottom:20px}
 .mini button.dis{opacity:.3;cursor:not-allowed}
 .modes{grid-template-columns:repeat(4,1fr)}
 body:not(.tab-soft) .fsec-wm,body:not(.tab-soft) .only-soft{display:none}
+body.tab-soft .no-soft{display:none}

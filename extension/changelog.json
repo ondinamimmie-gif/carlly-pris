@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.34.0",
+  "notes": "Soft: zooms are now your own presets (folder, cards, beats)",
+  "date": "2026-12-12"
+ },
+ {
   "version": "5.33.1",
   "notes": "WM only in the Soft tab",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.0.1",
   "notes": "Previews made automatically",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.0.0",
-  "notes": "Animated previews of your presets on your clip, like Kaz",
   "date": "2026-12-12"
  }
 ]

@@ -93,11 +93,23 @@
   <section class="step only-velo" data-s="3">
     <div class="sh"><span class="sn">3</span><div class="st"><h2>Zooms</h2><p id="s3-sum">Zoom velocity centered on the person</p></div><span class="chev">⌄</span></div>
     <div class="sb">
+      <div class="no-soft">
       <div id="zcard"></div>
       <div class="where">
         <p class="wh"><b>📍 On which beats</b> — tap a beat to add or remove it. They alternate: <b class="zi">↗ in</b> then <b class="zo">↘ out</b>, etc.</p>
         <div class="chips"><button class="chip" id="btn-zall">All beats</button><button class="chip ghost" id="btn-zwipe">Clear</button></div>
         <div id="zgrids"></div>
+      </div>
+      </div>
+      <div class="only-soft">
+        <p class="fline" id="zfolder-line"></p>
+        <div class="chips"><button class="chip" id="btn-zfolder">📁 Choose my zoom presets folder</button><button class="chip" id="btn-zallon">All on</button><button class="chip" id="btn-zalloff">All off</button></div>
+        <div class="cards" id="zcards"></div>
+        <div class="where">
+          <p class="wh"><b>📍 Where they go</b> — tap a beat to put the zoom there. Click a row's name to fill it.</p>
+          <div class="chips"><button class="chip ghost" id="btn-zpwipe">Clear</button></div>
+          <div id="zpgrids"></div>
+        </div>
       </div>
     </div>
   </section>

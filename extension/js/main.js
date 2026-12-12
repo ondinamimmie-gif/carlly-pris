@@ -116,7 +116,7 @@
       if (r.markers.length && S.beatMode === 'me' && !S.beats.length) S.beats = r.markers;
       S.markers = r.markers;
       okStep(1, '“' + r.comp.name + '” · ' + (r.clips.length ? r.clips.length + ' clip' + (r.clips.length > 1 ? 's' : '') : 'no clips yet') + (r.audio ? ' · ♪ ' + r.audio.name : ''));
-      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); }
+      if (!sameClips) { renderTL(); renderGrids(); renderZoom(); renderSolids(); renderCards(); if (S.prof === 'soft') zGrids(); }
       renderSlides();
       setTimeout(autoPreviews, 400);
       return true;
@@ -148,7 +148,7 @@
     S.place = {}; makeSug(); keepSug(true);
     $('beats-ok').textContent = '✓ ' + msg; $('beats-ok').className = 'okmsg show';
     okStep(2, '✓ ' + S.beats.length + ' beats'); openStep(S.tab === 'slides' ? 's3' : 3);
-    renderTL(); renderGrids(); renderZoom(); renderSolids(); status('Ready');
+    renderTL(); renderGrids(); renderZoom(); renderSolids(); if (S.prof === 'soft') zGrids(); status('Ready');
   }
   $('btn-beats').onclick = function () {
     if (!S.comp) return toast('Start with step 1: use your open comp.', true);
@@ -226,6 +226,77 @@
     try { if (cep && window.cep && window.cep.fs) { var r = window.cep.fs.readFile(p.path, window.cep.encoding.Base64); if (!r.err) t = /twixtor/i.test(atob(r.data)); } } catch (e) { }
     return (TWX[p.path] = t);
   }
+
+  /* ---------------- Soft : zooms en presets (un dossier à toi, comme les effets) ---------------- */
+  S.zfolder = load('soft.zfolder', ''); S.zpresets = [];
+  function zEnabled() { return S.zpresets.filter(function (p) { return cfg(p).on; }); }
+  function refreshZPresets() {
+    if (!S.zfolder) { S.zpresets = []; return zUI(); }
+    var list;
+    if (cep && window.cep && window.cep.fs) {
+      if (window.cep.fs.stat(S.zfolder).err) { $('zfolder-line').textContent = '⚠ Folder not found: ' + S.zfolder; return; }
+      list = scanDir(S.zfolder.replace(/\\/g, '/'), 0, []);
+    } else list = ['zoom in soft', 'zoom out soft', 'zoom punch'].map(function (n) { return { name: n, path: S.zfolder + '/' + n + '.ffx' }; });
+    list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    list.forEach(function (p) { p.zp = true; p.keys = (cep && window.CPFfx) ? CPFfx.infoFile(p.path) : { n: 3, peak: 2 }; });
+    var sig = list.map(function (p) { return p.path; }).join('|'), old = S.zpresets.map(function (p) { return p.path; }).join('|');
+    if (sig === old) return;
+    S.zpresets = list; zUI();
+  }
+  function zUI() {
+    var has = !!S.zfolder, short = has ? S.zfolder.replace(/\\/g, '/').split('/').filter(Boolean).pop() : '';
+    $('btn-zfolder').textContent = has ? 'Change folder' : '📁 Choose my zoom presets folder';
+    $('btn-zfolder').className = has ? 'chip ghost' : 'chip first';
+    $('zfolder-line').innerHTML = has ? '📁 <b>' + esc(short) + '</b> · ' + S.zpresets.length + ' zoom preset' + (S.zpresets.length > 1 ? 's' : '') + ' · <span class="live">● updates by itself</span>'
+      : 'Choose the folder where you keep your zoom .ffx files. <b>Just once</b>: they show up here by themselves.';
+    var box = $('zcards'); box.innerHTML = '';
+    if (!S.zpresets.length) box.innerHTML = '<div class="empty">Add your zoom presets folder to see them here ✦</div>';
+    S.zpresets.forEach(function (p, i) {
+      var c = cfg(p), hu = HUES[(i + 3) % HUES.length], d = document.createElement('div'), pv = prevOf(p, c);
+      d.className = 'card' + (c.on ? ' on' : '');
+      d.innerHTML = '<div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + esc(p.name) + '</span>') +
+        '<span class="badge">' + (c.on ? '✓ On' : 'Off') + '</span>' + pvBtn(p, c) + '</div>' +
+        '<div class="cbody"><div class="cname">🔍 ' + esc(p.name) + '</div><div class="copt"><div class="mini"><button data-m="adjust" class="' + (c.mode === 'adjust' ? 'on' : '') + '" title="One adjustment layer per beat">Layer</button><button data-m="clip" class="p ' + (c.mode === 'clip' ? 'on' : '') + '" title="Right on the clip (keys merged)">Clip</button></div>' +
+        '<button class="stretch' + (c.stretch ? ' on' : '') + '" title="Stretched between 2 beats">↔</button></div>' + (c.stretch ? '<div class="stx">↔ 1st key on this beat, last on the next one</div>' : anchorUI(p, c)) + '</div>';
+      d.querySelector('.thumb').onclick = function () { c.on = !c.on; store(PK('pcfg'), S.pcfg); zUI(); };
+      d.querySelectorAll('.mini button').forEach(function (b) { b.onclick = function () { c.mode = b.getAttribute('data-m'); store(PK('pcfg'), S.pcfg); zUI(); }; });
+      d.querySelector('.stretch').onclick = function () { c.stretch = !c.stretch; store(PK('pcfg'), S.pcfg); zUI(); };
+      box.appendChild(d);
+    });
+    zGrids();
+  }
+  function zGrids() {
+    var box = $('zpgrids'), E = zEnabled(), tot = 0;
+    if (!S.clips.length || !S.beats.length || !E.length) {
+      box.innerHTML = '<div class="empty" style="margin-top:8px">' + (!S.clips.length ? 'Step 1 first: your comp.' : !S.beats.length ? 'Step 2 first: the beats.' : 'Turn on at least one zoom preset.') + '</div>';
+    } else {
+      var h = '';
+      S.clips.forEach(function (c, ci) {
+        var B = clipBeats(c);
+        h += '<div class="gclip"><h4>Clip ' + (ci + 1) + ' <span>' + esc(c.name) + ' · ' + B.length + ' beat' + (B.length > 1 ? 's' : '') + '</span></h4>';
+        if (!B.length) { h += '<p class="hint" style="margin:0 0 6px">No beats in this clip.</p></div>'; return; }
+        E.forEach(function (p) {
+          var k = key(ci, p), on = S.place[k] || []; tot += on.length;
+          h += '<div class="grow"><button class="gname" data-k="' + encodeURIComponent(k) + '" data-n="' + B.length + '">🔍 ' + esc(p.name) + '</button><div class="cells">';
+          B.forEach(function (_, bi) { h += '<button class="cell' + (on.indexOf(bi) >= 0 ? ' on z' : '') + '" data-k="' + encodeURIComponent(k) + '" data-b="' + bi + '">' + (bi + 1) + '</button>'; });
+          h += '</div></div>';
+        });
+        h += '</div>';
+      });
+      box.innerHTML = h;
+      box.querySelectorAll('.gname').forEach(function (el) { el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), n = +el.getAttribute('data-n'), a = S.place[k] || []; S.place[k] = a.length >= n ? [] : Array.apply(null, Array(n)).map(function (_, i) { return i; }); zGrids(); }; });
+      box.querySelectorAll('.cell').forEach(function (el) { el.onclick = function () { var k = decodeURIComponent(el.getAttribute('data-k')), b = +el.getAttribute('data-b'), a = S.place[k] || (S.place[k] = []), i = a.indexOf(b); if (i >= 0) a.splice(i, 1); else a.push(b); zGrids(); }; });
+    }
+    if (S.prof === 'soft') $('s3-sum').textContent = S.zpresets.length ? zEnabled().length + ' zoom preset' + (zEnabled().length > 1 ? 's' : '') + ' on · ' + tot + ' placed' : 'Your zoom presets, beat by beat';
+  }
+  $('btn-zfolder').onclick = function () {
+    jsx('cp_pickFolder').then(function (r) { if (!r.ok) return; S.zfolder = r.folder; store('soft.zfolder', S.zfolder); S.zpresets = []; refreshZPresets(); toast('✓ Zoom folder saved'); });
+  };
+  $('btn-zallon').onclick = function () { S.zpresets.forEach(function (p) { cfg(p).on = true; }); store(PK('pcfg'), S.pcfg); zUI(); };
+  $('btn-zalloff').onclick = function () { S.zpresets.forEach(function (p) { cfg(p).on = false; }); store(PK('pcfg'), S.pcfg); zUI(); };
+  $('btn-zpwipe').onclick = function () { S.clips.forEach(function (c, ci) { S.zpresets.forEach(function (p) { delete S.place[key(ci, p)]; }); }); zGrids(); };
+  setInterval(function () { if (S.prof === 'soft') refreshZPresets(); }, 4000);
   /* ---- profils : l'onglet Soft est une copie de Velo avec ses propres réglages ---- */
   function PK(k) { return S.prof === 'soft' ? 'soft.' + k : k; }
   var PLACES = { velo: null, soft: null }, ZDEF = { on: true, size: 125, curve: 'normale', center: 'auto', pull: 30, fx: 'oui' };
@@ -237,6 +308,7 @@
     S.presets = [];
     if (PLACES[p]) S.place = PLACES[p]; else { S.place = {}; }
     folderUI(); refreshPresets(true); renderZoom(); renderSolids(); renderCards(); renderGrids();
+    if (p === 'soft') { S.zpresets = []; refreshZPresets(); } else renderZoom();
     if (!PLACES[p] && S.beats.length) { makeSug(); keepSug(true); renderGrids(); renderZoom(); renderSolids(); }
   }
   function cfg(p) {
@@ -272,14 +344,14 @@
   /* bouton 🎞 sur une carte : fabrique (ou refait) son aperçu, seulement quand on appuie */
   function pvBtn(p, c) { var pv = prevOf(p, c); return '<button class="pvbtn" data-pp="' + esc(p.path) + '" title="' + (hasPrev(pv) ? 'Redo the preview' : 'Make the preview') + '">' + (hasPrev(pv) ? '⟳' : '🎞') + '</button>'; }
   function pvAsk(path) {
-    var p = S.presets.concat(finAll()).filter(function (q) { return q.path === path; })[0]; if (!p) return;
+    var p = S.presets.concat(finAll(), S.zpresets || []).filter(function (q) { return q.path === path; })[0]; if (!p) return;
     if (!S.clips.length) return toast('Step 1 first: a comp with a clip (the preview uses your clip).', true);
     var k = prevKey(p, pcfgOf(p)); delete S.prev[k]; store('prev2', S.prev); PV_REQ[k] = 1; renderCards(); renderFinish(); autoPreviews();
     toast('🎞 Making the preview of “' + p.name + '”…');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pvbtn'); if (!b) return; e.stopPropagation(); e.preventDefault(); pvAsk(b.getAttribute('data-pp')); }, true);
   function autoPreviews() {
-    var allP = S.presets.concat(finAll());
+    var allP = S.presets.concat(finAll(), S.zpresets || []);
     if (!cep || !S.clips.length || !allP.length) return;
     if (PV_BUSY) { PV_AGAIN = true; return; }
     var todo = allP.filter(function (p) { var k = prevKey(p, pcfgOf(p)); return !p.zoom && k && PV_REQ[k] && !prevOf(p, pcfgOf(p)); });
@@ -987,13 +1059,13 @@
     var style = { velo: null, zoom: null, center: 'mid', blur: 0, fade: 0 };
     var clips = S.clips.map(function (c, ci) {
       var B = clipBeats(c), pr = [];
-      var zb = S.z.on ? (S.place[key(ci, ZOOM)] || []).slice().sort(function (a, b) { return a - b; }) : [];
+      var zb = (S.z.on && S.prof !== 'soft') ? (S.place[key(ci, ZOOM)] || []).slice().sort(function (a, b) { return a - b; }) : [];
       var zoom = null;
       if (zb.length) {
         var mv = zoomWindows(c, zb.filter(function (bi) { return B[bi] !== undefined; }).map(function (bi) { return B[bi]; }));
         if (mv.length) zoom = { moves: mv, size: S.z.size, infl: ZINF[S.z.curve] || 85, pull: (S.z.pull == null ? 30 : S.z.pull) / 100, track: null, spans: zoomSpans(c, mv) };
       }
-      E.forEach(function (p) {
+      (S.prof === 'soft' ? E.concat(zEnabled()) : E).forEach(function (p) {
         if (p.zoom) return;
         var k = cfg(p);
         (S.place[key(ci, p)] || []).forEach(function (bi) { if (B[bi] !== undefined) pr.push({ t: B[bi], path: p.path, name: p.name, offset: 0, mode: k.mode, stretch: !!k.stretch, beatNo: bi + 1 }); });
