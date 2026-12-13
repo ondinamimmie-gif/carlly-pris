@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.47.2",
+  "notes": "Frosted blur behind the cards is back",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.47.1",
   "notes": "Background blur is back; animations no longer blur the text (no more zooming)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.14.3",
   "notes": "SCP: host reloads automatically, video fallback, visible errors",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.14.2",
-  "notes": "SCP: preview retry + error message",
   "date": "2026-12-12"
  }
 ]

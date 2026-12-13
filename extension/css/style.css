@@ -821,7 +821,6 @@ body.at-home .home{animation:hin .35s ease-out}
 body.swirl .hbtn{background:rgba(12,16,14,.80);border-color:rgba(255,255,255,.10);box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
 body.swirl .hbtn:not(.soon):hover{background:rgba(12,16,14,.86)}
 /* ===== animations partout ===== */
-.hbtn,body.swirl .hbtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .hbtn::after{display:none!important}
 .hbtn:not(.soon):hover,.hbtn[data-go="soft"]:hover{box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
 @keyframes pin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -892,7 +891,6 @@ body.tab-soft .step .sh:hover .sn{background:#FFC4DE;border-color:#FFC4DE;color:
 .newc,.where{transition:border-color .2s}.newc:hover,.where:hover{border-color:rgba(215,255,193,.3)}
 .ncrow input,.ncrow select{transition:border-color .2s,box-shadow .2s}.ncrow input:focus,.ncrow select:focus{border-color:#D7FFC1;box-shadow:0 0 0 2px rgba(215,255,193,.2);outline:none}
 /* ===== v5.47 : plus de flou, contour partout, plus d'ombre et de relief ===== */
-*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 :root{--ol:rgba(255,255,255,.22);--relief:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.45);--drop:0 3px 0 rgba(0,0,0,.35),0 14px 30px -10px rgba(0,0,0,.75)}
 body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox,.gpanel .gedit,.gpanel .glib,.news .nbox{
   border:1.5px solid var(--ol)!important;box-shadow:var(--relief),var(--drop)!important;background:rgba(14,18,16,.92)}
@@ -919,3 +917,7 @@ body.swirl .step.active{border-color:var(--pink)!important;box-shadow:var(--reli
 .chip:active,.btn:active,.back:active,.sg:active,.mini button:active,.stretch:active,.autob:active,.pvbtn:active,.nx:active,.card:active,.hbtn:not(.soon):active,.step .sh:active,#nc-pre button:active,.cbg button:active,.tg:active{transform:translateY(2px)!important}
 .cbg button:hover{transform:translateY(-2px)}
 .hbtn:not(.soon):hover .hi,.step .sh:hover .sn{transform:rotate(-8deg)}
+/* v5.47.2 : le flou derrière les cartes revient (verre dépoli) */
+body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox,.news .nbox,.toast,.dock{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox{background:rgba(14,18,16,.80)}
+body.swirl .step.open{background:rgba(14,18,16,.86)}

@@ -1,8 +1,8 @@
 {
- "version": "5.47.1",
- "notes": "Background blur is back; animations no longer blur the text (no more zooming)",
+ "version": "5.47.2",
+ "notes": "Frosted blur behind the cards is back",
  "files": {
-  "changelog.json": "3131493dba57f8a8a5a19398fc42b7f2dc40c762",
+  "changelog.json": "44be7e8c1be0e6b6a490e0ee9423eef05e4c0568",
   "index.html": "9fa32b89cd83d2f4b8ae29e4063aa1d16a58ba1d",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -33,7 +33,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "cab3bb2a84857b30d0e9049b3571ae2d6058c75f",
+  "css/style.css": "6c0e791e85e4d4310191e8dec5cd3513fc4d4c0e",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
