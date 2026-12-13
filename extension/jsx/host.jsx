@@ -1439,8 +1439,12 @@ function cp_pcAdjust(c, idx, nm) {
 function cp_toolPrecomp(enc) {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc) || {}, idx = [], i, l;
-    for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (P.clips ? cp_isClip(l) || cp_clipTag(l) : true) idx.push(i); }
+    /* Precomp all clips : si des calques sont sélectionnés, seulement eux (chacun dans sa précompo) ; sinon tous les clips */
+    var sel = c.selectedLayers, picked = false;
+    if (P.clips && sel.length) { for (i = 0; i < sel.length; i++) if (!cp_isAudio(sel[i])) idx.push(sel[i].index); picked = idx.length > 0; }
+    if (!picked) for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (P.clips ? cp_isClip(l) || cp_clipTag(l) : true) idx.push(i); }
     if (!idx.length) return cp_err(P.clips ? "No clips in this comp." : "This comp is empty.");
+    idx.sort(function (x, y) { return x - y; });
     app.beginUndoGroup("Carlly - Pris: precompose");
     var L;
     try {
@@ -1451,7 +1455,7 @@ function cp_toolPrecomp(enc) {
     }
     catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
-    return cp_s({ ok: true, n: idx.length, name: L ? L.source.name : "" });
+    return cp_s({ ok: true, n: idx.length, sel: picked, name: L ? L.source.name : "" });
 }
 function cp_toolEnter() {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");

@@ -1,9 +1,9 @@
 {
- "version": "5.56.3",
- "notes": "Precomps: exact length, rounded up so the clip is never cut",
+ "version": "5.57.0",
+ "notes": "Precomp all clips: select clips to precomp only those, each on its own (nothing selected = all clips)",
  "files": {
-  "changelog.json": "cb3273e0a43dfe5540f61236c0c41f117968b279",
-  "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
+  "changelog.json": "d5e89a5849d2eea8074c96b645f31938815477b4",
+  "index.html": "9c0a6fa4e628b8899db0cdecdbd5ddc07940036e",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -41,9 +41,9 @@
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
+  "js/main.js": "fc3029ff1343829949a2b68d93e1d3cf2a3b9bfb",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "ee692b5bb825c2b513a70cb24fb33ed8995802f0"
+  "jsx/host.jsx": "0ee0d46ca79d7f9db97be9cf0b97620874257073"
  }
 }
