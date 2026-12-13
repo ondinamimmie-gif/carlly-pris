@@ -1,8 +1,8 @@
 {
- "version": "5.56.0",
- "notes": "Precomp all clips: each precomp is exactly as long as its clip (checked frame by frame, falls back to the plain precomp if anything is off)",
+ "version": "5.56.1",
+ "notes": "Precomp all clips: precomp as long as the clip, without the log that broke the call",
  "files": {
-  "changelog.json": "34c74902ded2d8704b0edc4a18fe25d09648130d",
+  "changelog.json": "c2d931aab7ef775f616161c632334b401085ecd9",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "36854cec2fac2151c7e00a71fd32a441fe0edcdd"
+  "jsx/host.jsx": "6c3c9ff44d67f957bd5a71a913126b958497e2c3"
  }
 }

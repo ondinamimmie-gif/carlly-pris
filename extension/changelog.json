@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.56.1",
+  "notes": "Precomp all clips: precomp as long as the clip, without the log that broke the call",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.56.0",
   "notes": "Precomp all clips: each precomp is exactly as long as its clip (checked frame by frame, falls back to the plain precomp if anything is off)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.35.0",
   "notes": "Soft zooms: keys from beat to beat (middle in the center), zoom center on the person's face",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.34.0",
-  "notes": "Soft: zooms are now your own presets (folder, cards, beats)",
   "date": "2026-12-12"
  }
 ]
