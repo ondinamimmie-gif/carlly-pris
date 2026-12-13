@@ -188,7 +188,7 @@
         A.jsx('cp_pickFolder').then(function (r) { if (!r || !r.ok) return; dirs[k] = r.folder; A.store('filesDir', dirs); refresh(k); render(); }); };
     });
     document.querySelectorAll('#files-body .fbh').forEach(function (hd) {
-      hd.onclick = function () { var k = hd.parentNode.getAttribute('data-k'); open[k] = !(open[k] !== false); A.store('filesOpen', open); hd.parentNode.classList.toggle('open', open[k]); };
+      hd.onclick = function () { var k = hd.parentNode.getAttribute('data-k'); open[k] = !(open[k] !== false); A.store('filesOpen', open); hd.parentNode.classList.toggle('open', open[k]); if (open[k] && window.CPAnim) CPAnim(hd.parentNode); };
     });
     document.querySelectorAll('#files-body [data-sp]').forEach(function (b) {
       b.onclick = function (e) { e.stopPropagation(); var pth = b.getAttribute('data-sp'); delete scpPrev[pth]; A.store('scpPrev', scpPrev); SREQ[pth] = 1; render(); A.toast('🎞 Making the preview…'); };

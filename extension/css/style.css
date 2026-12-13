@@ -921,3 +921,50 @@ body.swirl .step.active{border-color:var(--pink)!important;box-shadow:var(--reli
 body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox,.news .nbox,.toast,.dock{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox{background:rgba(14,18,16,.80)}
 body.swirl .step.open{background:rgba(14,18,16,.86)}
+/* ===== v5.48 : animations sur TOUT (Files, Graphs, Finishing, What's new…) ===== */
+button:not(:disabled),.gt,.arow,.fbh,.fsh,.radio,.seg button,.wl{transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s,box-shadow .2s,background .2s,color .2s}
+button:not(:disabled):not(.hbtn):hover{transform:translateY(-2px)}
+button:not(:disabled):active{transform:translateY(2px)!important}
+/* Files */
+.fbox{transition:transform .22s cubic-bezier(.3,1.6,.5,1),border-color .2s,box-shadow .25s}
+.fbox:not(.open):hover{transform:translateY(-3px);border-color:#D7FFC1!important;box-shadow:var(--relief),0 5px 0 rgba(0,0,0,.35),0 20px 36px -10px rgba(0,0,0,.8)!important}
+.fbox.open:hover{border-color:rgba(215,255,193,.45)!important}
+.fbh:active{transform:translateY(2px)}
+.fbh:hover .fchev{color:#D7FFC1}.fchev{transition:transform .3s cubic-bezier(.3,1.6,.5,1),color .2s}
+.fbox.enter .fbb{animation:sbin .3s ease-out backwards}
+.fbox.enter .fbb .card,.fbox.enter .fbb .arow{animation:cardin .4s cubic-bezier(.2,.8,.3,1) backwards}
+.fbox.enter .fbb>.cards>:nth-child(2),.fbox.enter .fbb>.arow:nth-child(2){animation-delay:.04s}
+.fbox.enter .fbb>.cards>:nth-child(3),.fbox.enter .fbb>.arow:nth-child(3){animation-delay:.08s}
+.fbox.enter .fbb>.cards>:nth-child(n+4),.fbox.enter .fbb>.arow:nth-child(n+4){animation-delay:.12s}
+#files.pin .fbox{animation:pin .4s cubic-bezier(.2,.8,.3,1) backwards}
+#files.pin .fbox:nth-of-type(2){animation-delay:.06s}#files.pin .fbox:nth-of-type(3){animation-delay:.12s}
+.fhint{animation:pin .4s ease-out backwards}
+.arow{border-radius:12px}
+.arow:hover{transform:translateY(-2px);background:rgba(255,255,255,.04);box-shadow:0 8px 18px -10px rgba(0,0,0,.7)}
+.arow:active{transform:translateY(2px)}
+.arow .aadd{transition:transform .3s cubic-bezier(.3,1.6,.5,1),color .2s}.arow:hover .aadd{transform:rotate(90deg);color:#D7FFC1}
+.fplay:hover{color:#D7FFC1}
+.wv{transition:filter .2s}.arow:hover .wv{filter:brightness(1.2)}
+/* Graphs */
+#graphs.pin .gedit,#graphs.pin .glib{animation:pin .4s cubic-bezier(.2,.8,.3,1) backwards}#graphs.pin .glib{animation-delay:.08s}
+#graphs.pin .gt{animation:cardin .35s cubic-bezier(.2,.8,.3,1) backwards}
+.gt:hover{transform:translateY(-3px);border-color:#D7FFC1!important;box-shadow:0 10px 20px -8px rgba(0,0,0,.7)}
+.gt:active{transform:translateY(2px)}
+.gt.on{animation:popin .3s ease-out}
+.gpanel .curve{transition:d .25s}
+/* Finishing / WM / Loop */
+.fsec{transition:background .2s}.fsec:hover{background:rgba(255,255,255,.02)}
+.fsh .fi{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.fsec:hover .fsh .fi{transform:rotate(-8deg)}
+.wmacard:hover,.wmcard:hover{transform:translateY(-3px)}
+/* choix (radios, segments, toggles) */
+.radio:hover,.seg button:hover{transform:translateY(-1px)}
+.radio.on,.seg button.on,.mini button.on{animation:popin .25s ease-out}
+/* What's new, messages */
+.news.show .nbox,.news[style*="flex"] .nbox{animation:pin .35s cubic-bezier(.2,.8,.3,1) backwards}
+.nlist>*{animation:cardin .35s ease-out backwards}
+.nlist>:nth-child(2){animation-delay:.04s}.nlist>:nth-child(3){animation-delay:.08s}.nlist>:nth-child(n+4){animation-delay:.12s}
+.pill i,.autob i{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.done{animation:pin .4s cubic-bezier(.2,.8,.3,1) backwards}
+.tl-b{animation:pin .3s ease-out backwards}
+.gpanel .gedit{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:rgba(255,255,255,.25)!important}

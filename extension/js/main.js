@@ -1374,6 +1374,7 @@
       if (t === 'velo' || t === 'soft') setProfile(t);
       if (t !== 'graphs' && t !== 'files') { S.tab = t; setStage(S.stage); renderSlides(); renumber(); }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
+      anim($(t === 'graphs' ? 'graphs' : t === 'files' ? 'files' : 'steps'), 'pin');
     };
   });
   /* ---------------- écran d'accueil : on choisit Velo / Soft / Graphs / Files, la flèche ramène ici ---------------- */
