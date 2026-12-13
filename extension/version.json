@@ -1,8 +1,8 @@
 {
- "version": "5.45.0",
- "notes": "Home screen: buttons styled like the steps, with hover and click animations",
+ "version": "5.46.0",
+ "notes": "Animations everywhere (sections, steps, cards, buttons, Effects to Finishing); no blur or moving glow on the home buttons",
  "files": {
-  "changelog.json": "d414140b9bc23e77e762925db41ffb6941249511",
+  "changelog.json": "26f0434a7e8e868694f53bcd69921d7faad9863d",
   "index.html": "9fa32b89cd83d2f4b8ae29e4063aa1d16a58ba1d",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -33,13 +33,13 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "e9bc6fcdc0eb9603b2ddf5ee7522aeb61032cc4d",
+  "css/style.css": "dd3a5cd1d41f43aba468ce5202328c4100b9a422",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "860fa8d404c45b9bfed909eff5b02aede60f64a2",
+  "js/main.js": "7051c29540deb832c45f3f22a8eadf231c907098",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
   "jsx/host.jsx": "e581d413234a2da1e80aec01e2f93ba49affd099"

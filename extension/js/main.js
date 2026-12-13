@@ -100,9 +100,12 @@
   function toast(m, err) { var t = $('toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(function () { t.className = 'toast'; }, 3600); }
   function fail(r) { status('Error', 'err'); toast(r.err || 'Error', true); setTimeout(function () { status('Ready'); }, 2500); }
   function stepEl(n) { return document.querySelector('.step[data-s="' + n + '"]'); }
+  /* relance une animation CSS sur un élément */
+  function anim(el, cls) { if (!el) return; cls = cls || 'enter'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._at); el._at = setTimeout(function () { el.classList.remove(cls); }, 700); }
+  window.CPAnim = anim;
   function openStep(n) {
     document.querySelectorAll('.step').forEach(function (s) { s.classList.remove('active'); });
-    var s = stepEl(n); if (!s) return; s.classList.add('open', 'active');
+    var s = stepEl(n); if (!s) return; var was = s.classList.contains('open'); s.classList.add('open', 'active'); if (!was) anim(s);
     setTimeout(function () { try { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 60);
   }
   function renumber() {
@@ -110,7 +113,7 @@
     Object.keys(map).forEach(function (k) { var s = stepEl(k); if (s && !s.classList.contains('ok')) s.querySelector('.sn').textContent = map[k]; });
   }
   function okStep(n, txt) { var s = stepEl(n); s.classList.add('ok'); s.classList.remove('open', 'active'); s.querySelector('.sn').textContent = '✓'; if (txt) s.querySelector('.st p').textContent = txt; }
-  document.querySelectorAll('.sh').forEach(function (h) { h.onclick = function () { h.parentNode.classList.toggle('open'); }; });
+  document.querySelectorAll('.sh').forEach(function (h) { h.onclick = function () { var st = h.parentNode; st.classList.toggle('open'); if (st.classList.contains('open')) anim(st); }; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------------- 1 · compo ---------------- */
@@ -995,7 +998,8 @@
 
   /* ---------------- dock : Effets › Finitions › Export ---------------- */
   function setStage(g) {
-    S.stage = g;
+    var chg = S.stage !== g; S.stage = g;
+    if (chg) { anim($('btn-main'), 'swap'); anim($('steps'), 'stg'); }
     var order = ['fx', 'fin', 'exp'], gi = order.indexOf(g);
     document.querySelectorAll('.sg').forEach(function (s) { var i = order.indexOf(s.getAttribute('data-g')); s.className = 'sg' + (i < gi ? ' ok' : i === gi ? ' on' : ''); });
     var b = $('btn-main'); b.classList.remove('done');
@@ -1376,8 +1380,8 @@
   document.querySelectorAll('.hbtn[data-go]').forEach(function (b) {
     b.onclick = function () { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); setTimeout(function () { go(b); }, 220); };
   });
-  function go(b) { b.classList.remove('tap'); var m = document.querySelector('.mode[data-tab="' + b.getAttribute('data-go') + '"]'); if (m) m.click(); $('sect').textContent = b.querySelector('b').textContent; $('sect').className = 'sect s-' + b.getAttribute('data-go'); document.body.classList.remove('at-home'); window.scrollTo(0, 0); }
-  $('back').onclick = function () { document.body.classList.add('at-home'); window.scrollTo(0, 0); };
+  function go(b) { b.classList.remove('tap'); var m = document.querySelector('.mode[data-tab="' + b.getAttribute('data-go') + '"]'); if (m) m.click(); $('sect').textContent = b.querySelector('b').textContent; $('sect').className = 'sect s-' + b.getAttribute('data-go'); document.body.classList.remove('at-home'); window.scrollTo(0, 0); ['steps', 'files', 'graphs'].forEach(function (id) { anim($(id), 'pin'); }); anim(document.querySelector('.top'), 'pin'); anim(document.querySelector('.dock'), 'dockin'); }
+  $('back').onclick = function () { document.body.classList.add('at-home'); window.scrollTo(0, 0); anim($('home'), 'pin'); };
   window.CPApp = { newComp: function () { return NC; }, scan: function () { return scanComp(true); }, jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
 
   /* ---------------- démarrage ---------------- */

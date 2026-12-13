@@ -820,3 +820,49 @@ body.at-home .home{animation:hin .35s ease-out}
 @keyframes hin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body.swirl .hbtn{background:rgba(12,16,14,.80);border-color:rgba(255,255,255,.10);box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
 body.swirl .hbtn:not(.soon):hover{background:rgba(12,16,14,.86)}
+/* ===== animations partout ===== */
+.hbtn,body.swirl .hbtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hbtn::after{display:none!important}
+.hbtn:not(.soon):hover,.hbtn[data-go="soft"]:hover{box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+@keyframes pin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popin{0%{opacity:0;transform:scale(.94)}60%{opacity:1;transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes sbin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes cardin{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes swap{0%{transform:scale(1)}35%{transform:scale(.94);filter:brightness(1.15)}100%{transform:scale(1)}}
+@keyframes dockin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes stg{0%{opacity:.4;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.pin{animation:pin .38s cubic-bezier(.2,.8,.3,1) backwards}
+#steps.pin>.step{animation:pin .4s cubic-bezier(.2,.8,.3,1) backwards}
+#steps.pin>.step:nth-child(2){animation-delay:.04s}#steps.pin>.step:nth-child(3){animation-delay:.08s}#steps.pin>.step:nth-child(4){animation-delay:.12s}
+#steps.pin>.step:nth-child(5){animation-delay:.16s}#steps.pin>.step:nth-child(6){animation-delay:.2s}#steps.pin>.step:nth-child(7){animation-delay:.24s}#steps.pin>.step:nth-child(n+8){animation-delay:.28s}
+#steps.pin{animation:none}
+.home.pin .hbtn,.home .hbtn{animation:pin .4s cubic-bezier(.2,.8,.3,1) backwards}
+.home .hbtn:nth-child(2){animation-delay:.05s}.home .hbtn:nth-child(3){animation-delay:.1s}.home .hbtn:nth-child(4){animation-delay:.15s}.home .hbtn:nth-child(5){animation-delay:.2s}
+.home .hlogo{animation:popin .5s cubic-bezier(.2,.8,.3,1) backwards}
+.dock.dockin{animation:dockin .4s cubic-bezier(.2,.8,.3,1) backwards}
+#steps.stg>.step.open{animation:stg .35s ease-out}
+.btn.swap{animation:swap .35s ease-out}
+.step.enter .sb{animation:sbin .3s ease-out backwards}
+.step.enter .sb .card,.step.enter .sb .scard,.step.enter .sb .chip,.step.enter .sb .fsec{animation:cardin .4s cubic-bezier(.2,.8,.3,1) backwards}
+.step.enter .sb .card:nth-child(2){animation-delay:.03s}.step.enter .sb .card:nth-child(3){animation-delay:.06s}.step.enter .sb .card:nth-child(4){animation-delay:.09s}
+.step.enter .sb .card:nth-child(5){animation-delay:.12s}.step.enter .sb .card:nth-child(6){animation-delay:.15s}.step.enter .sb .card:nth-child(n+7){animation-delay:.18s}
+.chev{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.sh{transition:background .2s}.sh:hover{background:rgba(255,255,255,.03)}
+/* boutons, cartes, onglets : survol + clic */
+.chip,.btn,.mode,.pvbtn,.back,.sg,.mini button,.stretch,.autob,.pill,.swatch,.sw,.nx,.preset,.gbtn{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .2s,border-color .2s,box-shadow .2s,color .2s}
+.chip:hover,.back:hover,.sg:hover,.autob:hover,.pvbtn:hover{transform:translateY(-1px)}
+.chip:active,.btn:active,.back:active,.sg:active,.mini button:active,.stretch:active,.autob:active,.pvbtn:active,.nx:active{transform:scale(.93)}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(255,196,222,.45)}
+.card{transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s,box-shadow .2s,opacity .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+.card:active{transform:scale(.96)}
+.card.busy{animation:busy 1s ease-in-out infinite}
+@keyframes busy{50%{opacity:.55}}
+.badge{animation:popin .3s ease-out backwards}
+.toast{transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)!important}
+.toast:not(.show){transform:translateY(14px) scale(.96)}
+.news .nbox{animation:popin .35s ease-out backwards}
+.sg.on i{animation:popin .35s ease-out}
+.okmsg.show{animation:sbin .3s ease-out}
+.sect{animation:popin .35s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
