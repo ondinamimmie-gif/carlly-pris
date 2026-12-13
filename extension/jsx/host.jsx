@@ -1392,15 +1392,26 @@ function cp_trSet(enc) {
 
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
+/* journal de diagnostic des précompos : AppData/Roaming/Carlly-Pris/precomp_log.txt */
+var CP_PCLOG = [];
+function cp_pcLog(t) { CP_PCLOG.push(t); }
+function cp_pcLogLay(tag, l) { try { cp_pcLog(tag + " name=" + l.name + " st=" + l.startTime + " in=" + l.inPoint + " out=" + l.outPoint + " stretch=" + l.stretch + " tr=" + (l.timeRemapEnabled ? 1 : 0)); } catch (e) { cp_pcLog(tag + " ?" + e); } }
+function cp_pcLogFlush() {
+    try { var d = new Folder(Folder.userData.fsName + "/Carlly-Pris"); if (!d.exists) d.create(); var f = new File(d.fsName + "/precomp_log.txt"); f.encoding = "UTF-8"; f.open("w"); f.write(CP_PCLOG.join("\n")); f.close(); } catch (e) { }
+}
 function cp_pcAdjust(c, idx, nm) {
     /* = Pre-compose d'After Effects avec « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
     idx = idx.slice().sort(function (x, y) { return x - y; });
     var fd = c.frameDuration, T0 = 1e9, T1 = -1e9, i, j, q, lk;
     for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
+    cp_pcLog("=== " + nm + " | comp fps=" + c.frameRate + " dst=" + c.displayStartTime + " dur=" + c.duration + " T0=" + T0 + " T1=" + T1);
+    for (i = 0; i < idx.length; i++) cp_pcLogLay("  before", c.layer(idx[i]));
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
-    if (!L) return null;
+    if (!L) { cp_pcLog("  NO L"); return null; }
+    cp_pcLog("  native: pc dur=" + pc.duration + " dst=" + pc.displayStartTime + " fps=" + pc.frameRate + " | L st=" + L.startTime + " in=" + L.inPoint + " out=" + L.outPoint + " srcT(T0)=" + L.sourceTime(T0));
+    for (j = 1; j <= pc.numLayers; j++) cp_pcLogLay("  inner", pc.layer(j));
     /* état d'origine (précompo simple, qui marche) : on le garde pour revenir dessus si besoin */
     var S0 = L.startTime, D0 = pc.duration, st = [];
     for (j = 1; j <= pc.numLayers; j++) st.push(pc.layer(j).startTime);
@@ -1424,10 +1435,13 @@ function cp_pcAdjust(c, idx, nm) {
         for (i = 0; i < tt.length; i++) {
             var pt = L.sourceTime(tt[i]), act = false;
             for (j = 1; j <= pc.numLayers; j++) if (pc.layer(j).activeAtTime(pt)) { act = true; break; }
+            cp_pcLog("  check t=" + tt[i] + " src=" + pt + " active=" + act);
             if (!act) okk = false;
         }
-        if (!okk) back();
-    } catch (e3) { try { back(); } catch (e4) { } }
+        cp_pcLog("  after: pc dur=" + pc.duration + " dst=" + pc.displayStartTime + " | L st=" + L.startTime + " in=" + L.inPoint + " out=" + L.outPoint + " p0=" + p0 + " ok=" + okk);
+        for (j = 1; j <= pc.numLayers; j++) cp_pcLogLay("  inner2", pc.layer(j));
+        if (!okk) { back(); cp_pcLog("  -> BACK"); }
+    } catch (e3) { cp_pcLog("  ERR " + e3); try { back(); } catch (e4) { } }
     return L;
 }
 function cp_toolPrecomp(enc) {
@@ -1436,14 +1450,15 @@ function cp_toolPrecomp(enc) {
     for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (P.clips ? cp_isClip(l) || cp_clipTag(l) : true) idx.push(i); }
     if (!idx.length) return cp_err(P.clips ? "No clips in this comp." : "This comp is empty.");
     app.beginUndoGroup("Carlly - Pris: precompose");
-    var L;
+    var L; CP_PCLOG = ["Carlly - Pris precomp log " + new Date()];
     try {
         if (P.clips) {
             /* chaque clip dans sa propre précompo (l'index du calque ne change pas quand on le précompose seul) */
             for (i = 0; i < idx.length; i++) { var nm = c.layer(idx[i]).name; L = cp_pcAdjust(c, [idx[i]], nm + " · comp"); if (L) L.name = nm; }
         } else { L = cp_pcAdjust(c, idx, c.name + " · all"); if (L) L.selected = true; }
     }
-    catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    catch (e) { cp_pcLog("ERR " + e); cp_pcLogFlush(); app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    cp_pcLogFlush();
     app.endUndoGroup();
     return cp_s({ ok: true, n: idx.length, name: L ? L.source.name : "" });
 }
