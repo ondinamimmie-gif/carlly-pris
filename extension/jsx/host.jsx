@@ -1415,7 +1415,7 @@ function cp_pcAdjust(c, idx, nm) {
         L.startTime = S0 + sh;
         var endT = L.sourceTime(T1);
         var pfd = pc.frameDuration;
-        pc.duration = Math.max(pfd, Math.ceil(endT / pfd - 1e-6) * pfd + pfd);  /* jamais plus court que le clip (une image de marge) */
+        pc.duration = Math.max(pfd, Math.ceil(endT / pfd - 1e-6) * pfd);  /* arrondi vers le haut : jamais plus court que le clip */
         try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (ee) { }
         L.inPoint = T0; L.outPoint = T1;
         var good = Math.abs(L.inPoint - T0) < 1e-6 && Math.abs(L.outPoint - T1) < 1e-6;

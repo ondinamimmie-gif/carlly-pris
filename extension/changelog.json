@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.56.3",
+  "notes": "Precomps: exact length, rounded up so the clip is never cut",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.56.2",
   "notes": "Precomps keep the frame rate of your comp (e.g. 60 fps with 23.976 fps clips) and never cut the clip shorter",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.36.1",
   "notes": "Effect adjustment layers are named after their preset",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.36.0",
-  "notes": "Soft: new Twixtor step before Zooms (your folder, cards, beats)",
   "date": "2026-12-12"
  }
 ]
