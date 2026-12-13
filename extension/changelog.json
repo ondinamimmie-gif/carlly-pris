@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.56.2",
+  "notes": "Precomps keep the frame rate of your comp (e.g. 60 fps with 23.976 fps clips) and never cut the clip shorter",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.56.1",
   "notes": "Precomp all clips: precomp as long as the clip, without the log that broke the call",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.36.0",
   "notes": "Soft: new Twixtor step before Zooms (your folder, cards, beats)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.35.0",
-  "notes": "Soft zooms: keys from beat to beat (middle in the center), zoom center on the person's face",
   "date": "2026-12-12"
  }
 ]

@@ -1401,6 +1401,8 @@ function cp_pcAdjust(c, idx, nm) {
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (ea) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (eb) { } }
     if (!L) return L;
+    /* la précompo a la même cadence que ta compo (ex. 60 fps), même si le clip est en 23,976 : sinon After Effects l'arrondit et raccourcit le clip */
+    try { if (Math.abs(pc.frameRate - c.frameRate) > 1e-4) pc.frameRate = c.frameRate; } catch (ex) { }
     try { L.inPoint = T0; L.outPoint = T1; } catch (ec) { }
     try { L.outPoint = T1; } catch (ed) { }
     /* 2) « Adjust composition duration » : précompo raccourcie à la longueur du clip ; vérifié image par image, sinon on remet l'étape 1 */
@@ -1412,7 +1414,8 @@ function cp_pcAdjust(c, idx, nm) {
         for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - sh; if (lk) q.locked = true; }
         L.startTime = S0 + sh;
         var endT = L.sourceTime(T1);
-        pc.duration = Math.max(fd, Math.ceil(endT / fd - 1e-6) * fd);
+        var pfd = pc.frameDuration;
+        pc.duration = Math.max(pfd, Math.ceil(endT / pfd - 1e-6) * pfd + pfd);  /* jamais plus court que le clip (une image de marge) */
         try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (ee) { }
         L.inPoint = T0; L.outPoint = T1;
         var good = Math.abs(L.inPoint - T0) < 1e-6 && Math.abs(L.outPoint - T1) < 1e-6;
