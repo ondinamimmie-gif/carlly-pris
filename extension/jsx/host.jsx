@@ -1407,6 +1407,12 @@ function cp_pcAdjust(c, idx, nm) {
     if (Math.abs(s0) > fd / 4) {
         for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - s0; if (lk) q.locked = true; }
     }
+    /* entrées / sorties pile sur les images (sinon 1re image noire) */
+    for (j = 1; j <= pc.numLayers; j++) {
+        q = pc.layer(j); lk = q.locked; if (lk) q.locked = false;
+        try { var ni = fr(q.inPoint), no = fr(q.outPoint); if (Math.abs(ni - q.inPoint) > 1e-6) q.inPoint = ni; if (Math.abs(no - q.outPoint) > 1e-6) q.outPoint = no; } catch (e2) { }
+        if (lk) q.locked = true;
+    }
     var dur = Math.max(fd, T1 - T0);
     pc.duration = dur;
     try { pc.workAreaStart = 0; pc.workAreaDuration = dur; } catch (e) { }

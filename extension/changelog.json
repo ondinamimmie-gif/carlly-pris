@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.4",
+  "notes": "Precomps: frame-exact in and out inside the precomp",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.3",
   "notes": "Precomps fixed: clips no longer black, each precomp stays exactly where the clip was",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.24.0",
   "notes": "All greens and pinks match the background tints",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.23.1",
-  "notes": "Background: soft green #D7FFC1",
   "date": "2026-12-12"
  }
 ]
