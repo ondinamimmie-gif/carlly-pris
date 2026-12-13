@@ -806,7 +806,7 @@ body.at-home .home{display:flex;flex-direction:column;align-items:center;justify
 .hbtn .chev{font-size:20px;color:var(--ink3);transition:transform .25s,color .2s}
 .hbtn .tag{font-size:10px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--ink3)}
 .hbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}
-.hbtn:not(.soon):hover{transform:translateY(-3px) scale(1.015);border-color:#D7FFC1;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 16px rgba(215,255,193,.25);background:var(--card)}
+.hbtn:not(.soon):hover{transform:translateY(-3px);border-color:#D7FFC1;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 16px rgba(215,255,193,.25);background:var(--card)}
 .hbtn:not(.soon):hover::after{transform:translateX(120%)}
 .hbtn:not(.soon):hover .hi{transform:scale(1.12) rotate(-8deg);background:#D7FFC1;border-color:#D7FFC1}
 .hbtn:not(.soon):hover .chev{transform:translateX(4px);color:#D7FFC1}
@@ -868,7 +868,7 @@ body.swirl .hbtn:not(.soon):hover{background:rgba(12,16,14,.86)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ===== mêmes animations que l'accueil, dans les étapes ===== */
 .step{transition:transform .22s cubic-bezier(.3,1.6,.5,1),border-color .2s,box-shadow .25s,background .2s!important}
-.step:not(.open):hover{transform:translateY(-3px) scale(1.01);border-color:#D7FFC1!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+.step:not(.open):hover{transform:translateY(-3px);border-color:#D7FFC1!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
 body.tab-soft .step:not(.open):hover{border-color:#FFC4DE!important}
 .step.open:hover{border-color:rgba(215,255,193,.45)!important}
 body.tab-soft .step.open:hover{border-color:rgba(255,196,222,.5)!important}
@@ -882,18 +882,17 @@ body.tab-soft .step .sh:hover .sn{background:#FFC4DE;border-color:#FFC4DE;color:
 .step.tap{animation:htap .22s ease-out}
 /* boutons à l'intérieur (tailles de compo, fond, etc.) */
 #nc-pre button,.cbg button,.tg,.chip,.btn{transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s,box-shadow .2s,background .2s}
-#nc-pre button:hover{transform:translateY(-2px) scale(1.03);border-color:#D7FFC1;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#nc-pre button:hover{transform:translateY(-2px);border-color:#D7FFC1;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 #nc-pre button:active,.cbg button:active,.tg:active{transform:scale(.93)}
 #nc-pre button.on{animation:popin .3s ease-out}
 .cbg button:hover{transform:scale(1.15) rotate(-6deg)}
 .tg:hover{transform:translateY(-2px)}
-.btn:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
 .btn.accent:hover{box-shadow:0 8px 20px -6px rgba(215,255,193,.45)}
 .newc,.where{transition:border-color .2s}.newc:hover,.where:hover{border-color:rgba(215,255,193,.3)}
 .ncrow input,.ncrow select{transition:border-color .2s,box-shadow .2s}.ncrow input:focus,.ncrow select:focus{border-color:#D7FFC1;box-shadow:0 0 0 2px rgba(215,255,193,.2);outline:none}
 /* ===== v5.47 : plus de flou, contour partout, plus d'ombre et de relief ===== */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.sc-swirl{filter:none!important;transform:none!important}
 :root{--ol:rgba(255,255,255,.22);--relief:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.45);--drop:0 3px 0 rgba(0,0,0,.35),0 14px 30px -10px rgba(0,0,0,.75)}
 body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox,.gpanel .gedit,.gpanel .glib,.news .nbox{
   border:1.5px solid var(--ol)!important;box-shadow:var(--relief),var(--drop)!important;background:rgba(14,18,16,.92)}
@@ -911,3 +910,12 @@ body.swirl .step.active{border-color:var(--pink)!important;box-shadow:var(--reli
 .dock{box-shadow:0 -10px 30px -10px rgba(0,0,0,.7)}
 .hlogo,.brand .logo{filter:drop-shadow(0 4px 0 rgba(0,0,0,.25)) drop-shadow(0 12px 18px rgba(0,0,0,.5))}
 .toast{border:1.5px solid var(--ol)!important;box-shadow:var(--relief),var(--drop)!important}
+/* v5.47.1 : fond flouté comme avant, mais rien de flou dans les animations (textes nets) */
+.step,.hbtn,.card,.chip,.btn,#nc-pre button{-webkit-font-smoothing:antialiased;backface-visibility:hidden;transform:translateZ(0)}
+@keyframes cardin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes popin{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@keyframes htap{0%{transform:translateY(0)}40%{transform:translateY(2px)}100%{transform:translateY(0)}}
+@keyframes swap{0%{transform:translateY(0)}35%{transform:translateY(2px);filter:brightness(1.1)}100%{transform:translateY(0)}}
+.chip:active,.btn:active,.back:active,.sg:active,.mini button:active,.stretch:active,.autob:active,.pvbtn:active,.nx:active,.card:active,.hbtn:not(.soon):active,.step .sh:active,#nc-pre button:active,.cbg button:active,.tg:active{transform:translateY(2px)!important}
+.cbg button:hover{transform:translateY(-2px)}
+.hbtn:not(.soon):hover .hi,.step .sh:hover .sn{transform:rotate(-8deg)}
