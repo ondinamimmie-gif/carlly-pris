@@ -1,3 +1,4 @@
+try {
 # Carlly - Pris : pipette. Fige l'ecran, le curseur devient une pipette avec une loupe,
 # clic gauche = prend la couleur (ecrit #RRGGBB), Echap ou clic droit = annule.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -85,4 +86,6 @@ $f.Add_KeyDown({ param($s, $e) if ($e.KeyCode -eq 'Escape') { $f.Close() } })
 $f.Add_Shown({ $f.Activate() })
 [void]$f.ShowDialog()
 $shot.Dispose()
-Write-Output $script:res
+if ($script:res) { Write-Output ('CP:' + $script:res) } else { Write-Output 'CP:CANCEL' }
+
+} catch { Write-Output ('CPERR:' + $_.Exception.Message) }

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.51.1",
+  "notes": "Solid: color square and hue bar are back; pipette icon button works like the After Effects eyedropper",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.51.0",
   "notes": "Solid: real eyedropper, your cursor becomes a pipette with a magnifier, click anywhere on screen to take the color",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.21.2",
   "notes": "Lighter background",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.21.1",
-  "notes": "Logo: colors swapped",
   "date": "2026-12-12"
  }
 ]

@@ -1050,3 +1050,8 @@ body.tab-tools .tpanel{justify-content:center;min-height:calc(100vh - 110px);pad
 .spdrop{padding:12px;font-size:13px}
 .spdrop:hover{border-color:#FFC4DE!important;color:#FFC4DE}
 .spick.picking .spdrop{animation:busy 1s ease-in-out infinite}
+.spline{align-items:stretch}
+.spline .spdrop{flex:none;width:44px;padding:0;display:grid;place-items:center;font-size:0}
+.spline .sphex{flex:1;width:auto}
+.spdrop svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.spdrop:hover svg{transform:rotate(-12deg)}

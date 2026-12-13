@@ -1506,6 +1506,10 @@ function cp_eyedrop(enc) {
     if ($.os.indexOf("Windows") < 0) return cp_err("The eyedropper works on Windows only.");
     var out = "";
     try { out = system.callSystem('powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + f.fsName + '"'); } catch (e) { return cp_err("Error: " + e.toString()); }
-    var m = String(out).match(/#[0-9A-Fa-f]{6}/);
-    return cp_s({ ok: true, color: m ? m[0].toUpperCase() : "" });
+    out = String(out || "");
+    var m = out.match(/CP:(#[0-9A-Fa-f]{6})/);
+    if (m) return cp_s({ ok: true, color: m[1].toUpperCase() });
+    if (out.indexOf("CP:CANCEL") >= 0) return cp_s({ ok: true, color: "" });
+    var er = out.match(/CPERR:(.*)/);
+    return cp_err("Eyedropper failed: " + (er ? er[1] : (out.replace(/\s+/g, " ").substr(0, 160) || "PowerShell did not answer.")));
 }
