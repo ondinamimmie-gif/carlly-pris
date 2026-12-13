@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.46.1",
+  "notes": "Steps get the same hover and click animations as the home buttons",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.46.0",
   "notes": "Animations everywhere (sections, steps, cards, buttons, Effects to Finishing); no blur or moving glow on the home buttons",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.14.0",
   "notes": "New Files tab: Audios, SCP, SFX",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.13.0",
-  "notes": "WM: your text preset applied automatically",
   "date": "2026-12-12"
  }
 ]

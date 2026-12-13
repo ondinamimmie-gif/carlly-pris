@@ -113,7 +113,7 @@
     Object.keys(map).forEach(function (k) { var s = stepEl(k); if (s && !s.classList.contains('ok')) s.querySelector('.sn').textContent = map[k]; });
   }
   function okStep(n, txt) { var s = stepEl(n); s.classList.add('ok'); s.classList.remove('open', 'active'); s.querySelector('.sn').textContent = '✓'; if (txt) s.querySelector('.st p').textContent = txt; }
-  document.querySelectorAll('.sh').forEach(function (h) { h.onclick = function () { var st = h.parentNode; st.classList.toggle('open'); if (st.classList.contains('open')) anim(st); }; });
+  document.querySelectorAll('.sh').forEach(function (h) { h.onclick = function () { var st = h.parentNode; anim(st, 'tap'); st.classList.toggle('open'); if (st.classList.contains('open')) anim(st); }; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------------- 1 · compo ---------------- */
