@@ -1,8 +1,8 @@
 {
- "version": "5.54.3",
- "notes": "Fix: Tools buttons no longer answer empty (the eyedropper no longer blocks After Effects while it waits)",
+ "version": "5.54.4",
+ "notes": "Back to v5.53.1 (precomps as before) + the fix that stops the eyedropper from blocking After Effects",
  "files": {
-  "changelog.json": "67f7a4565db23beb3bf8a0a5842a542a5772c9d5",
+  "changelog.json": "d293bfae25bba213cb829ee4772f185a1e056107",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "1401fd17f5c5916f37e2ee523c1b2e6816d09412"
+  "jsx/host.jsx": "2c7a85a7505ba8477116922487d71fe445141781"
  }
 }

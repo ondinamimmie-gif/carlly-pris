@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.54.4",
+  "notes": "Back to v5.53.1 (precomps as before) + the fix that stops the eyedropper from blocking After Effects",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.54.3",
   "notes": "Fix: Tools buttons no longer answer empty (the eyedropper no longer blocks After Effects while it waits)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.32.0",
   "notes": "Slides tab is back (between Velo and Graphs), with the missing fitting fixed",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.31.2",
-  "notes": "Twixtor: keys back on your beats (always stretched beat to beat)",
   "date": "2026-12-12"
  }
 ]
