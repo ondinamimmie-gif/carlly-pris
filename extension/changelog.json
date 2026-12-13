@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.53.0",
+  "notes": "Precomps: plain After Effects precompose, nothing else is changed on your clip",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.9",
   "notes": "Precomps: start timecode reset to 0 so the clip sits at the start of its precomp (fixes black precomps)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.29.0",
   "notes": "Files: a song sets the comp length, or opens a new comp with it",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.28.0",
-  "notes": "New comp: create and open a comp (1080×1080, 60 fps by default)",
   "date": "2026-12-12"
  }
 ]

@@ -1393,29 +1393,11 @@ function cp_trSet(enc) {
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 function cp_pcAdjust(c, idx, nm) {
-    var fd = c.frameDuration, i, j, q, lk;
+    /* précompo simple d'After Effects (« Move all attributes ») : on ne touche à rien d'autre, le clip reste exactement comme il est */
     idx = idx.slice().sort(function (x, y) { return x - y; });
-    /* tout est noté AVANT, sans arrondi : entrée / sortie exactes (sur les beats) et le début du 1er calque */
-    var T0 = 1e9, T1 = -1e9, st0 = c.layer(idx[0]).startTime;
-    for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
-    var pc = c.layers.precompose(idx, nm, true), L = null;
+    var pc = c.layers.precompose(idx, nm, true), L = null, i;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
-    /* After Effects donne à la précompo le timecode de départ de la compo (ex. 0:03:29:19) : on la remet à 0, sinon le clip se retrouve avant le début -> noir */
-    try { pc.displayStartTime = 0; } catch (e01) { }
-    /* « Adjust composition duration » : le contenu commence pile à 0 dans la précompo */
-    var a0 = 1e9;
-    for (j = 1; j <= pc.numLayers; j++) a0 = Math.min(a0, pc.layer(j).inPoint);
-    /* décalage exact (pas arrondi) : la 1re image de la précompo est bien la 1re image du clip, pas une image noire */
-    if (Math.abs(a0) > 1e-9) for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - a0; if (lk) q.locked = true; }
-    /* sécurité : si After Effects a arrondi, le calque qui commence la précompo démarre quand même pile à 0 */
-    for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); if (q.inPoint > 1e-6 && q.inPoint < fd) { lk = q.locked; if (lk) q.locked = false; try { q.inPoint = 0; } catch (e3) { } if (lk) q.locked = true; } }
-    /* calage exact : le même calque doit lire la même image qu'avant -> début de la précompo = début d'origine - début dans la précompo */
-    var off = st0 - pc.layer(1).startTime;
-    var need = Math.ceil((T1 - off) / fd - 1e-6) * fd;
-    pc.duration = Math.max(fd, need);
-    try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (e) { }
-    if (L) { L.startTime = off; L.outPoint = T1; L.inPoint = T0; }
     return L;
 }
 function cp_toolPrecomp(enc) {

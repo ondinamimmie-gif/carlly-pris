@@ -1,8 +1,8 @@
 {
- "version": "5.52.9",
- "notes": "Precomps: start timecode reset to 0 so the clip sits at the start of its precomp (fixes black precomps)",
+ "version": "5.53.0",
+ "notes": "Precomps: plain After Effects precompose, nothing else is changed on your clip",
  "files": {
-  "changelog.json": "1a2305a54e5f81a24be164037ac37e640b4ec975",
+  "changelog.json": "bcba151786ccda0a813570698ad1702210f0ac18",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "ee4b8d703cbc08847684204c52ca3dbe984f07ee"
+  "jsx/host.jsx": "0005bb8b4a33657407e702d20d555a7168aef22a"
  }
 }
