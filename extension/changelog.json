@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.7",
+  "notes": "Precomps: exact same in/out as the original clips (on the beats), no black frame between clips",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.6",
   "notes": "Precomp all clips: each clip in its own precomp with Move all attributes + Adjust composition duration; the precomp is now aligned on where the clip really is inside (no more black)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.26.0",
   "notes": "Comp background in pink (or green) in 1 click",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.25.0",
-  "notes": "“Update auto” button: see what's new in each update",
   "date": "2026-12-12"
  }
 ]
