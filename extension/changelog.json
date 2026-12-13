@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.58.1",
+  "notes": "Unprecomp: several precomps at once no longer move other clips",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.58.0",
   "notes": "Tools: new Unprecomp button (between Precomp all clips and Precomp all)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.38.0",
   "notes": "Finishing: new Loop section (your folder, 1 click = on the whole comp)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.37.1",
-  "notes": "Soft zooms: back to the zoom center on the face (like 5.36.1)",
   "date": "2026-12-12"
  }
 ]

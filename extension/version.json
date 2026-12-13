@@ -1,8 +1,8 @@
 {
- "version": "5.58.0",
- "notes": "Tools: new Unprecomp button (between Precomp all clips and Precomp all)",
+ "version": "5.58.1",
+ "notes": "Unprecomp: several precomps at once no longer move other clips",
  "files": {
-  "changelog.json": "131f7bb5eb87c85922773451ad6fae89e0366f59",
+  "changelog.json": "3056f4f67431b6b39456cd4f28f929dc0fedb4b7",
   "index.html": "a4879bd13d2cb60ba9e0eba1104163aacaa17efc",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "4acc849efe4eaaab177efb3cd1cb2d4b65853853",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "b6da392a95595e501296befeccfb39f6da927d2f"
+  "jsx/host.jsx": "730820c27e51b16ee7fe0e881f1e3d0c7fb47c1a"
  }
 }

@@ -1572,7 +1572,7 @@ function cp_eyedrop(enc) {
 /* Unprecomp : remet le contenu des précompos sélectionnées dans la compo, au même endroit, puis enlève la précompo */
 function cp_toolUnprecomp() {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");
-    var sel = c.selectedLayers, Ls = [], i, j, n = 0;
+    var sel = c.selectedLayers, Ls = [], i, j, n = 0, all = [];
     for (i = 0; i < sel.length; i++) if (sel[i].source && sel[i].source instanceof CompItem) Ls.push(sel[i]);
     if (!Ls.length) return cp_err("Select the precomps to unprecomp.");
     app.beginUndoGroup("Carlly - Pris: unprecomp");
@@ -1580,9 +1580,12 @@ function cp_toolUnprecomp() {
         for (i = 0; i < Ls.length; i++) {
             var L = Ls[i], pc = L.source, off = L.startTime, a = L.inPoint, b = L.outPoint, made = [];
             for (j = 1; j <= pc.numLayers; j++) {
-                var q = pc.layer(j);
+                var q = pc.layer(j), k, ids = {}, nl = null;
+                /* rien de sélectionné pendant la copie (sinon After Effects la colle à côté de la sélection) + on retrouve la copie par son id */
+                for (k = 1; k <= c.numLayers; k++) { c.layer(k).selected = false; try { ids[c.layer(k).id] = 1; } catch (e0) { } }
                 q.copyToComp(c);
-                var nl = c.layer(1);
+                for (k = 1; k <= c.numLayers; k++) { var ck = c.layer(k), kid = null; try { kid = ck.id; } catch (e3) { } if (kid !== null && kid !== undefined && !ids[kid]) { nl = ck; break; } }
+                if (!nl) nl = c.layer(1);
                 nl.moveBefore(L);
                 nl.startTime = q.startTime + off;
                 var ni = Math.max(q.inPoint + off, a), no = Math.min(q.outPoint + off, b);
@@ -1592,8 +1595,9 @@ function cp_toolUnprecomp() {
             }
             L.remove();
             try { if (!pc.usedIn.length) pc.remove(); } catch (e2) { }
-            for (j = 0; j < made.length; j++) made[j].selected = true;
+            for (j = 0; j < made.length; j++) all.push(made[j]);
         }
+        for (j = 0; j < all.length; j++) try { all[j].selected = true; } catch (e4) { }
     } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, n: n, p: Ls.length });
