@@ -83,6 +83,10 @@
     cp_finSet: function () { return { ok: true }; },
     cp_ovlSet: function () { return { ok: true }; },
     cp_trSet: function () { return { ok: true, n: 3 }; },
+    cp_toolAnchor: function () { return { ok: true, n: 2 }; },
+    cp_toolPrecomp: function () { return { ok: true, n: 5 }; },
+    cp_toolEnter: function () { return { ok: true, name: 'Comp 1 · clips' }; },
+    cp_toolAdd: function () { return { ok: true }; },
     cp_loopPrecomp: function () { return { ok: true, n: 7, skipped: 1, b0: 0.35 }; },
     cp_loopDup: function () { return { ok: true, at: 8.55 }; },
     cp_wmSet: function () { return { ok: true, installed: true }; },
@@ -1369,20 +1373,38 @@
       document.querySelectorAll('.mode[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.body.classList.toggle('tab-graphs', t === 'graphs');
       document.body.classList.toggle('tab-files', t === 'files');
+      document.body.classList.toggle('tab-tools', t === 'tools');
       document.body.classList.toggle('tab-soft', t === 'soft');
       if (t === 'files' && window.CPFiles) CPFiles.show();
       if (t === 'velo' || t === 'soft') setProfile(t);
-      if (t !== 'graphs' && t !== 'files') { S.tab = t; setStage(S.stage); renderSlides(); renumber(); }
+      if (t !== 'graphs' && t !== 'files' && t !== 'tools') { S.tab = t; setStage(S.stage); renderSlides(); renumber(); }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
-      anim($(t === 'graphs' ? 'graphs' : t === 'files' ? 'files' : 'steps'), 'pin');
+      anim($(t === 'graphs' ? 'graphs' : t === 'files' ? 'files' : t === 'tools' ? 'tools' : 'steps'), 'pin');
     };
   });
   /* ---------------- écran d'accueil : on choisit Velo / Soft / Graphs / Files, la flèche ramène ici ---------------- */
   document.querySelectorAll('.hbtn[data-go]').forEach(function (b) {
     b.onclick = function () { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); setTimeout(function () { go(b); }, 220); };
   });
-  function go(b) { b.classList.remove('tap'); var m = document.querySelector('.mode[data-tab="' + b.getAttribute('data-go') + '"]'); if (m) m.click(); $('sect').textContent = b.querySelector('b').textContent; $('sect').className = 'sect s-' + b.getAttribute('data-go'); document.body.classList.remove('at-home'); window.scrollTo(0, 0); ['steps', 'files', 'graphs'].forEach(function (id) { anim($(id), 'pin'); }); anim(document.querySelector('.top'), 'pin'); anim(document.querySelector('.dock'), 'dockin'); }
+  function go(b) { b.classList.remove('tap'); var m = document.querySelector('.mode[data-tab="' + b.getAttribute('data-go') + '"]'); if (m) m.click(); $('sect').textContent = b.querySelector('b').textContent; $('sect').className = 'sect s-' + b.getAttribute('data-go'); document.body.classList.remove('at-home'); window.scrollTo(0, 0); ['steps', 'files', 'graphs', 'tools'].forEach(function (id) { anim($(id), 'pin'); }); anim(document.querySelector('.top'), 'pin'); anim(document.querySelector('.dock'), 'dockin'); }
   $('back').onclick = function () { document.body.classList.add('at-home'); window.scrollTo(0, 0); anim($('home'), 'pin'); };
+  /* ---------------- Tools ---------------- */
+  var TADD = { solid: 'Solid', adj: 'Adjustment layer', shape: 'Shape layer', null: 'Null', text: 'Text', camera: 'Camera', light: 'Light', split: 'Split' };
+  document.querySelectorAll('#apad [data-ax]').forEach(function (b) {
+    b.onclick = function () {
+      jsx('cp_toolAnchor', { x: +b.getAttribute('data-ax'), y: +b.getAttribute('data-ay') }).then(function (r) {
+        if (!r.ok) return toast(r.err, true);
+        document.querySelectorAll('#apad [data-ax]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        toast('✦ Anchor point moved on ' + r.n + ' layer(s)' + (r.skip ? ' · ' + r.skip + ' skipped (keyframes)' : ''));
+      });
+    };
+  });
+  $('t-pcclips').onclick = function () { jsx('cp_toolPrecomp', { clips: true }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' clip(s) precomposed'); }); };
+  $('t-pcall').onclick = function () { jsx('cp_toolPrecomp', {}).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' layer(s) precomposed'); }); };
+  $('t-enter').onclick = function () { jsx('cp_toolEnter').then(function (r) { if (!r.ok) return toast(r.err, true); toast('↳ Inside “' + r.name + '”'); }); };
+  document.querySelectorAll('#tgrid [data-add]').forEach(function (b) {
+    b.onclick = function () { var k = b.getAttribute('data-add'); jsx('cp_toolAdd', { kind: k }).then(function (r) { if (!r.ok) return toast(r.err, true); toast(k === 'split' ? '✂ Split at the playhead' : '＋ ' + TADD[k] + ' added'); }); };
+  });
   window.CPApp = { newComp: function () { return NC; }, scan: function () { return scanComp(true); }, jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
 
   /* ---------------- démarrage ---------------- */

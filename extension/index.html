@@ -18,7 +18,7 @@
     <button class="hbtn" data-go="soft"><span class="hi">🌸</span><span class="ht"><b>Soft</b><small>Twixtor, zooms and soft edits</small></span><span class="chev">›</span></button>
     <button class="hbtn" data-go="graphs"><span class="hi">📈</span><span class="ht"><b>Graphs</b><small>Your easing curves</small></span><span class="chev">›</span></button>
     <button class="hbtn" data-go="files"><span class="hi">📂</span><span class="ht"><b>Files</b><small>Audios, SCP and SFX</small></span><span class="chev">›</span></button>
-    <button class="hbtn soon" disabled><span class="hi">🧰</span><span class="ht"><b>Tools</b><small>Coming soon</small></span><span class="tag">soon</span></button>
+    <button class="hbtn" data-go="tools"><span class="hi">🔧</span><span class="ht"><b>Tools</b><small>Anchor point, precomps, new layers</small></span><span class="chev">›</span></button>
   </div>
 </div>
 
@@ -31,6 +31,7 @@
   <button class="mode" data-tab="files"><span class="mi">🗂</span><b>Files</b></button>
   <button class="mode on" data-tab="velo"><span class="mi">⚡</span><b>Velo</b></button>
   <button class="mode" data-tab="soft"><span class="mi">🌸</span><b>Soft</b></button>
+  <button class="mode" data-tab="tools"><span class="mi">🔧</span><b>Tools</b></button>
   <button class="mode" data-tab="graphs"><span class="mi">〽</span><b>Graphs</b></button>
 </div>
 
@@ -62,6 +63,33 @@
     <div class="glh"><b>Base curves</b></div>
     <div class="ggrid" id="g-base"></div>
   </div>
+</section>
+
+<section class="tpanel" id="tools">
+  <div class="tbox ttop">
+    <div class="apad" id="apad" title="Anchor point of the selected layers (they don't move)">
+      <button data-ax="0" data-ay="0"></button><button data-ax=".5" data-ay="0"></button><button data-ax="1" data-ay="0"></button>
+      <button data-ax="0" data-ay=".5"></button><button data-ax=".5" data-ay=".5" class="mid"></button><button data-ax="1" data-ay=".5"></button>
+      <button data-ax="0" data-ay="1"></button><button data-ax=".5" data-ay="1"></button><button data-ax="1" data-ay="1"></button>
+      <span class="aplbl">Anchor point</span>
+    </div>
+    <div class="tacts">
+      <button class="tact" id="t-pcclips"><span>🎞</span>Precomp all clips</button>
+      <button class="tact" id="t-pcall"><span>▣</span>Precomp all</button>
+      <button class="tact" id="t-enter"><span>↳</span>Enter inside the comp</button>
+    </div>
+  </div>
+  <div class="tbox tgrid" id="tgrid">
+    <button data-add="solid"><i>■</i>Solid</button>
+    <button data-add="adj"><i>🌓</i>Adj layer</button>
+    <button data-add="shape"><i>⬟</i>Shape</button>
+    <button data-add="null"><i>⊕</i>Null</button>
+    <button data-add="text"><i>T</i>Text</button>
+    <button data-add="camera"><i>🎥</i>Camera</button>
+    <button data-add="light"><i>💡</i>Light</button>
+    <button data-add="split"><i>✂</i>Split</button>
+  </div>
+  <p class="hint thint">Anchor point, Enter and Split work on the selected layers. New layers go on top of your selection.</p>
 </section>
 
 <main id="steps">

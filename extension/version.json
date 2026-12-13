@@ -1,9 +1,9 @@
 {
- "version": "5.48.1",
- "notes": "Home: colored icons for Graphs and Files",
+ "version": "5.49.0",
+ "notes": "New Tools section: anchor point pad, precomp all clips, precomp all, enter inside the comp, and 8 quick layers (solid, adj layer, shape, null, text, camera, light, split)",
  "files": {
-  "changelog.json": "c48b6eef417a08248ad3f9341af22c9b290e45f7",
-  "index.html": "010121baf1f502bcb6aaa909033920ff81b59385",
+  "changelog.json": "af15e70f30a7e27404d1498f4caa1ff9d40251ea",
+  "index.html": "04d2ebc038c4ed82cf2355eafd958a0dbfa88bfa",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -33,15 +33,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "473bf26fadc606c30fcd23f734da3c9dcaa1c4df",
+  "css/style.css": "5d1d7c7f4bf76245ed23cd17a030560d7124a650",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "77a88e3a274638ec12e641679d26383c8f113733",
+  "js/main.js": "ebd2eb912728c1e534efcabce7d9939773dc4ab0",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "e581d413234a2da1e80aec01e2f93ba49affd099"
+  "jsx/host.jsx": "92b5891734f5b2850058a3a59d200e4c69078d8d"
  }
 }

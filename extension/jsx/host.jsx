@@ -1398,3 +1398,95 @@ function cp_trSet(enc) {
     app.endUndoGroup();
     return cp_s(R);
 }
+
+
+/* ======================= TOOLS ======================= */
+/* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
+function cp_pcAdjust(c, idx, nm) {
+    var pc = c.layers.precompose(idx, nm, true), L = null, i, j, q, lk, s0 = 1e9, s1 = 0;
+    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).source === pc) { L = c.layer(i); break; }
+    for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); s0 = Math.min(s0, q.inPoint); s1 = Math.max(s1, q.outPoint); }
+    if (s1 > s0) {
+        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime -= s0; if (lk) q.locked = true; }
+        pc.duration = s1 - s0;
+        try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (e) { }
+        if (L) { L.startTime = s0; L.inPoint = s0; L.outPoint = s0 + pc.duration; }
+    }
+    return L;
+}
+function cp_toolPrecomp(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P = cp_dec(enc) || {}, idx = [], i, l;
+    for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (P.clips ? cp_isClip(l) || cp_clipTag(l) : true) idx.push(i); }
+    if (!idx.length) return cp_err(P.clips ? "No clips in this comp." : "This comp is empty.");
+    app.beginUndoGroup("Carlly - Pris: precompose");
+    var L;
+    try { L = cp_pcAdjust(c, idx, c.name + (P.clips ? " · clips" : " · all")); if (L) { L.selected = true; } }
+    catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, n: idx.length, name: L ? L.source.name : "" });
+}
+function cp_toolEnter() {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var sel = c.selectedLayers, i, L = null;
+    for (i = 0; i < sel.length; i++) if (sel[i].source && sel[i].source instanceof CompItem) { L = sel[i]; break; }
+    if (!L) return cp_err("Select a precomp layer first.");
+    try { L.source.openInViewer(); } catch (e) { return cp_err("Error: " + e.toString()); }
+    return cp_s({ ok: true, name: L.source.name });
+}
+/* point d'ancrage sur un coin / bord / centre, sans bouger le calque */
+function cp_toolAnchor(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P = cp_dec(enc), sel = c.selectedLayers, i, n = 0, skip = 0;
+    if (!sel.length) return cp_err("Select your layers first.");
+    app.beginUndoGroup("Carlly - Pris: anchor point");
+    try {
+        for (i = 0; i < sel.length; i++) {
+            var L = sel[i], tr, ap, pos, sc, rot, r;
+            try { tr = L.property("ADBE Transform Group"); ap = tr.property("ADBE Anchor Point"); pos = tr.property("ADBE Position"); } catch (e1) { skip++; continue; }
+            if (!ap || !pos || ap.numKeys > 0 || (pos.dimensionsSeparated ? false : pos.numKeys > 0)) { skip++; continue; }
+            try { r = L.sourceRectAtTime(c.time, false); } catch (e2) { skip++; continue; }
+            var a0 = ap.value, nx = r.left + r.width * P.x, ny = r.top + r.height * P.y;
+            var dx = nx - a0[0], dy = ny - a0[1];
+            sc = tr.property("ADBE Scale").value; rot = 0;
+            try { rot = tr.property(L.threeDLayer ? "ADBE Rotate Z" : "ADBE Rotate Z").value * Math.PI / 180; } catch (e3) { }
+            var sx = dx * sc[0] / 100, sy = dy * sc[1] / 100;
+            var px = sx * Math.cos(rot) - sy * Math.sin(rot), py = sx * Math.sin(rot) + sy * Math.cos(rot);
+            ap.setValue(a0.length > 2 ? [nx, ny, a0[2]] : [nx, ny]);
+            if (pos.dimensionsSeparated) {
+                var X = tr.property("ADBE Position_0"), Y = tr.property("ADBE Position_1");
+                if (X.numKeys || Y.numKeys) { ap.setValue(a0); skip++; continue; }
+                X.setValue(X.value + px); Y.setValue(Y.value + py);
+            } else { var p0 = pos.value; pos.setValue(p0.length > 2 ? [p0[0] + px, p0[1] + py, p0[2]] : [p0[0] + px, p0[1] + py]); }
+            n++;
+        }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, n: n, skip: skip });
+}
+/* ajoute un calque (au-dessus de la sélection) ou coupe à la tête de lecture */
+function cp_toolAdd(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P = cp_dec(enc), k = P.kind, sel = c.selectedLayers, top = null, i, L = null, ctr = [c.width / 2, c.height / 2];
+    for (i = 0; i < sel.length; i++) if (!top || sel[i].index < top.index) top = sel[i];
+    app.beginUndoGroup("Carlly - Pris: " + k);
+    try {
+        if (k === 'split') {
+            if (!sel.length) { app.endUndoGroup(); return cp_err("Select the layers to split."); }
+            app.executeCommand(app.findMenuCommandId("Split Layer"));
+            app.endUndoGroup(); return cp_s({ ok: true });
+        }
+        if (k === 'solid') L = c.layers.addSolid([0, 0, 0], "Solid", c.width, c.height, c.pixelAspect, c.duration);
+        else if (k === 'adj') { L = c.layers.addSolid([1, 1, 1], "Adjustment Layer", c.width, c.height, c.pixelAspect, c.duration); L.adjustmentLayer = true; }
+        else if (k === 'shape') { L = c.layers.addShape(); L.name = "Shape Layer"; }
+        else if (k === 'null') { L = c.layers.addNull(c.duration); L.name = "Null"; }
+        else if (k === 'text') { L = c.layers.addText("Text"); L.property("ADBE Transform Group").property("ADBE Position").setValue(ctr); }
+        else if (k === 'camera') L = c.layers.addCamera("Camera", ctr);
+        else if (k === 'light') { L = c.layers.addLight("Light", ctr); }
+        else { app.endUndoGroup(); return cp_err("Unknown tool."); }
+        if (L && top) L.moveBefore(top);
+        if (L) { for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = false; L.selected = true; }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true, name: L ? L.name : "" });
+}

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.49.0",
+  "notes": "New Tools section: anchor point pad, precomp all clips, precomp all, enter inside the comp, and 8 quick layers (solid, adj layer, shape, null, text, camera, light, split)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.48.1",
   "notes": "Home: colored icons for Graphs and Files",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.15.2",
   "notes": "Files: new files detected and previewed automatically",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.15.1",
-  "notes": "SCP: previews finally show (squashed card fixed)",
   "date": "2026-12-12"
  }
 ]
