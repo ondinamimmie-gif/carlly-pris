@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.43.0",
+  "notes": "Transition: preview button on every card (made on your clip, keys stretched like in the edit)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.42.0",
   "notes": "Transition: 8 slide presets added (up, down, left, right, in and out), stretched over the whole clip",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.11.1",
   "notes": "WM: text without glow",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.11.0",
-  "notes": "WM: fonts folder with “carlly and pris” preview",
   "date": "2026-12-12"
  }
 ]

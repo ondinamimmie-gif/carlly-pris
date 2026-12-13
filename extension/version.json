@@ -1,8 +1,8 @@
 {
- "version": "5.42.0",
- "notes": "Transition: 8 slide presets added (up, down, left, right, in and out), stretched over the whole clip",
+ "version": "5.43.0",
+ "notes": "Transition: preview button on every card (made on your clip, keys stretched like in the edit)",
  "files": {
-  "changelog.json": "3da4f05300a086bf9b9467f13667a00d1569bbf7",
+  "changelog.json": "3a8a2057fd4d3f4fbf160b08fd03cd78b1a5a97b",
   "index.html": "dc295e19122537539b4b1d7e326b3a16a278a013",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -39,7 +39,7 @@
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "a2017bd05f3b3a66cfea69cb73fd692af0443492",
+  "js/main.js": "346d63c87db49f25b6a641793369193bbeef406e",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
   "jsx/host.jsx": "e581d413234a2da1e80aec01e2f93ba49affd099"

@@ -359,14 +359,15 @@
   }, 1000 / 15);
   /* automatique : dès qu'il y a une compo et des presets, les aperçus qui manquent se fabriquent tout seuls */
   var FINC = { mode: 'adjust', stretch: false };
-  function pcfgOf(p) { return p.fin ? FINC : cfg(p); }
+  var TRC = { mode: 'clip', stretch: true };
+  function pcfgOf(p) { return p.tr ? TRC : p.fin ? FINC : cfg(p); }
   var PV_BUSY = false, PV_AGAIN = false, PV_REQ = {};
   /* bouton 🎞 sur une carte : fabrique (ou refait) son aperçu, seulement quand on appuie */
   function pvBtn(p, c) { var pv = prevOf(p, c); return '<button class="pvbtn" data-pp="' + esc(p.path) + '" title="' + (hasPrev(pv) ? 'Redo the preview' : 'Make the preview') + '">' + (hasPrev(pv) ? '⟳' : '🎞') + '</button>'; }
   function pvAsk(path) {
     var p = S.presets.concat(finAll(), softAll()).filter(function (q) { return q.path === path; })[0]; if (!p) return;
     if (!S.clips.length) return toast('Step 1 first: a comp with a clip (the preview uses your clip).', true);
-    var k = prevKey(p, pcfgOf(p)); delete S.prev[k]; store('prev2', S.prev); PV_REQ[k] = 1; renderCards(); renderFinish(); autoPreviews();
+    var k = prevKey(p, pcfgOf(p)); delete S.prev[k]; store('prev2', S.prev); PV_REQ[k] = 1; renderCards(); renderFinish(); renderTrans(); autoPreviews();
     toast('🎞 Making the preview of “' + p.name + '”…');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pvbtn'); if (!b) return; e.stopPropagation(); e.preventDefault(); pvAsk(b.getAttribute('data-pp')); }, true);
@@ -386,7 +387,7 @@
       $('pv-line').textContent = '🎞 Preview of “' + p.name + '” (' + i + '/' + todo.length + ')…';
       var t0 = Date.now();
       return jsx('cp_prevMake', { clip: { index: cl.index, name: cl.name }, path: p.path, mode: c.mode, stretch: !!c.stretch, dur: 1.2, fps: 10 }).then(function (r) {
-        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err, at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); if (S.prof === 'soft') softUI(); return; }
+        if (!r.ok) { S.prev[key] = { dir: dir, n: 0, v: 0, err: r.err, at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); renderTrans(); if (S.prof === 'soft') softUI(); return; }
         var n = r.frames;
         return jsx('cp_prevFrames', { dir: dir, n: n }).then(function (r1) {
           if (!r1.ok) throw new Error(r1.err);
@@ -394,8 +395,8 @@
           return waitFor(function () { for (var q = 0; q < n; q++) if (window.cep.fs.stat(dir + '/f' + q + '.png').err) return false; return true; }, 12000, 80);
         }).then(function () { return new Promise(function (rr) { setTimeout(rr, 150); }); }).then(function () {
           return jsx('cp_prevEnd');
-        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; delete PV_REQ[key]; store('prev2', S.prev); renderCards(); renderFinish(); if (S.prof === 'soft') softUI(); },
-          function (e) { S.prev[key] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e), at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); if (S.prof === 'soft') softUI(); return jsx('cp_prevEnd'); });
+        }).then(function () { S.prev[key] = { dir: dir, n: n, v: Date.now() }; delete PV_REQ[key]; store('prev2', S.prev); renderCards(); renderFinish(); renderTrans(); if (S.prof === 'soft') softUI(); },
+          function (e) { S.prev[key] = { dir: dir, n: 0, v: 0, err: String(e && e.message || e), at: Date.now() }; store('prev2', S.prev); renderCards(); renderFinish(); renderTrans(); if (S.prof === 'soft') softUI(); return jsx('cp_prevEnd'); });
       }).then(one, function () { return jsx('cp_prevEnd').then(one); });
     }
     one().then(function () {
@@ -837,12 +838,16 @@
   /* ---- Transition : les presets de Pris, livrés avec l'extension (in = au début du clip, out = finit à la fin du clip) ---- */
   var TRP = ['pris left in rotate', 'pris left out rotate', 'pris right in rotate', 'pris right out rotate', 'pris slide left in', 'pris slide left out', 'pris slide right in', 'pris slide right out', 'pris slide up in', 'pris slide up out', 'pris slide down in', 'pris slide down out'];
   var TRON = load('tron', {});
+  function TRL() { return TRP.map(function (n) { return { name: n, path: trPath(n), tr: true }; }); }
   function trPath(n) { return (cep ? CPUpdate.extDir() : '.') + '/presets/transitions/' + n + '.ffx'; }
   function renderTrans() {
     var h = '<div class="cards fcards">';
     TRP.forEach(function (n, i) {
       var hu = HUES[i % HUES.length], on = !!TRON[n], dir = /\bout\b/.test(n) ? 'out' : 'in';
-      h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-tr="' + esc(n) + '"><div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>' + (on ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
+      var p = { name: n, path: trPath(n), tr: true }, pv = prevOf(p, TRC);
+      h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-tr="' + esc(n) + '"><div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>') +
+        (on ? '<span class="badge">✓ Applied</span>' : '') + pvBtn(p, TRC) + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
     });
     h += '</div><p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). Its keyframes are stretched over the whole clip (same graph): first key at the start, last key at the end. Tap it again to remove it.</p>';
     $('trans').innerHTML = h;
@@ -860,7 +865,7 @@
     });
   }
   setTimeout(function () { renumber(); renderTrans(); }, 0);
-  function finAll() { return S.finList.coloring.concat(S.finList.panning, S.finList.loop); }  /* les overlays ont leur propre aperçu : la vidéo */
+  function finAll() { return S.finList.coloring.concat(S.finList.panning, S.finList.loop, TRL()); }  /* les overlays ont leur propre aperçu : la vidéo */
   setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);
 
   /* ---- WM : animations de texte, avec aperçu qui calcule la même chose que l'expression ---- */
