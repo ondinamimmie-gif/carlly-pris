@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.48.1",
+  "notes": "Home: colored icons for Graphs and Files",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.48.0",
   "notes": "Animations on everything: Files, Graphs, Finishing, What's new, every button",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.15.1",
   "notes": "SCP: previews finally show (squashed card fixed)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.15.0",
-  "notes": "SCP: thumbnails like in your folders",
   "date": "2026-12-12"
  }
 ]
