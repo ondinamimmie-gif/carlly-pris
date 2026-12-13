@@ -1393,47 +1393,32 @@ function cp_trSet(enc) {
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 function cp_pcAdjust(c, idx, nm) {
-    /* 1) précompo d'After Effects (« Move all attributes »), comme en v5.53.1 */
+    /* comme Hyper Speed : chaque précompo = le clip seul, à la cadence du clip, de la longueur exacte du clip, le clip commence à 0 */
     idx = idx.slice().sort(function (x, y) { return x - y; });
-    var fd = c.frameDuration, T0 = 1e9, T1 = -1e9, i, j, q, lk;
-    for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
+    var T0 = 1e9, T1 = -1e9, i, j, q, lk, orig = [], fps = 0;
+    for (i = 0; i < idx.length; i++) {
+        q = c.layer(idx[i]);
+        orig.push({ st: q.startTime, inp: q.inPoint, out: q.outPoint });
+        T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint);
+        try { if (!fps && q.source && q.source.frameRate) fps = q.source.frameRate; } catch (e) { }
+    }
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (ea) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (eb) { } }
-    if (!L) return L;
-    /* la précompo a la même cadence que ta compo (ex. 60 fps), même si le clip est en 23,976 : sinon After Effects l'arrondit et raccourcit le clip */
-    try { if (Math.abs(pc.frameRate - c.frameRate) > 1e-4) pc.frameRate = c.frameRate; } catch (ex) { }
-    try { L.inPoint = T0; L.outPoint = T1; } catch (ec) { }
-    try { L.outPoint = T1; } catch (ed) { }
-    /* 2) « Adjust composition duration » : précompo raccourcie à la longueur du clip ; vérifié image par image, sinon on remet l'étape 1 */
-    var S0 = L.startTime, D0 = pc.duration, sts = [];
-    for (j = 1; j <= pc.numLayers; j++) sts.push(pc.layer(j).startTime);
-    try {
-        var f0 = Math.ceil(T0 / fd - 1e-6) * fd;
-        var sh = Math.round(L.sourceTime(f0) / fd) * fd;
-        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - sh; if (lk) q.locked = true; }
-        L.startTime = S0 + sh;
-        var endT = L.sourceTime(T1);
-        var pfd = pc.frameDuration;
-        pc.duration = Math.max(pfd, Math.ceil(endT / pfd - 1e-6) * pfd);  /* arrondi vers le haut : jamais plus court que le clip */
-        try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (ee) { }
-        L.inPoint = T0; L.outPoint = T1;
-        var good = Math.abs(L.inPoint - T0) < 1e-6 && Math.abs(L.outPoint - T1) < 1e-6;
-        for (var tt = f0; good && tt < T1 - 1e-6; tt += fd) {
-            var pt = L.sourceTime(tt), act = false;
-            for (j = 1; j <= pc.numLayers; j++) if (pc.layer(j).activeAtTime(pt)) { act = true; break; }
-            if (!act) good = false;
-        }
-        if (!good) {
-            for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = sts[j - 1]; if (lk) q.locked = true; }
-            pc.duration = D0; L.startTime = S0; L.inPoint = T0; L.outPoint = T1;
-        }
-    } catch (ef) {
-        try {
-            for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = sts[j - 1]; if (lk) q.locked = true; }
-            pc.duration = D0; L.startTime = S0; L.inPoint = T0; L.outPoint = T1;
-        } catch (eg) { }
+    /* timecode de départ à 0 AVANT tout (sinon les temps sont décalés et la précompo est noire) */
+    try { pc.displayStartTime = 0; } catch (ec) { }
+    if (idx.length === 1 && fps > 0) { try { pc.frameRate = fps; } catch (ed) { } }
+    var span = T1 - T0, pfd = pc.frameDuration;
+    if (pc.duration < span) pc.duration = Math.ceil(span / pfd - 1e-6) * pfd;
+    for (j = 1; j <= pc.numLayers && j <= orig.length; j++) {
+        q = pc.layer(j); var o = orig[j - 1]; lk = q.locked; if (lk) q.locked = false;
+        q.startTime = o.st - T0;
+        try { q.outPoint = o.out - T0; q.inPoint = o.inp - T0; } catch (ee) { }
+        if (lk) q.locked = true;
     }
+    pc.duration = Math.max(pfd, Math.ceil(span / pfd - 1e-6) * pfd);
+    try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (ef) { }
+    if (L) { L.startTime = T0; try { L.inPoint = T0; L.outPoint = T1; } catch (eg) { } }
     return L;
 }
 function cp_toolPrecomp(enc) {
