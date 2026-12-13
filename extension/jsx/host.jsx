@@ -1394,26 +1394,29 @@ function cp_trSet(enc) {
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 function cp_pcAdjust(c, idx, nm) {
     var fd = c.frameDuration, fr = function (t) { return Math.round(t / fd) * fd; }, i, j, q, lk;
-    /* l'endroit exact des calques dans la compo, AVANT de précomposer */
-    var T0 = 1e9, T1 = -1e9;
-    for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
+    idx = idx.slice().sort(function (x, y) { return x - y; });
+    /* on note tout AVANT de précomposer : début, entrée, sortie de chaque calque dans la compo */
+    var T0 = 1e9, T1 = -1e9, orig = [];
+    for (i = 0; i < idx.length; i++) {
+        q = c.layer(idx[i]);
+        orig.push({ st: q.startTime, inp: q.inPoint, out: q.outPoint });
+        T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint);
+    }
     T0 = fr(T0); T1 = fr(T1);
+    var dur = Math.max(fd, T1 - T0);
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) if (c.layer(i).source === pc) { L = c.layer(i); break; }
-    /* dans la précompo : le 1er calque commence à 0, la compo dure exactement le temps des calques */
-    var s0 = 1e9;
-    for (j = 1; j <= pc.numLayers; j++) s0 = Math.min(s0, pc.layer(j).inPoint);
-    s0 = fr(s0);
-    if (Math.abs(s0) > fd / 4) {
-        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - s0; if (lk) q.locked = true; }
-    }
-    /* entrées / sorties pile sur les images (sinon 1re image noire) */
-    for (j = 1; j <= pc.numLayers; j++) {
-        q = pc.layer(j); lk = q.locked; if (lk) q.locked = false;
-        try { var ni = fr(q.inPoint), no = fr(q.outPoint); if (Math.abs(ni - q.inPoint) > 1e-6) q.inPoint = ni; if (Math.abs(no - q.outPoint) > 1e-6) q.outPoint = no; } catch (e2) { }
+    if (pc.duration < dur) pc.duration = dur;
+    /* dans la précompo : chaque calque est replacé à la main, décalé de T0 (le 1er commence pile à 0) */
+    for (j = 1; j <= pc.numLayers && j <= orig.length; j++) {
+        q = pc.layer(j); var o = orig[j - 1]; lk = q.locked; if (lk) q.locked = false;
+        try {
+            q.startTime = o.st - T0;
+            q.outPoint = fr(o.out - T0);
+            q.inPoint = Math.max(0, fr(o.inp - T0));
+        } catch (e1) { }
         if (lk) q.locked = true;
     }
-    var dur = Math.max(fd, T1 - T0);
     pc.duration = dur;
     try { pc.workAreaStart = 0; pc.workAreaDuration = dur; } catch (e) { }
     /* dans la compo : la précompo revient exactement à la place des calques */
