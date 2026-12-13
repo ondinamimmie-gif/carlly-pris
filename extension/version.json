@@ -1,8 +1,8 @@
 {
- "version": "5.49.3",
- "notes": "Tools: block moved down, centered in the panel",
+ "version": "5.49.4",
+ "notes": "Tools: block moved down to the bottom of the panel",
  "files": {
-  "changelog.json": "445c405f27e4e7c587d47b40a0d081a2f783ee8b",
+  "changelog.json": "3389e7a4095e69ff999cbb7192aa197763240986",
   "index.html": "04d2ebc038c4ed82cf2355eafd958a0dbfa88bfa",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -33,7 +33,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "c3d334eb0861aefc51ea28b34b04042f71b614ff",
+  "css/style.css": "2cef5ca9058bc3c52b1831f6f07e1cb09f722add",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
