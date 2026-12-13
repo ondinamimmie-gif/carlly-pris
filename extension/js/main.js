@@ -1409,18 +1409,49 @@
   document.body.appendChild($('spick'));
   var SPC = ['#000000', '#FFFFFF', '#FFC4DE', '#FF7EB6', '#D7FFC1', '#8CD86A', '#9CC9FF', '#C9A8FF', '#FFE08A', '#FF9A6B', '#808080', '#1E2A22'];
   var SP = load('solidPick', { c: '#000000', n: 'Solid' });
-  function spSet(c) {
+  function spSet(c, fromPick) {
     c = String(c || '').trim(); if (c[0] !== '#') c = '#' + c; if (!/^#[0-9a-fA-F]{6}$/.test(c)) return; c = c.toUpperCase();
-    SP.c = c; $('sp-prev').style.background = c; $('sp-hexl').textContent = c; $('sp-col').value = c.toLowerCase();
+    SP.c = c; $('sp-prev').style.background = c; $('sp-hexl').textContent = c;
+    if (!fromPick) { var hv = hex2hsv(c); if (hv.s === 0 || hv.v === 0) hv.h = HSV.h; HSV = hv; }
+    pickUI();
     if (document.activeElement !== $('sp-hex')) $('sp-hex').value = c;
     var lum = (parseInt(c.substr(1, 2), 16) * .299 + parseInt(c.substr(3, 2), 16) * .587 + parseInt(c.substr(5, 2), 16) * .114) / 255;
     $('sp-hexl').style.color = lum > .6 ? '#111' : '#fff';
     document.querySelectorAll('#sp-sw button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-c') === c); });
-    anim($('sp-prev'), 'swap');
+    if (!fromPick) anim($('sp-prev'), 'swap');
   }
   $('sp-sw').innerHTML = SPC.map(function (c) { return '<button data-c="' + c + '" style="background:' + c + '" title="' + c + '"></button>'; }).join('');
   document.querySelectorAll('#sp-sw button').forEach(function (b) { b.onclick = function () { spSet(b.getAttribute('data-c')); }; });
-  $('sp-col').oninput = function () { spSet(this.value); };
+  /* sélecteur de couleur : carré saturation/luminosité + barre de teinte, à déplacer à la souris */
+  var HSV = { h: 0, s: 0, v: 0 };
+  function hsv2hex(h, s, v) {
+    var f = function (n) { var k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return '#' + [f(5), f(3), f(1)].map(function (x) { return ('0' + Math.round(x * 255).toString(16)).slice(-2); }).join('').toUpperCase();
+  }
+  function hex2hsv(c) {
+    var r = parseInt(c.substr(1, 2), 16) / 255, g = parseInt(c.substr(3, 2), 16) / 255, b = parseInt(c.substr(5, 2), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+    if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: h * 60, s: mx ? d / mx : 0, v: mx };
+  }
+  function pickUI() {
+    $('sp-sv').style.background = 'linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(' + HSV.h + ',100%,50%))';
+    $('sp-svk').style.left = (HSV.s * 100) + '%'; $('sp-svk').style.top = ((1 - HSV.v) * 100) + '%'; $('sp-svk').style.background = SP.c;
+    $('sp-huek').style.left = (HSV.h / 360 * 100) + '%'; $('sp-huek').style.background = 'hsl(' + HSV.h + ',100%,50%)';
+  }
+  function drag(el, fn) {
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('drag');
+      var mv = function (ev) { var r = el.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))); };
+      mv(e);
+      var up = function () { el.classList.remove('drag'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  }
+  drag($('sp-sv'), function (x, y) { HSV.s = x; HSV.v = 1 - y; spSet(hsv2hex(HSV.h, HSV.s, HSV.v), true); });
+  drag($('sp-hue'), function (x) { HSV.h = Math.min(359.9, x * 360); spSet(hsv2hex(HSV.h, HSV.s, HSV.v), true); });
+  if (window.EyeDropper) $('sp-drop').onclick = function () { new window.EyeDropper().open().then(function (r) { spSet(r.sRGBHex); }).catch(function () { }); };
+  else $('sp-drop').onclick = function () { toast('💧 Drag in the color square above to pick any color.'); anim($('sp-sv'), 'swap'); };
   $('sp-hex').oninput = function () { spSet(this.value); };
   function spOpen() { $('sp-name').value = SP.n || 'Solid'; spSet(SP.c); $('spick').classList.add('show'); anim($('spick').firstElementChild, 'pin'); }
   function spClose() { $('spick').classList.remove('show'); }

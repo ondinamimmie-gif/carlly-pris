@@ -1033,3 +1033,16 @@ body.tab-tools .tpanel{justify-content:center;min-height:calc(100vh - 110px);pad
 .sphex{width:96px;text-transform:uppercase;font-family:ui-monospace,monospace}.spname{flex:1}
 .sphex:focus,.spname:focus{border-color:#FFC4DE;box-shadow:0 0 0 2px rgba(255,196,222,.25)}
 .spprev.swap{animation:swap .3s ease-out}
+.spsv{position:relative;height:150px;border-radius:14px;cursor:crosshair;touch-action:none;border:1.5px solid var(--ol);box-shadow:inset 0 2px 8px rgba(0,0,0,.3),0 3px 0 rgba(0,0,0,.3)}
+.sphue{position:relative;height:16px;border-radius:99px;cursor:pointer;touch-action:none;border:1.5px solid var(--ol);box-shadow:0 3px 0 rgba(0,0,0,.3);
+  background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.spk{position:absolute;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none;
+  transition:width .15s,height .15s}
+.sphue .spk{top:50%}
+.spsv:hover .spk,.spsv.drag .spk,.sphue:hover .spk,.sphue.drag .spk{width:22px;height:22px}
+.spsv.swap{animation:swap .3s ease-out}
+.spdrop{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:12px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;color:var(--ink);
+  background:rgba(30,36,32,.9);border:1.5px solid var(--ol)!important}
+.spdrop:hover{border-color:#FFC4DE!important}
+.spprev{height:46px}
+.spick{overflow:auto;align-items:flex-start}.spbox{margin:auto}
