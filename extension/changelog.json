@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.54.3",
+  "notes": "Fix: Tools buttons no longer answer empty (the eyedropper no longer blocks After Effects while it waits)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.54.2",
   "notes": "Precomp: catches any error and logs each step",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.31.2",
   "notes": "Twixtor: keys back on your beats (always stretched beat to beat)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.31.1",
-  "notes": "Twixtor: keys no longer overlap, they're merged on the beats",
   "date": "2026-12-12"
  }
 ]

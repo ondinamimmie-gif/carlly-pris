@@ -1535,10 +1535,14 @@ function cp_toolAdd(enc) {
 function cp_eyeFiles() { var t = Folder.temp.fsName; return { out: new File(t + "/cp_eye_out.txt"), go: new File(t + "/cp_eye_go.txt"), ready: new File(t + "/cp_eye_ready.txt") }; }
 function cp_eyeWarm(F) { if (!F.ready.exists) return false; if (new Date().getTime() - F.ready.modified.getTime() < 6000) return true; try { F.ready.remove(); } catch (e) { } return false; }
 function cp_eyeLaunch(P, wait) {
-    var F = cp_eyeFiles(), vbs = new File(new File(P.ps1).parent.fsName + "/eyedrop.vbs");
-    if (!vbs.exists) return false;
-    system.callSystem('wscript.exe //nologo //B "' + vbs.fsName + '" "' + new File(P.ps1).fsName + '" "' + F.out.fsName + '" "' + F.go.fsName + '" "' + F.ready.fsName + '" ' + (wait ? "1" : "0"));
-    return true;
+    /* lancement SANS callSystem (qui bloquait After Effects tant que la pipette tournait) :
+       on écrit un petit lanceur .vbs avec les chemins dedans et on l'ouvre (asynchrone, aucune fenêtre) */
+    var F = cp_eyeFiles(), ps1 = new File(P.ps1).fsName, q = function (x) { return '""' + x + '""'; };
+    var v = new File(Folder.temp.fsName + "/cp_eye_launch.vbs");
+    v.encoding = "CP1252"; v.lineFeed = "Windows"; v.open("w");
+    v.writeln('CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File ' + q(ps1) + ' -out ' + q(F.out.fsName) + ' -go ' + q(F.go.fsName) + ' -ready ' + q(F.ready.fsName) + '", 0, False');
+    v.close();
+    return v.execute();
 }
 /* préchauffe la pipette en arrière-plan (aucune fenêtre) : le clic sur l'icône devient instantané */
 function cp_eyePrep(enc) {
