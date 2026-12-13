@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.56.0",
+  "notes": "Precomp all clips: each precomp is exactly as long as its clip (checked frame by frame, falls back to the plain precomp if anything is off)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.55.1",
   "notes": "Back to the v5.53.1 precomps",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.34.0",
   "notes": "Soft: zooms are now your own presets (folder, cards, beats)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.33.1",
-  "notes": "WM only in the Soft tab",
   "date": "2026-12-12"
  }
 ]
