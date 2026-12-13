@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.44.1",
+  "notes": "The current section is shown next to the back arrow",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.44.0",
   "notes": "New home screen (Velo, Soft, Graphs, Files, Tools soon) with a back arrow; your work is kept when you switch",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.12.0",
   "notes": "WM: click = text layer with the font",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.11.2",
-  "notes": "WM: font names removed",
   "date": "2026-12-12"
  }
 ]

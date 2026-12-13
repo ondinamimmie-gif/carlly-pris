@@ -793,3 +793,5 @@ body.at-home .home{display:flex;flex-direction:column;align-items:center;justify
 .back:hover{border-color:#D7FFC1}
 .top{gap:8px}.brand{gap:8px;min-width:0}.brand .logo{height:66px;margin:-4px 0 -2px -2px}
 .hr{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.sect{font-size:13px;font-weight:700;padding:6px 11px;border-radius:11px;background:rgba(20,22,24,.55);border:1px solid rgba(255,255,255,.18);color:#D7FFC1;white-space:nowrap;flex:none}
+.sect.s-soft{color:#FFC4DE}.sect:empty{display:none}
