@@ -1401,11 +1401,13 @@ function cp_pcAdjust(c, idx, nm) {
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
-    /* « Adjust composition duration » : le contenu commence à 0 dans la précompo (décalage sur une image entière) */
+    /* « Adjust composition duration » : le contenu commence pile à 0 dans la précompo */
     var a0 = 1e9;
     for (j = 1; j <= pc.numLayers; j++) a0 = Math.min(a0, pc.layer(j).inPoint);
-    a0 = Math.floor(a0 / fd + 1e-6) * fd;
-    if (a0 > 0) for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - a0; if (lk) q.locked = true; }
+    /* décalage exact (pas arrondi) : la 1re image de la précompo est bien la 1re image du clip, pas une image noire */
+    if (Math.abs(a0) > 1e-9) for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - a0; if (lk) q.locked = true; }
+    /* sécurité : si After Effects a arrondi, le calque qui commence la précompo démarre quand même pile à 0 */
+    for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); if (q.inPoint > 1e-6 && q.inPoint < fd) { lk = q.locked; if (lk) q.locked = false; try { q.inPoint = 0; } catch (e3) { } if (lk) q.locked = true; } }
     /* calage exact : le même calque doit lire la même image qu'avant -> début de la précompo = début d'origine - début dans la précompo */
     var off = st0 - pc.layer(1).startTime;
     var need = Math.ceil((T1 - off) / fd - 1e-6) * fd;

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.8",
+  "notes": "Precomps: the clip starts exactly at frame 0 inside its precomp (no black first frame)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.7",
   "notes": "Precomps: exact same in/out as the original clips (on the beats), no black frame between clips",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.27.0",
   "notes": "The whole extension is now in English, like After Effects",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.26.0",
-  "notes": "Comp background in pink (or green) in 1 click",
   "date": "2026-12-12"
  }
 ]

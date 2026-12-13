@@ -1,8 +1,8 @@
 {
- "version": "5.52.7",
- "notes": "Precomps: exact same in/out as the original clips (on the beats), no black frame between clips",
+ "version": "5.52.8",
+ "notes": "Precomps: the clip starts exactly at frame 0 inside its precomp (no black first frame)",
  "files": {
-  "changelog.json": "6ca544b0c63e9e9404d48de4a3ff5f8fdc95d568",
+  "changelog.json": "7c9126280bfe2607819a49c9f347663f5bc1363a",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "fa6f557a55d37e7eae1decea07e7f24a8567f6b7"
+  "jsx/host.jsx": "831bf3673fcc45529b1d5dfa9cafbf1511a75097"
  }
 }
