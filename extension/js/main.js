@@ -1453,10 +1453,10 @@
   $('sp-drop').onclick = function () {
     if (!cep) return toast('💧 The eyedropper works inside After Effects.');
     $('spick').classList.add('picking');
-    jsx('cp_eyedrop', { ps1: CPUpdate.extDir() + '/tools/eyedrop.ps1' }).then(function (r) {
+    jsx('cp_eyedrop', { ps1: CPUpdate.extDir() + '/tools/eyedrop.ps1', cur: SP.c }).then(function (r) {
       $('spick').classList.remove('picking');
       if (!r.ok) return toast(r.err, true);
-      if (r.color) { spSet(r.color); toast('💧 ' + r.color); }
+      if (r.color) { spSet(r.color); toast('💧 ' + r.color + (r.fallback ? ' · (pipette blocked: ' + r.fallback + ')' : '')); }
     });
   };
   $('sp-hex').oninput = function () { spSet(this.value); };

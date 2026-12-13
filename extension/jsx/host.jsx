@@ -1502,14 +1502,22 @@ function cp_toolAdd(enc) {
 /* pipette : fige l'écran, curseur pipette + loupe, clic = couleur */
 function cp_eyedrop(enc) {
     var P = cp_dec(enc), f = new File(P.ps1);
-    if (!f.exists) return cp_err("Eyedropper script missing.");
+    if (!f.exists) return cp_err("Eyedropper script missing: " + f.fsName);
     if ($.os.indexOf("Windows") < 0) return cp_err("The eyedropper works on Windows only.");
+    var res = new File(Folder.temp.fsName + "/cp_eyedrop.txt"); try { res.remove(); } catch (e0) { }
+    var ps = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+    if (!new File(ps).exists) ps = "powershell";
+    var cmd = 'cmd /c ""' + ps + '" -NoProfile -STA -ExecutionPolicy Bypass -File "' + f.fsName + '" -out "' + res.fsName + '" 2>&1"';
     var out = "";
-    try { out = system.callSystem('powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + f.fsName + '"'); } catch (e) { return cp_err("Error: " + e.toString()); }
-    out = String(out || "");
-    var m = out.match(/CP:(#[0-9A-Fa-f]{6})/);
+    try { out = String(system.callSystem(cmd) || ""); } catch (e) { out = "callSystem: " + e.toString(); }
+    var txt = "";
+    if (res.exists) { res.open("r"); txt = res.read(); res.close(); try { res.remove(); } catch (e2) { } }
+    var all = txt + " " + out, m = all.match(/CP:(#[0-9A-Fa-f]{6})/);
     if (m) return cp_s({ ok: true, color: m[1].toUpperCase() });
-    if (out.indexOf("CP:CANCEL") >= 0) return cp_s({ ok: true, color: "" });
-    var er = out.match(/CPERR:(.*)/);
-    return cp_err("Eyedropper failed: " + (er ? er[1] : (out.replace(/\s+/g, " ").substr(0, 160) || "PowerShell did not answer.")));
+    if (all.indexOf("CP:CANCEL") >= 0) return cp_s({ ok: true, color: "" });
+    /* PowerShell bloqué sur ce PC : on ouvre le sélecteur de couleur d'After Effects à la place */
+    var c = -1; try { c = $.colorPicker(P.cur ? parseInt(String(P.cur).replace("#", ""), 16) : -1); } catch (e3) { }
+    var er = all.match(/CPERR:(.*)/), why = er ? er[1] : (all.replace(/\s+/g, " ").substr(0, 200) || "no answer");
+    if (c >= 0) return cp_s({ ok: true, color: "#" + ("000000" + c.toString(16)).slice(-6).toUpperCase(), fallback: why });
+    return cp_err("Eyedropper failed: " + why);
 }

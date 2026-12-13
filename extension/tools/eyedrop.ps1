@@ -1,12 +1,15 @@
+param([string]$out = "")
 try {
 # Carlly - Pris : pipette. Fige l'ecran, le curseur devient une pipette avec une loupe,
 # clic gauche = prend la couleur (ecrit #RRGGBB), Echap ou clic droit = annule.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+try {
 Add-Type @"
 using System; using System.Runtime.InteropServices;
 public static class CPDpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }
 "@
 [void][CPDpi]::SetProcessDPIAware()
+} catch { }
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -86,6 +89,8 @@ $f.Add_KeyDown({ param($s, $e) if ($e.KeyCode -eq 'Escape') { $f.Close() } })
 $f.Add_Shown({ $f.Activate() })
 [void]$f.ShowDialog()
 $shot.Dispose()
-if ($script:res) { Write-Output ('CP:' + $script:res) } else { Write-Output 'CP:CANCEL' }
+$r = if ($script:res) { 'CP:' + $script:res } else { 'CP:CANCEL' }
+if ($out) { Set-Content -LiteralPath $out -Value $r -Encoding ASCII }
+Write-Output $r
 
-} catch { Write-Output ('CPERR:' + $_.Exception.Message) }
+} catch { $m = 'CPERR:' + $_.Exception.Message; if ($out) { Set-Content -LiteralPath $out -Value $m -Encoding ASCII }; Write-Output $m }
