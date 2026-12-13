@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.2",
+  "notes": "Precomps are frame-accurate everywhere (Tools and Loop): no black first frame",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.1",
   "notes": "Tools: Precomp all clips no longer loses the first frame of each clip (no more black frame)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.23.0",
   "notes": "Automatic updates without closing the panel",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.22.1",
-  "notes": "Background slightly blurred",
   "date": "2026-12-12"
  }
 ]

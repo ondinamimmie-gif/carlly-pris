@@ -1317,18 +1317,8 @@ function cp_loopPrecomp(enc) {
     app.beginUndoGroup("Carlly - Pris: precompose");
     try {
         var nm = P.name || (c.name + " · base");
-        var pc = c.layers.precompose(idx, nm, true), L = null;
-        for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (l.source === pc) { L = l; break; } }
-        /* comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » :
-           la compo dure exactement de l'entrée du 1er calque à la sortie du dernier */
-        var s0 = pc.duration, s1 = 0, j, q, lk;
-        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); s0 = Math.min(s0, q.inPoint); s1 = Math.max(s1, q.outPoint); }
-        if (s1 > s0) {
-            for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime -= s0; if (lk) q.locked = true; }
-            pc.duration = s1 - s0;
-            try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (e4) { }
-        } else s0 = 0;
-        if (L) { L.startTime = s0; L.name = "base"; L.comment = CP_TAG + "-pc"; L.inPoint = Math.max(t0, s0); L.outPoint = Math.min(t1, s0 + pc.duration); L.label = 11; }
+        var L = cp_pcAdjust(c, idx, nm), fdp = c.frameDuration;
+        if (L) { L.name = "base"; L.comment = CP_TAG + "-pc"; var a0 = Math.max(Math.round(t0 / fdp) * fdp, L.inPoint), a1 = Math.min(Math.round(t1 / fdp) * fdp, L.outPoint); L.inPoint = a0; L.outPoint = a1; L.label = 11; }
     } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, n: idx.length, skipped: skipped, t0: t0, t1: t1, b0: b0 });
