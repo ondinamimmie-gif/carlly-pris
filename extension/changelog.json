@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.55.1",
+  "notes": "Back to the v5.53.1 precomps",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.55.0",
   "notes": "Precomps: Adjust composition duration (each precomp as long as its clip), checked frame by frame; falls back to the v5.53.1 precomp if anything is off",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.33.1",
   "notes": "WM only in the Soft tab",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.33.0",
-  "notes": "Slides removed · new Soft tab: a copy of Velo with its own settings",
   "date": "2026-12-12"
  }
 ]

@@ -1,8 +1,8 @@
 {
- "version": "5.55.0",
- "notes": "Precomps: Adjust composition duration (each precomp as long as its clip), checked frame by frame; falls back to the v5.53.1 precomp if anything is off",
+ "version": "5.55.1",
+ "notes": "Back to the v5.53.1 precomps",
  "files": {
-  "changelog.json": "53d9f22f6f6a1f2b38961b1962f70954d6cc4ca2",
+  "changelog.json": "0b88b4ed93553037b8929f95e1a7bbb80998c80f",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "36854cec2fac2151c7e00a71fd32a441fe0edcdd"
+  "jsx/host.jsx": "2c7a85a7505ba8477116922487d71fe445141781"
  }
 }
