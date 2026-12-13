@@ -1392,17 +1392,52 @@ function cp_trSet(enc) {
 
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
+/* petit journal : AppData/Roaming/Carlly-Pris/precomp_log.txt (pour vérifier les précompos) */
+var CP_PCLOG = [];
+function cp_pcLog(t) { CP_PCLOG.push(t); }
+function cp_pcLogFlush() { try { var d = new Folder(Folder.userData.fsName + "/Carlly-Pris"); if (!d.exists) d.create(); var f = new File(d.fsName + "/precomp_log.txt"); f.encoding = "UTF-8"; f.open("w"); f.write(CP_PCLOG.join("\n")); f.close(); } catch (e) { } }
+function cp_pcLay(l) { try { return "st=" + l.startTime + " in=" + l.inPoint + " out=" + l.outPoint + " str=" + l.stretch + " tr=" + (l.timeRemapEnabled ? 1 : 0); } catch (e) { return "?" + e; } }
 function cp_pcAdjust(c, idx, nm) {
-    /* précompo d'After Effects (« Move all attributes ») : le clip n'est pas touché ;
-       la précompo garde exactement l'entrée / la sortie du clip d'origine (même taille dans la timeline) */
+    /* 1) précompo d'After Effects (« Move all attributes ») comme en v5.53.1 : le clip n'est pas touché, la précompo garde l'entrée / la sortie du clip */
     idx = idx.slice().sort(function (x, y) { return x - y; });
-    var T0 = 1e9, T1 = -1e9, i, q;
+    var fd = c.frameDuration, T0 = 1e9, T1 = -1e9, i, j, q, lk;
     for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
+    cp_pcLog("=== " + nm + " fps=" + c.frameRate + " dst=" + c.displayStartTime + " T0=" + T0 + " T1=" + T1 + " | " + cp_pcLay(c.layer(idx[0])));
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
     if (L) { try { L.inPoint = T0; L.outPoint = T1; } catch (e1) { } try { L.outPoint = T1; } catch (e2) { } }
-    try { pc.workAreaStart = Math.max(0, T0 - (L ? L.startTime : 0)); pc.workAreaDuration = T1 - T0; } catch (e3) { }
+    if (!L) { cp_pcLog("  no L"); return L; }
+    cp_pcLog("  simple: pc dur=" + pc.duration + " dst=" + pc.displayStartTime + " | L " + cp_pcLay(L) + " | inner " + cp_pcLay(pc.layer(1)) + " | src(T0)=" + L.sourceTime(T0));
+    /* 2) « Adjust composition duration » : la précompo est raccourcie au temps du clip.
+          Tout est vérifié ; au moindre doute on remet exactement l'état 1 (qui marche). */
+    var S0 = L.startTime, D0 = pc.duration, sts = [];
+    for (j = 1; j <= pc.numLayers; j++) sts.push(pc.layer(j).startTime);
+    var restore = function () {
+        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = sts[j - 1]; if (lk) q.locked = true; }
+        pc.duration = D0; L.startTime = S0; try { L.inPoint = T0; L.outPoint = T1; } catch (e) { }
+    };
+    try {
+        /* 1re image où le clip se voit dans la compo -> elle devient l'image 0 de la précompo (pas d'image noire au début, images alignées) */
+        var f0 = Math.ceil(T0 / fd - 1e-6) * fd;
+        var sh = Math.round(L.sourceTime(f0) / fd) * fd;
+        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - sh; if (lk) q.locked = true; }
+        L.startTime = S0 + sh;
+        var e0 = L.sourceTime(T1);
+        pc.duration = Math.max(fd, Math.ceil(e0 / fd - 1e-6) * fd);
+        try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (e4) { }
+        L.inPoint = T0; L.outPoint = T1;
+        /* vérification : chaque image du clip dans la compo doit montrer le clip dans la précompo */
+        var ok = Math.abs(L.inPoint - T0) < 1e-6 && Math.abs(L.outPoint - T1) < 1e-6, n = 0;
+        for (var t = Math.ceil(T0 / fd - 1e-6) * fd; t < T1 - 1e-6 && ok; t += fd) {
+            var pt = L.sourceTime(t), act = false;
+            for (j = 1; j <= pc.numLayers; j++) if (pc.layer(j).activeAtTime(pt)) { act = true; break; }
+            if (!act) { ok = false; cp_pcLog("  fail at t=" + t + " src=" + pt); }
+            n++;
+        }
+        cp_pcLog("  adjusted: sh=" + sh + " pc dur=" + pc.duration + " | L " + cp_pcLay(L) + " | inner " + cp_pcLay(pc.layer(1)) + " frames=" + n + " ok=" + ok);
+        if (!ok) { restore(); cp_pcLog("  -> restored simple"); }
+    } catch (e3) { cp_pcLog("  ERR " + e3 + " line " + e3.line); try { restore(); } catch (e5) { } }
     return L;
 }
 function cp_toolPrecomp(enc) {
@@ -1411,7 +1446,7 @@ function cp_toolPrecomp(enc) {
     for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (P.clips ? cp_isClip(l) || cp_clipTag(l) : true) idx.push(i); }
     if (!idx.length) return cp_err(P.clips ? "No clips in this comp." : "This comp is empty.");
     app.beginUndoGroup("Carlly - Pris: precompose");
-    var L;
+    var L; CP_PCLOG = ["precomp " + new Date()];
     try {
         if (P.clips) {
             /* chaque clip dans sa propre précompo (l'index du calque ne change pas quand on le précompose seul) */
@@ -1419,6 +1454,7 @@ function cp_toolPrecomp(enc) {
         } else { L = cp_pcAdjust(c, idx, c.name + " · all"); if (L) L.selected = true; }
     }
     catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    cp_pcLogFlush();
     app.endUndoGroup();
     return cp_s({ ok: true, n: idx.length, name: L ? L.source.name : "" });
 }
