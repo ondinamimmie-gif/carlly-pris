@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.49.3",
+  "notes": "Tools: block moved down, centered in the panel",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.49.2",
   "notes": "Tools: anchor point pad animations in pink",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.17.0",
   "notes": "WM: text animation 2 (color wave)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.16.1",
-  "notes": "WM: “text animation 1”",
   "date": "2026-12-12"
  }
 ]
