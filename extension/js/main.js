@@ -845,32 +845,58 @@
   /* ---- Transition : les presets de Pris, livrés avec l'extension (in = au début du clip, out = finit à la fin du clip) ---- */
   var TRP = ['pris left in rotate', 'pris left out rotate', 'pris right in rotate', 'pris right out rotate', 'pris slide left in', 'pris slide left out', 'pris slide right in', 'pris slide right out', 'pris slide up in', 'pris slide up out', 'pris slide down in', 'pris slide down out'];
   var TRON = load('tron', {});
-  function TRL() { return TRP.map(function (n) { return { name: n, path: trPath(n), tr: true }; }); }
+  /* dossier de transitions : celui que tu choisis (un par onglet Velo / Soft), sinon les presets livrés */
+  function trDir() { return load('trdir.' + S.prof, ''); }
   function trPath(n) { return (cep ? CPUpdate.extDir() : '.') + '/presets/transitions/' + n + '.ffx'; }
+  var TRCACHE = { key: '', list: [] };
+  function TRL() {
+    var d = trDir();
+    if (d) {
+      var list = [];
+      if (cep && window.cep && window.cep.fs && !window.cep.fs.stat(d).err) list = scanDir(d.replace(/\\/g, '/'), 0, []);
+      else if (!cep) list = ['my zoom in', 'my zoom out', 'my spin in'].map(function (n) { return { name: n, path: d + '/' + n + '.ffx' }; });
+      list.sort(function (x, y) { return x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1; });
+      return list.map(function (p) { return { name: p.name, path: p.path, tr: true }; });
+    }
+    return TRP.map(function (n) { return { name: n, path: trPath(n), tr: true }; });
+  }
+  function trSig() { var L = TRL(); return S.prof + '|' + trDir() + '|' + L.map(function (p) { return p.path; }).join('|'); }
   function renderTrans() {
-    var h = '<div class="cards fcards">';
-    TRP.forEach(function (n, i) {
-      var hu = HUES[i % HUES.length], on = !!TRON[n], dir = /\bout\b/.test(n) ? 'out' : 'in';
-      var p = { name: n, path: trPath(n), tr: true }, pv = prevOf(p, TRC);
-      h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-tr="' + esc(n) + '"><div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
-        (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>') +
-        (on ? '<span class="badge">✓ Applied</span>' : '') + pvBtn(p, TRC) + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
-    });
-    h += '</div><p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). Its keyframes are stretched over the whole clip (same graph): first key at the start, last key at the end. Tap it again to remove it.</p>';
+    var d = trDir(), L = TRL();
+    TRCACHE.key = S.prof + '|' + d + '|' + L.map(function (p) { return p.path; }).join('|');
+    var h = '<div class="fsh"><div class="ft"><b>' + (d ? 'My transitions' : 'Pris transitions') + '</b><span>' + (d ? esc(d.replace(/\\/g, '/').split('/').pop()) + ' · ' : '') + L.length + ' preset(s)</span></div>' +
+      '<div class="trfd">' + (d ? '<button class="chip ghost" id="tr-def" title="Back to the built-in Pris transitions">↺ Built-in</button>' : '') +
+      '<button class="chip' + (d ? ' ghost' : '') + '" id="tr-fd">📁 ' + (d ? 'Change folder' : 'Choose a folder') + '</button></div></div>';
+    if (!L.length) h += '<div class="empty">No .ffx files in this folder.</div>';
+    else {
+      h += '<div class="cards fcards">';
+      L.forEach(function (p, i) {
+        var n = p.name, hu = HUES[i % HUES.length], on = !!TRON[p.path] || (!d && !!TRON[n]), dir = /\bout\b/i.test(n) ? 'out' : 'in', pv = prevOf(p, TRC);
+        h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-i="' + i + '"><div class="thumb' + (hasPrev(pv) ? ' has' : '') + '" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')">' +
+          (hasPrev(pv) ? '<img class="pvimg" data-dir="' + esc(pv.dir) + '" data-n="' + pv.n + '" src="' + prevSrc(pv, Math.floor(pv.n / 2)) + '">' : '<span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>') +
+          (on ? '<span class="badge">✓ Applied</span>' : '') + pvBtn(p, TRC) + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
+      });
+      h += '</div>';
+    }
+    h += '<p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). Its keyframes are stretched over the whole clip (same graph): first key at the start, last key at the end. Tap it again to remove it.</p>';
     $('trans').innerHTML = h;
-    var nOn = TRP.filter(function (n) { return TRON[n]; }).length;
-    $('str-sum').textContent = nOn ? nOn + ' transition(s) applied' : 'Rotations and slides, in and out';
+    var nOn = L.filter(function (p) { return TRON[p.path] || (!d && TRON[p.name]); }).length;
+    $('str-sum').textContent = nOn ? nOn + ' transition(s) applied' : d ? 'Your transitions folder' : 'Rotations and slides, in and out';
+    $('tr-fd').onclick = function (e) { e.stopPropagation(); jsx('cp_pickFolder').then(function (r) { if (!r || !r.ok) return; store('trdir.' + S.prof, r.folder); renderTrans(); toast('📁 Transitions folder changed'); }); };
+    if ($('tr-def')) $('tr-def').onclick = function (e) { e.stopPropagation(); store('trdir.' + S.prof, ''); renderTrans(); toast('↺ Back to the Pris transitions'); };
     document.querySelectorAll('#trans .trcard').forEach(function (cd) {
       cd.onclick = function () {
-        var n = cd.getAttribute('data-tr'), off = !!TRON[n]; cd.classList.add('busy');
-        jsx('cp_trSet', { path: trPath(n), name: n, dir: /\bout\b/.test(n) ? 'out' : 'in', off: off }).then(function (r) {
+        var p = L[+cd.getAttribute('data-i')], n = p.name, off = !!(TRON[p.path] || (!d && TRON[n])); cd.classList.add('busy');
+        jsx('cp_trSet', { path: p.path, name: n, dir: /\bout\b/i.test(n) ? 'out' : 'in', off: off }).then(function (r) {
           cd.classList.remove('busy'); if (!r.ok) return toast(r.err, true);
-          if (off) delete TRON[n]; else TRON[n] = 1; store('tron', TRON); renderTrans();
+          if (off) { delete TRON[p.path]; delete TRON[n]; } else TRON[p.path] = 1; store('tron', TRON); renderTrans();
           toast(off ? n + ' removed' : '✦ ' + n + ' on ' + r.n + ' clip(s)');
         });
       };
     });
   }
+  /* un nouveau .ffx ajouté au dossier apparaît tout seul */
+  setInterval(function () { if (trDir() && trSig() !== TRCACHE.key) renderTrans(); }, 4000);
   setTimeout(function () { renumber(); renderTrans(); }, 0);
   function finAll() { return S.finList.coloring.concat(S.finList.panning, S.finList.loop, TRL()); }  /* les overlays ont leur propre aperçu : la vidéo */
   setInterval(function () { var ch = false; FINK.forEach(function (f) { if (finScan(f[0])) ch = true; }); if (ch) { renderFinish(); autoPreviews(); } }, 4000);

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.0",
+  "notes": "Transition: choose or change your own transitions folder (one per tab), with a Built-in button to go back to the Pris transitions",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.51.3",
   "notes": "Eyedropper: instant (prepared in the background when you open Tools / the solid window) and no command window anymore",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.22.0",
   "notes": "New green and pink swirl background",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.21.4",
-  "notes": "Logo: darker shadow",
   "date": "2026-12-12"
  }
 ]

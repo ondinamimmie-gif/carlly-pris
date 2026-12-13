@@ -1,8 +1,8 @@
 {
- "version": "5.51.3",
- "notes": "Eyedropper: instant (prepared in the background when you open Tools / the solid window) and no command window anymore",
+ "version": "5.52.0",
+ "notes": "Transition: choose or change your own transitions folder (one per tab), with a Built-in button to go back to the Pris transitions",
  "files": {
-  "changelog.json": "1f508e5318541f47d0fa17a7f4ba8cc9f3c93717",
+  "changelog.json": "9e9a46dfb4301c295336b81d92beef43916dcb41",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -35,13 +35,13 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "452454a8ee77635fa4cbe2c33d0552b9b4889e61",
+  "css/style.css": "fb90b9711b2300b54789d054d388ea38c5c76932",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "c3b6bbe586b961aa0e84bb21bca33467e30017fe",
+  "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
   "jsx/host.jsx": "c34ec2372894e766cf8580c85a52ffe47f80fe30"
