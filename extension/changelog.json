@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.54.2",
+  "notes": "Precomp: catches any error and logs each step",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.54.1",
   "notes": "Precomp: writes a small log to help fix the precomp timing",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.31.1",
   "notes": "Twixtor: keys no longer overlap, they're merged on the beats",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.31.0",
-  "notes": "Twixtor always goes on the clip, never on an adjustment layer",
   "date": "2026-12-12"
  }
 ]

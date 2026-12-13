@@ -1394,7 +1394,7 @@ function cp_trSet(enc) {
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 /* journal de diagnostic des précompos : AppData/Roaming/Carlly-Pris/precomp_log.txt */
 var CP_PCLOG = [];
-function cp_pcLog(t) { CP_PCLOG.push(t); }
+function cp_pcLog(t) { CP_PCLOG.push(t); cp_pcLogFlush(); }
 function cp_pcLogLay(tag, l) { try { cp_pcLog(tag + " name=" + l.name + " st=" + l.startTime + " in=" + l.inPoint + " out=" + l.outPoint + " stretch=" + l.stretch + " tr=" + (l.timeRemapEnabled ? 1 : 0)); } catch (e) { cp_pcLog(tag + " ?" + e); } }
 function cp_pcLogFlush() {
     try { var d = new Folder(Folder.userData.fsName + "/Carlly-Pris"); if (!d.exists) d.create(); var f = new File(d.fsName + "/precomp_log.txt"); f.encoding = "UTF-8"; f.open("w"); f.write(CP_PCLOG.join("\n")); f.close(); } catch (e) { }
@@ -1444,13 +1444,14 @@ function cp_pcAdjust(c, idx, nm) {
     } catch (e3) { cp_pcLog("  ERR " + e3); try { back(); } catch (e4) { } }
     return L;
 }
-function cp_toolPrecomp(enc) {
+function cp_toolPrecomp(enc) { CP_PCLOG = ["start " + new Date()]; cp_pcLogFlush(); try { return cp_toolPrecomp0(enc); } catch (e) { cp_pcLog("FATAL " + e + " line " + e.line); try { app.endUndoGroup(); } catch (e2) { } return cp_err("Precomp error: " + e + " (line " + e.line + ")"); } }
+function cp_toolPrecomp0(enc) {
     var c = cp_comp(); if (!c) return cp_err("Open your comp.");
     var P = cp_dec(enc) || {}, idx = [], i, l;
     for (i = 1; i <= c.numLayers; i++) { l = c.layer(i); if (P.clips ? cp_isClip(l) || cp_clipTag(l) : true) idx.push(i); }
     if (!idx.length) return cp_err(P.clips ? "No clips in this comp." : "This comp is empty.");
     app.beginUndoGroup("Carlly - Pris: precompose");
-    var L; CP_PCLOG = ["Carlly - Pris precomp log " + new Date()];
+    var L; cp_pcLog("precomp clips=" + (P.clips ? 1 : 0) + " n=" + idx.length);
     try {
         if (P.clips) {
             /* chaque clip dans sa propre précompo (l'index du calque ne change pas quand on le précompose seul) */
