@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.44.0",
+  "notes": "New home screen (Velo, Soft, Graphs, Files, Tools soon) with a back arrow; your work is kept when you switch",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.43.0",
   "notes": "Transition: preview button on every card (made on your clip, keys stretched like in the edit)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.11.2",
   "notes": "WM: font names removed",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.11.1",
-  "notes": "WM: text without glow",
   "date": "2026-12-12"
  }
 ]

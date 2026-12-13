@@ -5,14 +5,25 @@
 <title>Carlly - Pris</title>
 <script>document.write('<link rel="stylesheet" href="css/style.css?v='+Date.now()+'">');</script>
 </head>
-<body class="swirl">
+<body class="swirl at-home">
 <div class="scene" aria-hidden="true">
   <div class="sc sc-swirl"></div>
   <div class="sc sc-velo"><div class="aura a1"></div><div class="aura a2"></div></div>
 </div>
 
+<div class="home" id="home">
+  <img class="hlogo" src="img/logo.png" alt="Carlly Pris">
+  <div class="hbtns">
+    <button class="hbtn" data-go="velo"><span class="mi">⚡</span><b>Velo</b></button>
+    <button class="hbtn" data-go="soft"><span class="mi">🌸</span><b>Soft</b></button>
+    <button class="hbtn" data-go="graphs"><span class="mi">〽</span><b>Graphs</b></button>
+    <button class="hbtn" data-go="files"><span class="mi">🗂</span><b>Files</b></button>
+    <button class="hbtn soon" disabled><span class="mi">🧰</span><b>Tools</b><small>soon</small></button>
+  </div>
+</div>
+
 <header class="top">
-  <div class="brand"><img class="logo" src="img/logo.png" alt="Carlly Pris"><span id="ver" hidden></span></div>
+  <div class="brand"><button class="back" id="back" title="Back to the home screen">←</button><img class="logo" src="img/logo.png" alt="Carlly Pris"><span id="ver" hidden></span></div>
   <div class="hr"><button class="upd" id="upd"></button><button class="autob" id="autob" title="Updates install by themselves · tap to see what's new"><i></i>Update auto</button><div class="pill" id="status"><i></i><span>Ready</span></div></div>
 </header>
 
