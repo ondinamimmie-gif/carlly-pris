@@ -1,9 +1,9 @@
 {
- "version": "5.57.0",
- "notes": "Precomp all clips: select clips to precomp only those, each on its own (nothing selected = all clips)",
+ "version": "5.58.0",
+ "notes": "Tools: new Unprecomp button (between Precomp all clips and Precomp all)",
  "files": {
-  "changelog.json": "d5e89a5849d2eea8074c96b645f31938815477b4",
-  "index.html": "9c0a6fa4e628b8899db0cdecdbd5ddc07940036e",
+  "changelog.json": "131f7bb5eb87c85922773451ad6fae89e0366f59",
+  "index.html": "a4879bd13d2cb60ba9e0eba1104163aacaa17efc",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -35,15 +35,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "fb90b9711b2300b54789d054d388ea38c5c76932",
+  "css/style.css": "b76a859dd342309460da183779813d839dcf2a65",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "fc3029ff1343829949a2b68d93e1d3cf2a3b9bfb",
+  "js/main.js": "4acc849efe4eaaab177efb3cd1cb2d4b65853853",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "0ee0d46ca79d7f9db97be9cf0b97620874257073"
+  "jsx/host.jsx": "b6da392a95595e501296befeccfb39f6da927d2f"
  }
 }

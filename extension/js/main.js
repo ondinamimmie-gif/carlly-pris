@@ -85,6 +85,7 @@
     cp_trSet: function () { return { ok: true, n: 3 }; },
     cp_toolAnchor: function () { return { ok: true, n: 2 }; },
     cp_toolPrecomp: function () { return { ok: true, n: 5 }; },
+    cp_toolUnprecomp: function () { return { ok: true, n: 3, p: 3 }; },
     cp_toolEnter: function () { return { ok: true, name: 'Comp 1 · clips' }; },
     cp_toolAdd: function () { return { ok: true }; },
     cp_loopPrecomp: function () { return { ok: true, n: 7, skipped: 1, b0: 0.35 }; },
@@ -1427,6 +1428,7 @@
     };
   });
   $('t-pcclips').onclick = function () { jsx('cp_toolPrecomp', { clips: true }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + (r.sel ? ' selected' : '') + ' clip(s) precomposed, each in its own comp'); }); };
+  $('t-unpc').onclick = function () { jsx('cp_toolUnprecomp').then(function (r) { if (!r.ok) return toast(r.err, true); toast('⇱ ' + r.p + ' precomp(s) undone, ' + r.n + ' layer(s) back in your comp'); }); };
   $('t-pcall').onclick = function () { jsx('cp_toolPrecomp', {}).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' layer(s) precomposed into one comp'); }); };
   $('t-enter').onclick = function () { jsx('cp_toolEnter').then(function (r) { if (!r.ok) return toast(r.err, true); toast('↳ Inside “' + r.name + '”'); }); };
   document.querySelectorAll('#tgrid [data-add]').forEach(function (b) {
