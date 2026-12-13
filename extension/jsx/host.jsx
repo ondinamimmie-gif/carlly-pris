@@ -1380,7 +1380,7 @@ function cp_trSet(enc) {
                 if (kt.length) { var d = P.dir === 'out' ? (A.outPoint - fd) - kt[0] : A.inPoint - kt[0]; cp_retime(nl, function (t) { return t + d; }, 1, fd); }
             }
             for (j = 0; j < nl.length; j++) nl[j].name = tag;
-            R.n++;
+            R.n++; (R.keys = R.keys || []).push(A.name + "@" + A.inPoint.toFixed(3));
         }
         c.time = pt;
         for (i = 0; i < ss.length; i++) try { ss[i].selected = true; } catch (e1) { }
@@ -1586,4 +1586,37 @@ function cp_toolUnprecomp() {
     } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, n: n, p: Ls.length });
+}
+
+
+/* Transition sur UN clip (grille) : P = {path, name, dir, idx, nm, inP, on} */
+function cp_trClip(enc) {
+    var c = cp_comp(); if (!c) return cp_err("Open your comp.");
+    var P = cp_dec(enc), fd = c.frameDuration, tag = "CP tr · " + P.name, A = null, i, j;
+    try { var l0 = c.layer(P.idx); if (l0 && l0.name === P.nm) A = l0; } catch (e0) { }
+    if (!A) for (i = 1; i <= c.numLayers; i++) { var l = c.layer(i); if (l.name === P.nm && Math.abs(l.inPoint - P.inP) < 0.01) { A = l; break; } }
+    if (!A) return cp_err("Clip not found: run step 1 again.");
+    app.beginUndoGroup("Carlly - Pris: transition");
+    try {
+        var fx0 = A.property("ADBE Effect Parade");
+        for (j = fx0.numProperties; j >= 1; j--) if (fx0.property(j).name === tag) fx0.property(j).remove();
+        if (P.on) {
+            var f = new File(P.path); if (!f.exists) { app.endUndoGroup(); return cp_err("Preset not found."); }
+            var sel = c.selectedLayers, ss = [], pt = c.time;
+            for (i = 0; i < sel.length; i++) { ss.push(sel[i]); sel[i].selected = false; }
+            var fx = A.property("ADBE Effect Parade"), n0 = fx.numProperties;
+            c.time = A.inPoint; A.selected = true; A.applyPreset(f); A.selected = false;
+            fx = A.property("ADBE Effect Parade");
+            var nl = []; for (j = n0 + 1; j <= fx.numProperties; j++) nl.push(fx.property(j));
+            if (nl.length && !cp_stretch(nl, A.inPoint, A.outPoint - fd, fd, true)) {
+                var kt = cp_keyTimes(nl);
+                if (kt.length) { var d = A.inPoint - kt[0]; cp_retime(nl, function (t) { return t + d; }, 1, fd); }
+            }
+            for (j = 0; j < nl.length; j++) nl[j].name = tag;
+            c.time = pt;
+            for (i = 0; i < ss.length; i++) try { ss[i].selected = true; } catch (e1) { }
+        }
+    } catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
+    app.endUndoGroup();
+    return cp_s({ ok: true });
 }

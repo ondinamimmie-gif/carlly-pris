@@ -1,8 +1,8 @@
 {
- "version": "5.59.0",
- "notes": "Precomp all clips works like Hyper Speed: each precomp at the clip's frame rate, exactly the clip's length, clip starting at 0",
+ "version": "5.60.0",
+ "notes": "Transition: grid to choose the clips for each transition (tap a clip number to add or remove it, tap the name for all clips)",
  "files": {
-  "changelog.json": "19b124ca2f24acd0f43a55df2a7d2ce56faa379c",
+  "changelog.json": "38a20573f6f9bd6bbc28912a6d3d92d54424932e",
   "index.html": "a4879bd13d2cb60ba9e0eba1104163aacaa17efc",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -35,15 +35,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "b76a859dd342309460da183779813d839dcf2a65",
+  "css/style.css": "e55098cd83308802a41c43526b8a06bdc9e184c3",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "4acc849efe4eaaab177efb3cd1cb2d4b65853853",
+  "js/main.js": "b6dff4931a865848b9878b055a9e79ca91452990",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "8bef8afbad197808f604c4656a766c22a9f3b249"
+  "jsx/host.jsx": "bfffcb7f83899e455a66046f5f2e50c4cc021db3"
  }
 }
