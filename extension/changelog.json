@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.45.0",
+  "notes": "Home screen: buttons styled like the steps, with hover and click animations",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.44.1",
   "notes": "The current section is shown next to the back arrow",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.12.1",
   "notes": "WM centered in the middle",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.12.0",
-  "notes": "WM: click = text layer with the font",
   "date": "2026-12-12"
  }
 ]

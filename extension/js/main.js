@@ -1374,8 +1374,9 @@
   });
   /* ---------------- écran d'accueil : on choisit Velo / Soft / Graphs / Files, la flèche ramène ici ---------------- */
   document.querySelectorAll('.hbtn[data-go]').forEach(function (b) {
-    b.onclick = function () { var m = document.querySelector('.mode[data-tab="' + b.getAttribute('data-go') + '"]'); if (m) m.click(); $('sect').textContent = b.querySelector('b').textContent; $('sect').className = 'sect s-' + b.getAttribute('data-go'); document.body.classList.remove('at-home'); window.scrollTo(0, 0); };
+    b.onclick = function () { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); setTimeout(function () { go(b); }, 220); };
   });
+  function go(b) { b.classList.remove('tap'); var m = document.querySelector('.mode[data-tab="' + b.getAttribute('data-go') + '"]'); if (m) m.click(); $('sect').textContent = b.querySelector('b').textContent; $('sect').className = 'sect s-' + b.getAttribute('data-go'); document.body.classList.remove('at-home'); window.scrollTo(0, 0); }
   $('back').onclick = function () { document.body.classList.add('at-home'); window.scrollTo(0, 0); };
   window.CPApp = { newComp: function () { return NC; }, scan: function () { return scanComp(true); }, jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
 
