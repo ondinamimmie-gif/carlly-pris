@@ -1498,3 +1498,14 @@ function cp_toolAdd(enc) {
     app.endUndoGroup();
     return cp_s({ ok: true, name: L ? L.name : "" });
 }
+
+/* pipette : fige l'écran, curseur pipette + loupe, clic = couleur */
+function cp_eyedrop(enc) {
+    var P = cp_dec(enc), f = new File(P.ps1);
+    if (!f.exists) return cp_err("Eyedropper script missing.");
+    if ($.os.indexOf("Windows") < 0) return cp_err("The eyedropper works on Windows only.");
+    var out = "";
+    try { out = system.callSystem('powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + f.fsName + '"'); } catch (e) { return cp_err("Error: " + e.toString()); }
+    var m = String(out).match(/#[0-9A-Fa-f]{6}/);
+    return cp_s({ ok: true, color: m ? m[0].toUpperCase() : "" });
+}

@@ -1,9 +1,9 @@
 {
- "version": "5.50.1",
- "notes": "Solid: real color picker you drag in (color square + hue bar), eyedropper button",
+ "version": "5.51.0",
+ "notes": "Solid: real eyedropper, your cursor becomes a pipette with a magnifier, click anywhere on screen to take the color",
  "files": {
-  "changelog.json": "65416888102c5dda31ced50e79895dfd14fb2dab",
-  "index.html": "95988324b79bfc043c42a4dc22cc0352d2f84974",
+  "changelog.json": "7c62cf7f59260d4d85ec76e4f0093a3b351e7e0d",
+  "index.html": "6d8729112ed6ad9e345ec58104cdd75ea9b8e5df",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -25,6 +25,7 @@
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
   "models/movenet-lightning.bin": "662cb280dd328e2d4dd9c3638ef84e1169497f17",
   "models/movenet-lightning.json": "7b16c0b8d1d2c52c90debc3e7cfeba6cfa5111f1",
+  "tools/eyedrop.ps1": "ba2e28ef1429a14db72fb6ddae96bbad2d1e8e51",
   "tools/thumbs.ps1": "8911b12f8cebf9d270b287fbc4f88af8464713d9",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
@@ -33,15 +34,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "0aeea70957a25f02ae952a018588fa51ea4eb7a3",
+  "css/style.css": "2c3aaffef4b6c47bab20374eb52b06225079c068",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "7d109539d1cd0fbda714d2c38d5d1c6ac6293bd1",
+  "js/main.js": "c84a8065f68aec7bb1a297a6e43d8e52c551feb4",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "837eef0bd51dd061935c16183ab1b13695db0f6f"
+  "jsx/host.jsx": "ba56ffa59516e087dfbba95215b2fe962a945377"
  }
 }

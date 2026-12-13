@@ -1450,8 +1450,15 @@
   }
   drag($('sp-sv'), function (x, y) { HSV.s = x; HSV.v = 1 - y; spSet(hsv2hex(HSV.h, HSV.s, HSV.v), true); });
   drag($('sp-hue'), function (x) { HSV.h = Math.min(359.9, x * 360); spSet(hsv2hex(HSV.h, HSV.s, HSV.v), true); });
-  if (window.EyeDropper) $('sp-drop').onclick = function () { new window.EyeDropper().open().then(function (r) { spSet(r.sRGBHex); }).catch(function () { }); };
-  else $('sp-drop').onclick = function () { toast('💧 Drag in the color square above to pick any color.'); anim($('sp-sv'), 'swap'); };
+  $('sp-drop').onclick = function () {
+    if (!cep) return toast('💧 The eyedropper works inside After Effects.');
+    $('spick').classList.add('picking');
+    jsx('cp_eyedrop', { ps1: CPUpdate.extDir() + '/tools/eyedrop.ps1' }).then(function (r) {
+      $('spick').classList.remove('picking');
+      if (!r.ok) return toast(r.err, true);
+      if (r.color) { spSet(r.color); toast('💧 ' + r.color); }
+    });
+  };
   $('sp-hex').oninput = function () { spSet(this.value); };
   function spOpen() { $('sp-name').value = SP.n || 'Solid'; spSet(SP.c); $('spick').classList.add('show'); anim($('spick').firstElementChild, 'pin'); }
   function spClose() { $('spick').classList.remove('show'); }

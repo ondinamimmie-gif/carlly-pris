@@ -1046,3 +1046,7 @@ body.tab-tools .tpanel{justify-content:center;min-height:calc(100vh - 110px);pad
 .spdrop:hover{border-color:#FFC4DE!important}
 .spprev{height:46px}
 .spick{overflow:auto;align-items:flex-start}.spbox{margin:auto}
+.spsv[hidden],.sphue[hidden]{display:none!important}
+.spdrop{padding:12px;font-size:13px}
+.spdrop:hover{border-color:#FFC4DE!important;color:#FFC4DE}
+.spick.picking .spdrop{animation:busy 1s ease-in-out infinite}
