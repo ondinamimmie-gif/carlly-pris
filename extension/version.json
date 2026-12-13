@@ -1,8 +1,8 @@
 {
- "version": "5.53.0",
- "notes": "Precomps: plain After Effects precompose, nothing else is changed on your clip",
+ "version": "5.53.1",
+ "notes": "Precomps keep the exact length and place of each original clip in the timeline",
  "files": {
-  "changelog.json": "bcba151786ccda0a813570698ad1702210f0ac18",
+  "changelog.json": "65f5c9436a94b9b302b0c8520f6ea5496b191c8c",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "0005bb8b4a33657407e702d20d555a7168aef22a"
+  "jsx/host.jsx": "07e8e5a9b9b9944cc485400609bdcc20061ede5c"
  }
 }

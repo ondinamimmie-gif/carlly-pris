@@ -1393,11 +1393,16 @@ function cp_trSet(enc) {
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 function cp_pcAdjust(c, idx, nm) {
-    /* précompo simple d'After Effects (« Move all attributes ») : on ne touche à rien d'autre, le clip reste exactement comme il est */
+    /* précompo d'After Effects (« Move all attributes ») : le clip n'est pas touché ;
+       la précompo garde exactement l'entrée / la sortie du clip d'origine (même taille dans la timeline) */
     idx = idx.slice().sort(function (x, y) { return x - y; });
-    var pc = c.layers.precompose(idx, nm, true), L = null, i;
+    var T0 = 1e9, T1 = -1e9, i, q;
+    for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
+    var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
+    if (L) { try { L.inPoint = T0; L.outPoint = T1; } catch (e1) { } try { L.outPoint = T1; } catch (e2) { } }
+    try { pc.workAreaStart = Math.max(0, T0 - (L ? L.startTime : 0)); pc.workAreaDuration = T1 - T0; } catch (e3) { }
     return L;
 }
 function cp_toolPrecomp(enc) {
