@@ -1399,8 +1399,8 @@
       });
     };
   });
-  $('t-pcclips').onclick = function () { jsx('cp_toolPrecomp', { clips: true }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' clip(s) precomposed'); }); };
-  $('t-pcall').onclick = function () { jsx('cp_toolPrecomp', {}).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' layer(s) precomposed'); }); };
+  $('t-pcclips').onclick = function () { jsx('cp_toolPrecomp', { clips: true }).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' clip(s) precomposed, each in its own comp'); }); };
+  $('t-pcall').onclick = function () { jsx('cp_toolPrecomp', {}).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' layer(s) precomposed into one comp'); }); };
   $('t-enter').onclick = function () { jsx('cp_toolEnter').then(function (r) { if (!r.ok) return toast(r.err, true); toast('↳ Inside “' + r.name + '”'); }); };
   document.querySelectorAll('#tgrid [data-add]').forEach(function (b) {
     b.onclick = function () { var k = b.getAttribute('data-add'); jsx('cp_toolAdd', { kind: k }).then(function (r) { if (!r.ok) return toast(r.err, true); toast(k === 'split' ? '✂ Split at the playhead' : '＋ ' + TADD[k] + ' added'); }); };

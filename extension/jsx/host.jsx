@@ -1421,7 +1421,12 @@ function cp_toolPrecomp(enc) {
     if (!idx.length) return cp_err(P.clips ? "No clips in this comp." : "This comp is empty.");
     app.beginUndoGroup("Carlly - Pris: precompose");
     var L;
-    try { L = cp_pcAdjust(c, idx, c.name + (P.clips ? " · clips" : " · all")); if (L) { L.selected = true; } }
+    try {
+        if (P.clips) {
+            /* chaque clip dans sa propre précompo (l'index du calque ne change pas quand on le précompose seul) */
+            for (i = 0; i < idx.length; i++) { var nm = c.layer(idx[i]).name; L = cp_pcAdjust(c, [idx[i]], nm + " · comp"); if (L) L.name = nm; }
+        } else { L = cp_pcAdjust(c, idx, c.name + " · all"); if (L) L.selected = true; }
+    }
     catch (e) { app.endUndoGroup(); return cp_err("Error: " + e.toString()); }
     app.endUndoGroup();
     return cp_s({ ok: true, n: idx.length, name: L ? L.source.name : "" });

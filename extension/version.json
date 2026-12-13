@@ -1,8 +1,8 @@
 {
- "version": "5.49.0",
- "notes": "New Tools section: anchor point pad, precomp all clips, precomp all, enter inside the comp, and 8 quick layers (solid, adj layer, shape, null, text, camera, light, split)",
+ "version": "5.49.1",
+ "notes": "Tools: Precomp all clips puts each clip in its own precomp; Precomp all makes one",
  "files": {
-  "changelog.json": "af15e70f30a7e27404d1498f4caa1ff9d40251ea",
+  "changelog.json": "59d44a26cf8b656c0a6dc9d973ef462402e82a64",
   "index.html": "04d2ebc038c4ed82cf2355eafd958a0dbfa88bfa",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -39,9 +39,9 @@
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "ebd2eb912728c1e534efcabce7d9939773dc4ab0",
+  "js/main.js": "04804e6b77e1c918cce732d35bd16647ce97d413",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "92b5891734f5b2850058a3a59d200e4c69078d8d"
+  "jsx/host.jsx": "a57d24a4ceeeead02950c70a183e3e6ca477cd18"
  }
 }
