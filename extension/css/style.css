@@ -1008,3 +1008,4 @@ body.tab-tools{padding-bottom:20px}
 /* Tools : descendu, centré dans la hauteur du panneau */
 body.tab-tools .tpanel{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 140px);padding-bottom:30px}
 body.tab-tools .tpanel{justify-content:flex-end;min-height:calc(100vh - 110px);padding-bottom:14px}
+body.tab-tools .tpanel{justify-content:center;min-height:calc(100vh - 110px);padding-bottom:14px}

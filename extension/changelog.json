@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.49.5",
+  "notes": "Tools: block centered in the middle of the panel",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.49.4",
   "notes": "Tools: block moved down to the bottom of the panel",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.19.0",
   "notes": "WM: slow fade in (4), slow fade out (5), typewriter (6)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.18.0",
-  "notes": "WM: text animation 3 (bounce)",
   "date": "2026-12-12"
  }
 ]
