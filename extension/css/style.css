@@ -891,3 +891,23 @@ body.tab-soft .step .sh:hover .sn{background:#FFC4DE;border-color:#FFC4DE;color:
 .btn.accent:hover{box-shadow:0 8px 20px -6px rgba(215,255,193,.45)}
 .newc,.where{transition:border-color .2s}.newc:hover,.where:hover{border-color:rgba(215,255,193,.3)}
 .ncrow input,.ncrow select{transition:border-color .2s,box-shadow .2s}.ncrow input:focus,.ncrow select:focus{border-color:#D7FFC1;box-shadow:0 0 0 2px rgba(215,255,193,.2);outline:none}
+/* ===== v5.47 : plus de flou, contour partout, plus d'ombre et de relief ===== */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sc-swirl{filter:none!important;transform:none!important}
+:root{--ol:rgba(255,255,255,.22);--relief:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.45);--drop:0 3px 0 rgba(0,0,0,.35),0 14px 30px -10px rgba(0,0,0,.75)}
+body.swirl .step,body.swirl .done,.hbtn,body.swirl .hbtn,.fbox,.gpanel .gedit,.gpanel .glib,.news .nbox{
+  border:1.5px solid var(--ol)!important;box-shadow:var(--relief),var(--drop)!important;background:rgba(14,18,16,.92)}
+body.swirl .step.open{background:rgba(14,18,16,.95)}
+body.swirl .step.active{border-color:var(--pink)!important;box-shadow:var(--relief),var(--drop),0 0 0 1px rgba(255,196,222,.35)!important}
+.step:not(.open):hover,.hbtn:not(.soon):hover{box-shadow:var(--relief),0 5px 0 rgba(0,0,0,.35),0 20px 36px -10px rgba(0,0,0,.8)!important}
+.card,.scard,.wmcard{border:1.5px solid var(--ol)!important;box-shadow:var(--relief),0 3px 0 rgba(0,0,0,.3),0 10px 20px -8px rgba(0,0,0,.7)!important}
+.card.on{border-color:#D7FFC1!important}body.tab-soft .card.on{border-color:#FFC4DE!important}
+.card:hover{box-shadow:var(--relief),0 5px 0 rgba(0,0,0,.3),0 16px 26px -8px rgba(0,0,0,.8)!important}
+.chip,.btn,.pill,.autob,.back,.sect,.sg,.mini,.stretch,.pvbtn,#nc-pre button,.tg,.newc,.where,.empty,.cbg button,.ncrow input,.ncrow select,.mode{
+  border:1.5px solid var(--ol)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.35),0 3px 0 rgba(0,0,0,.3),0 8px 16px -8px rgba(0,0,0,.7)!important}
+.empty{border-style:dashed!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)!important}
+.btn.main{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.35),0 16px 30px -10px rgba(0,0,0,.8)!important}
+.chip:active,.btn:active,.back:active,.card:active,.hbtn:active,.step .sh:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.3)!important}
+.dock{box-shadow:0 -10px 30px -10px rgba(0,0,0,.7)}
+.hlogo,.brand .logo{filter:drop-shadow(0 4px 0 rgba(0,0,0,.25)) drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+.toast{border:1.5px solid var(--ol)!important;box-shadow:var(--relief),var(--drop)!important}

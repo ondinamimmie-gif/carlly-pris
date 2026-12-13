@@ -1,8 +1,8 @@
 {
- "version": "5.46.1",
- "notes": "Steps get the same hover and click animations as the home buttons",
+ "version": "5.47.0",
+ "notes": "No more blur anywhere; outline around everything with stronger shadow and relief",
  "files": {
-  "changelog.json": "4bd0356f626f5d2f4a531d460d4629624ceb7faf",
+  "changelog.json": "e1ad3778f27e6694d51feec56ed740618feb5a13",
   "index.html": "9fa32b89cd83d2f4b8ae29e4063aa1d16a58ba1d",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -33,7 +33,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "0f907f31aec11f8747b8d7f589028d3402148b81",
+  "css/style.css": "ae41108d5a8754642aa41eb039b376559904c0b8",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "b552894049ad61b939ed37e6e82eb84849753168",

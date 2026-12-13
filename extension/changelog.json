@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.47.0",
+  "notes": "No more blur anywhere; outline around everything with stronger shadow and relief",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.46.1",
   "notes": "Steps get the same hover and click animations as the home buttons",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.14.1",
   "notes": "SCP: previews rendered by After Effects",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.14.0",
-  "notes": "New Files tab: Audios, SCP, SFX",
   "date": "2026-12-12"
  }
 ]
