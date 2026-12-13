@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.42.0",
+  "notes": "Transition: 8 slide presets added (up, down, left, right, in and out), stretched over the whole clip",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.41.1",
   "notes": "Transitions: keyframes stretched over the whole clip, graph kept",
   "date": "2026-12-12"
@@ -292,11 +297,6 @@
  {
   "version": "5.11.0",
   "notes": "WM: fonts folder with “carlly and pris” preview",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.10.5",
-  "notes": "Graphs: 6 base curves",
   "date": "2026-12-12"
  }
 ]

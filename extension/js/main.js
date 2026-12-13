@@ -835,23 +835,23 @@
     S.finList[k] = list; return sig !== old;
   }
   /* ---- Transition : les presets de Pris, livrés avec l'extension (in = au début du clip, out = finit à la fin du clip) ---- */
-  var TRP = ['pris left in rotate', 'pris left out rotate', 'pris right in rotate', 'pris right out rotate'];
+  var TRP = ['pris left in rotate', 'pris left out rotate', 'pris right in rotate', 'pris right out rotate', 'pris slide left in', 'pris slide left out', 'pris slide right in', 'pris slide right out', 'pris slide up in', 'pris slide up out', 'pris slide down in', 'pris slide down out'];
   var TRON = load('tron', {});
   function trPath(n) { return (cep ? CPUpdate.extDir() : '.') + '/presets/transitions/' + n + '.ffx'; }
   function renderTrans() {
     var h = '<div class="cards fcards">';
     TRP.forEach(function (n, i) {
-      var hu = HUES[i % HUES.length], on = !!TRON[n], dir = / out /.test(n) ? 'out' : 'in';
+      var hu = HUES[i % HUES.length], on = !!TRON[n], dir = /\bout\b/.test(n) ? 'out' : 'in';
       h += '<div class="card fcard trcard' + (on ? ' on' : '') + '" data-tr="' + esc(n) + '"><div class="thumb" style="background:linear-gradient(135deg,' + hu[0] + ',' + hu[1] + ')"><span class="tname">' + (dir === 'in' ? '⇥ In' : 'Out ⇥') + '</span>' + (on ? '<span class="badge">✓ Applied</span>' : '') + '</div><div class="cbody"><div class="cname">' + esc(n) + '</div></div></div>';
     });
     h += '</div><p class="hint" style="margin:8px 0 0">Tap a transition: it goes on your selected clips (or all of them if none is selected). Its keyframes are stretched over the whole clip (same graph): first key at the start, last key at the end. Tap it again to remove it.</p>';
     $('trans').innerHTML = h;
     var nOn = TRP.filter(function (n) { return TRON[n]; }).length;
-    $('str-sum').textContent = nOn ? nOn + ' transition(s) applied' : 'In and out rotations';
+    $('str-sum').textContent = nOn ? nOn + ' transition(s) applied' : 'Rotations and slides, in and out';
     document.querySelectorAll('#trans .trcard').forEach(function (cd) {
       cd.onclick = function () {
         var n = cd.getAttribute('data-tr'), off = !!TRON[n]; cd.classList.add('busy');
-        jsx('cp_trSet', { path: trPath(n), name: n, dir: / out /.test(n) ? 'out' : 'in', off: off }).then(function (r) {
+        jsx('cp_trSet', { path: trPath(n), name: n, dir: /\bout\b/.test(n) ? 'out' : 'in', off: off }).then(function (r) {
           cd.classList.remove('busy'); if (!r.ok) return toast(r.err, true);
           if (off) delete TRON[n]; else TRON[n] = 1; store('tron', TRON); renderTrans();
           toast(off ? n + ' removed' : '✦ ' + n + ' on ' + r.n + ' clip(s)');
