@@ -1500,24 +1500,42 @@ function cp_toolAdd(enc) {
 }
 
 /* pipette : fige l'écran, curseur pipette + loupe, clic = couleur */
+function cp_eyeFiles() { var t = Folder.temp.fsName; return { out: new File(t + "/cp_eye_out.txt"), go: new File(t + "/cp_eye_go.txt"), ready: new File(t + "/cp_eye_ready.txt") }; }
+function cp_eyeWarm(F) { if (!F.ready.exists) return false; if (new Date().getTime() - F.ready.modified.getTime() < 6000) return true; try { F.ready.remove(); } catch (e) { } return false; }
+function cp_eyeLaunch(P, wait) {
+    var F = cp_eyeFiles(), vbs = new File(new File(P.ps1).parent.fsName + "/eyedrop.vbs");
+    if (!vbs.exists) return false;
+    system.callSystem('wscript.exe //nologo //B "' + vbs.fsName + '" "' + new File(P.ps1).fsName + '" "' + F.out.fsName + '" "' + F.go.fsName + '" "' + F.ready.fsName + '" ' + (wait ? "1" : "0"));
+    return true;
+}
+/* préchauffe la pipette en arrière-plan (aucune fenêtre) : le clic sur l'icône devient instantané */
+function cp_eyePrep(enc) {
+    if ($.os.indexOf("Windows") < 0) return cp_s({ ok: true });
+    var P = cp_dec(enc), F = cp_eyeFiles();
+    if (cp_eyeWarm(F)) return cp_s({ ok: true, warm: true });
+    try { F.go.remove(); } catch (e) { }
+    try { cp_eyeLaunch(P, false); } catch (e2) { return cp_err(e2.toString()); }
+    return cp_s({ ok: true });
+}
 function cp_eyedrop(enc) {
     var P = cp_dec(enc), f = new File(P.ps1);
     if (!f.exists) return cp_err("Eyedropper script missing: " + f.fsName);
     if ($.os.indexOf("Windows") < 0) return cp_err("The eyedropper works on Windows only.");
-    var res = new File(Folder.temp.fsName + "/cp_eyedrop.txt"); try { res.remove(); } catch (e0) { }
-    var ps = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
-    if (!new File(ps).exists) ps = "powershell";
-    var cmd = 'cmd /c ""' + ps + '" -NoProfile -STA -ExecutionPolicy Bypass -File "' + f.fsName + '" -out "' + res.fsName + '" 2>&1"';
-    var out = "";
-    try { out = String(system.callSystem(cmd) || ""); } catch (e) { out = "callSystem: " + e.toString(); }
-    var txt = "";
-    if (res.exists) { res.open("r"); txt = res.read(); res.close(); try { res.remove(); } catch (e2) { } }
-    var all = txt + " " + out, m = all.match(/CP:(#[0-9A-Fa-f]{6})/);
+    var F = cp_eyeFiles(), txt = "", i;
+    try { F.out.remove(); } catch (e0) { }
+    /* le processus préchauffé attend le fichier « go » ; sinon on le lance (il le trouvera tout de suite) */
+    var warm = cp_eyeWarm(F);
+    F.go.open("w"); F.go.write("go"); F.go.close();
+    if (!warm) { try { cp_eyeLaunch(P, false); } catch (e1) { } }
+    for (i = 0; i < 6000 && !F.out.exists; i++) $.sleep(30);  /* jusqu'à 3 min pour cliquer */
+    $.sleep(20);
+    if (F.out.exists) { F.out.open("r"); txt = F.out.read(); F.out.close(); try { F.out.remove(); } catch (e2) { } }
+    try { F.go.remove(); } catch (e3) { }
+    var m = txt.match(/CP:(#[0-9A-Fa-f]{6})/);
     if (m) return cp_s({ ok: true, color: m[1].toUpperCase() });
-    if (all.indexOf("CP:CANCEL") >= 0) return cp_s({ ok: true, color: "" });
-    /* PowerShell bloqué sur ce PC : on ouvre le sélecteur de couleur d'After Effects à la place */
-    var c = -1; try { c = $.colorPicker(P.cur ? parseInt(String(P.cur).replace("#", ""), 16) : -1); } catch (e3) { }
-    var er = all.match(/CPERR:(.*)/), why = er ? er[1] : (all.replace(/\s+/g, " ").substr(0, 200) || "no answer");
+    if (txt.indexOf("CP:CANCEL") >= 0) return cp_s({ ok: true, color: "" });
+    var c = -1; try { c = $.colorPicker(P.cur ? parseInt(String(P.cur).replace("#", ""), 16) : -1); } catch (e4) { }
+    var er = txt.match(/CPERR:(.*)/), why = er ? er[1] : "no answer";
     if (c >= 0) return cp_s({ ok: true, color: "#" + ("000000" + c.toString(16)).slice(-6).toUpperCase(), fallback: why });
     return cp_err("Eyedropper failed: " + why);
 }

@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.51.3",
+  "notes": "Eyedropper: instant (prepared in the background when you open Tools / the solid window) and no command window anymore",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.51.2",
   "notes": "Eyedropper: launches PowerShell more reliably, shows the real error, and falls back to the After Effects color picker if PowerShell is blocked",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.21.4",
   "notes": "Logo: darker shadow",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.21.3",
-  "notes": "Logo: ring behind, glow and shadow",
   "date": "2026-12-12"
  }
 ]

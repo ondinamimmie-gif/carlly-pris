@@ -1,8 +1,8 @@
 {
- "version": "5.51.2",
- "notes": "Eyedropper: launches PowerShell more reliably, shows the real error, and falls back to the After Effects color picker if PowerShell is blocked",
+ "version": "5.51.3",
+ "notes": "Eyedropper: instant (prepared in the background when you open Tools / the solid window) and no command window anymore",
  "files": {
-  "changelog.json": "4b5553f90d5edeab71b22a3126e97703ea707285",
+  "changelog.json": "1f508e5318541f47d0fa17a7f4ba8cc9f3c93717",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -25,7 +25,8 @@
   "models/blazeface.json": "43767d7685fcaf8f6b56fc50392794ad8da60dc0",
   "models/movenet-lightning.bin": "662cb280dd328e2d4dd9c3638ef84e1169497f17",
   "models/movenet-lightning.json": "7b16c0b8d1d2c52c90debc3e7cfeba6cfa5111f1",
-  "tools/eyedrop.ps1": "e86e1cda841f23ea9e9749cd8d29dc04e0d482b2",
+  "tools/eyedrop.ps1": "71568c0ee583f6d56e54c44e2b04da57fd2fed9b",
+  "tools/eyedrop.vbs": "38937fb1df98500321c926241e3e78b14176d5e8",
   "tools/thumbs.ps1": "8911b12f8cebf9d270b287fbc4f88af8464713d9",
   "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
   "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
@@ -40,9 +41,9 @@
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "87e262bfbc07fcc578385102e9d4ca2927bb4459",
+  "js/main.js": "c3b6bbe586b961aa0e84bb21bca33467e30017fe",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "8d8dc7ba94c3ece57bf8e6a925b9d3e1ec2d6037"
+  "jsx/host.jsx": "c34ec2372894e766cf8580c85a52ffe47f80fe30"
  }
 }

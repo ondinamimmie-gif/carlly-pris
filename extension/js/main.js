@@ -1379,6 +1379,7 @@
       if (t === 'velo' || t === 'soft') setProfile(t);
       if (t !== 'graphs' && t !== 'files' && t !== 'tools') { S.tab = t; setStage(S.stage); renderSlides(); renumber(); }
       if (t === 'graphs' && window.CPGraphs) CPGraphs.show();
+      if (t === 'tools') eyePrep();
       anim($(t === 'graphs' ? 'graphs' : t === 'files' ? 'files' : t === 'tools' ? 'tools' : 'steps'), 'pin');
     };
   });
@@ -1454,13 +1455,14 @@
     if (!cep) return toast('💧 The eyedropper works inside After Effects.');
     $('spick').classList.add('picking');
     jsx('cp_eyedrop', { ps1: CPUpdate.extDir() + '/tools/eyedrop.ps1', cur: SP.c }).then(function (r) {
-      $('spick').classList.remove('picking');
+      $('spick').classList.remove('picking'); eyePrep();
       if (!r.ok) return toast(r.err, true);
       if (r.color) { spSet(r.color); toast('💧 ' + r.color + (r.fallback ? ' · (pipette blocked: ' + r.fallback + ')' : '')); }
     });
   };
   $('sp-hex').oninput = function () { spSet(this.value); };
-  function spOpen() { $('sp-name').value = SP.n || 'Solid'; spSet(SP.c); $('spick').classList.add('show'); anim($('spick').firstElementChild, 'pin'); }
+  function eyePrep() { if (cep) jsx('cp_eyePrep', { ps1: CPUpdate.extDir() + '/tools/eyedrop.ps1' }); }
+  function spOpen() { eyePrep(); $('sp-name').value = SP.n || 'Solid'; spSet(SP.c); $('spick').classList.add('show'); anim($('spick').firstElementChild, 'pin'); }
   function spClose() { $('spick').classList.remove('show'); }
   $('sp-x').onclick = spClose;
   $('spick').onclick = function (e) { if (e.target === this) spClose(); };

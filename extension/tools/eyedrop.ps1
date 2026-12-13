@@ -1,22 +1,19 @@
-param([string]$out = "")
+param([string]$out = "", [string]$go = "", [string]$ready = "")
 try {
 # Carlly - Pris : pipette. Fige l'ecran, le curseur devient une pipette avec une loupe,
 # clic gauche = prend la couleur (ecrit #RRGGBB), Echap ou clic droit = annule.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 try {
-Add-Type @"
+  $dll = Join-Path $env:TEMP 'cp_dpi_v1.dll'
+  if (Test-Path $dll) { Add-Type -Path $dll } else {
+Add-Type -OutputAssembly $dll -TypeDefinition @"
 using System; using System.Runtime.InteropServices;
 public static class CPDpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }
 "@
-[void][CPDpi]::SetProcessDPIAware()
+    Add-Type -Path $dll }
+  [void][CPDpi]::SetProcessDPIAware()
 } catch { }
 [System.Windows.Forms.Application]::EnableVisualStyles()
-
-$vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
-$shot = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
-$g = [System.Drawing.Graphics]::FromImage($shot)
-$g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $shot.Size)
-$g.Dispose()
 
 # curseur pipette : la pointe est au centre de l'image (le point chaud d'un curseur fait depuis une icone est au centre)
 $cb = New-Object System.Drawing.Bitmap 64, 64
@@ -35,6 +32,26 @@ $cg.FillEllipse($bulbO, 44, 6, 15, 15); $cg.FillEllipse($bulbI, 46, 8, 11, 11)
 $cg.FillEllipse($bulbO, 30, 30, 5, 5)
 $cg.Dispose()
 $cur = New-Object System.Windows.Forms.Cursor ($cb.GetHicon())
+# pret : on attend le signal (processus prechauffe = pipette instantanee)
+if ($ready) { Set-Content -LiteralPath $ready -Value 'ok' -Encoding ASCII }
+if ($go) {
+  $t0 = Get-Date
+  $n = 0
+  while (-not (Test-Path -LiteralPath $go)) {
+    Start-Sleep -Milliseconds 25
+    $n++; if ($ready -and ($n % 60) -eq 0) { Set-Content -LiteralPath $ready -Value 'ok' -Encoding ASCII }
+    if (((Get-Date) - $t0).TotalMinutes -gt 15 -or ($ready -and -not (Test-Path -LiteralPath $ready))) { if ($ready) { Remove-Item -LiteralPath $ready -ErrorAction SilentlyContinue }; exit }
+  }
+  Remove-Item -LiteralPath $go -ErrorAction SilentlyContinue
+}
+if ($ready) { Remove-Item -LiteralPath $ready -ErrorAction SilentlyContinue }
+$vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+$shot = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+$g = [System.Drawing.Graphics]::FromImage($shot)
+$g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $shot.Size)
+$g.Dispose()
+
+
 
 $f = New-Object System.Windows.Forms.Form
 $f.FormBorderStyle = 'None'; $f.StartPosition = 'Manual'; $f.TopMost = $true; $f.ShowInTaskbar = $false
