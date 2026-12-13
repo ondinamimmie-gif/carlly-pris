@@ -1401,6 +1401,8 @@ function cp_pcAdjust(c, idx, nm) {
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
+    /* After Effects donne à la précompo le timecode de départ de la compo (ex. 0:03:29:19) : on la remet à 0, sinon le clip se retrouve avant le début -> noir */
+    try { pc.displayStartTime = 0; } catch (e01) { }
     /* « Adjust composition duration » : le contenu commence pile à 0 dans la précompo */
     var a0 = 1e9;
     for (j = 1; j <= pc.numLayers; j++) a0 = Math.min(a0, pc.layer(j).inPoint);

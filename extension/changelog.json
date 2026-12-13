@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.9",
+  "notes": "Precomps: start timecode reset to 0 so the clip sits at the start of its precomp (fixes black precomps)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.8",
   "notes": "Precomps: the clip starts exactly at frame 0 inside its precomp (no black first frame)",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.28.0",
   "notes": "New comp: create and open a comp (1080×1080, 60 fps by default)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.27.0",
-  "notes": "The whole extension is now in English, like After Effects",
   "date": "2026-12-12"
  }
 ]
