@@ -1403,14 +1403,25 @@ function cp_trSet(enc) {
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 function cp_pcAdjust(c, idx, nm) {
-    var pc = c.layers.precompose(idx, nm, true), L = null, i, j, q, lk, s0 = 1e9, s1 = 0;
+    var pc = c.layers.precompose(idx, nm, true), L = null, i, j, q, lk, s0 = 1e9, s1 = 0, fd = pc.frameDuration;
+    var fr = function (t) { return Math.round(t / fd) * fd; };
     for (i = 1; i <= c.numLayers; i++) if (c.layer(i).source === pc) { L = c.layer(i); break; }
-    for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); s0 = Math.min(s0, q.inPoint); s1 = Math.max(s1, q.outPoint); }
+    var keep = [];
+    for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); keep.push([q.inPoint, q.outPoint]); s0 = Math.min(s0, q.inPoint); s1 = Math.max(s1, q.outPoint); }
     if (s1 > s0) {
-        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime -= s0; if (lk) q.locked = true; }
-        pc.duration = s1 - s0;
-        try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (e) { }
-        if (L) { L.startTime = s0; L.inPoint = s0; L.outPoint = s0 + pc.duration; }
+        s0 = fr(s0); s1 = fr(s1);
+        var dur = s1 - s0;
+        if (dur > pc.duration) pc.duration = dur;
+        for (j = 1; j <= pc.numLayers; j++) {
+            q = pc.layer(j); lk = q.locked; if (lk) q.locked = false;
+            q.startTime = q.startTime - s0;
+            /* on recale l'entrée / la sortie pile sur les images : sinon AE arrondit et la 1re image devient noire */
+            try { q.outPoint = fr(keep[j - 1][1] - s0); q.inPoint = fr(keep[j - 1][0] - s0); } catch (e1) { }
+            if (lk) q.locked = true;
+        }
+        pc.duration = dur;
+        try { pc.workAreaStart = 0; pc.workAreaDuration = dur; } catch (e) { }
+        if (L) { L.startTime = s0; L.inPoint = s0; L.outPoint = s0 + dur; }
     }
     return L;
 }

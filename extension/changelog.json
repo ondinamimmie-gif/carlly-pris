@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.1",
+  "notes": "Tools: Precomp all clips no longer loses the first frame of each clip (no more black frame)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.0",
   "notes": "Transition: choose or change your own transitions folder (one per tab), with a Built-in button to go back to the Pris transitions",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.22.1",
   "notes": "Background slightly blurred",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.22.0",
-  "notes": "New green and pink swirl background",
   "date": "2026-12-12"
  }
 ]
