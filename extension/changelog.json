@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.49.2",
+  "notes": "Tools: anchor point pad animations in pink",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.49.1",
   "notes": "Tools: Precomp all clips puts each clip in its own precomp; Precomp all makes one",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.16.1",
   "notes": "WM: “text animation 1”",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.16.0",
-  "notes": "WM: text animations with preview",
   "date": "2026-12-12"
  }
 ]

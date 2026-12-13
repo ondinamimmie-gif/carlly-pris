@@ -1,8 +1,8 @@
 {
- "version": "5.49.1",
- "notes": "Tools: Precomp all clips puts each clip in its own precomp; Precomp all makes one",
+ "version": "5.49.2",
+ "notes": "Tools: anchor point pad animations in pink",
  "files": {
-  "changelog.json": "59d44a26cf8b656c0a6dc9d973ef462402e82a64",
+  "changelog.json": "76cc8dc4842a70c158b5692052ad1ec624bf0663",
   "index.html": "04d2ebc038c4ed82cf2355eafd958a0dbfa88bfa",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -33,7 +33,7 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "5d1d7c7f4bf76245ed23cd17a030560d7124a650",
+  "css/style.css": "62657ec0794af893fd320379422f01d00cf89f9e",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
