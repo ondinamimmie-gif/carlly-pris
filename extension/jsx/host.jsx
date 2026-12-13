@@ -1393,16 +1393,41 @@ function cp_trSet(enc) {
 /* ======================= TOOLS ======================= */
 /* précompose les calques idx comme « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
 function cp_pcAdjust(c, idx, nm) {
-    /* précompo d'After Effects (« Move all attributes ») : le clip n'est pas touché ;
-       la précompo garde exactement l'entrée / la sortie du clip d'origine (même taille dans la timeline) */
+    /* = Pre-compose d'After Effects avec « Move all attributes » + « Adjust composition duration to the time span of the selected layers » */
     idx = idx.slice().sort(function (x, y) { return x - y; });
-    var T0 = 1e9, T1 = -1e9, i, q;
+    var fd = c.frameDuration, T0 = 1e9, T1 = -1e9, i, j, q, lk;
     for (i = 0; i < idx.length; i++) { q = c.layer(idx[i]); T0 = Math.min(T0, q.inPoint); T1 = Math.max(T1, q.outPoint); }
     var pc = c.layers.precompose(idx, nm, true), L = null;
     for (i = 1; i <= c.numLayers; i++) { var cl = c.layer(i); try { if (cl.source && cl.source.id === pc.id) { L = cl; break; } } catch (e0) { } }
     if (!L) { try { L = c.layer(idx[0]); } catch (e00) { } }
-    if (L) { try { L.inPoint = T0; L.outPoint = T1; } catch (e1) { } try { L.outPoint = T1; } catch (e2) { } }
-    try { pc.workAreaStart = Math.max(0, T0 - (L ? L.startTime : 0)); pc.workAreaDuration = T1 - T0; } catch (e3) { }
+    if (!L) return null;
+    /* état d'origine (précompo simple, qui marche) : on le garde pour revenir dessus si besoin */
+    var S0 = L.startTime, D0 = pc.duration, st = [];
+    for (j = 1; j <= pc.numLayers; j++) st.push(pc.layer(j).startTime);
+    var back = function () {
+        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = st[j - 1]; if (lk) q.locked = true; }
+        pc.duration = D0; L.startTime = S0; try { L.inPoint = T0; L.outPoint = T1; } catch (e) { }
+    };
+    try {
+        /* où commence le clip DANS la précompo, lu par After Effects lui-même */
+        var p0 = L.sourceTime(T0);
+        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); lk = q.locked; if (lk) q.locked = false; q.startTime = q.startTime - p0; if (lk) q.locked = true; }
+        L.startTime = S0 + p0;
+        var p1 = L.sourceTime(T0); if (Math.abs(p1) > 1e-7) L.startTime = L.startTime + p1;   /* recalage fin */
+        pc.duration = Math.max(fd, Math.ceil((T1 - T0) / fd - 1e-6) * fd);
+        try { pc.workAreaStart = 0; pc.workAreaDuration = pc.duration; } catch (e2) { }
+        L.inPoint = T0; L.outPoint = T1;
+        /* petites erreurs de calcul (0,00000001 s) : le clip démarre pile à 0, sinon la 1re image serait noire */
+        for (j = 1; j <= pc.numLayers; j++) { q = pc.layer(j); if (q.inPoint > 0 && q.inPoint < 1e-4) { lk = q.locked; if (lk) q.locked = false; try { q.inPoint = 0; } catch (e5) { } if (lk) q.locked = true; } }
+        /* vérification : au début, au milieu et à la fin du clip, la précompo doit bien montrer le clip ; sinon on revient à la précompo simple */
+        var okk = true, tt = [T0 + fd * 0.25, (T0 + T1) / 2, T1 - fd * 0.25];
+        for (i = 0; i < tt.length; i++) {
+            var pt = L.sourceTime(tt[i]), act = false;
+            for (j = 1; j <= pc.numLayers; j++) if (pc.layer(j).activeAtTime(pt)) { act = true; break; }
+            if (!act) okk = false;
+        }
+        if (!okk) back();
+    } catch (e3) { try { back(); } catch (e4) { } }
     return L;
 }
 function cp_toolPrecomp(enc) {

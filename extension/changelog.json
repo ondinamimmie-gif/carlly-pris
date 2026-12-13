@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.54.0",
+  "notes": "Precomps now have Adjust composition duration: each precomp is exactly as long as its clip, checked by After Effects itself (falls back to a plain precomp if anything is off)",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.53.1",
   "notes": "Precomps keep the exact length and place of each original clip in the timeline",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.30.0",
   "notes": "Previews only when you tap their button (🎞 / ⟳ / 〰)",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.29.1",
-  "notes": "Step 1 works with an empty comp (no clips needed)",
   "date": "2026-12-12"
  }
 ]
