@@ -1,8 +1,8 @@
 {
- "version": "5.52.2",
- "notes": "Precomps are frame-accurate everywhere (Tools and Loop): no black first frame",
+ "version": "5.52.3",
+ "notes": "Precomps fixed: clips no longer black, each precomp stays exactly where the clip was",
  "files": {
-  "changelog.json": "0b92a6123ebf2ef98fd4d91867e8a128eee684a4",
+  "changelog.json": "18c1d81f646f2043389a75be3f27379647791fee",
   "index.html": "e4516e19dc52da52df215fa3089dd58e3af6aa75",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
@@ -44,6 +44,6 @@
   "js/main.js": "7229f2fef7c3ceab6be624777e19555394732d06",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "aa48116828bb3a7db25a44bf079a55d6cdf1f5a2"
+  "jsx/host.jsx": "661a17c40982da4fad9d17f2deb86f91a73b0a8a"
  }
 }

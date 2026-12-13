@@ -1,5 +1,10 @@
 [
  {
+  "version": "5.52.3",
+  "notes": "Precomps fixed: clips no longer black, each precomp stays exactly where the clip was",
+  "date": "2026-12-13"
+ },
+ {
   "version": "5.52.2",
   "notes": "Precomps are frame-accurate everywhere (Tools and Loop): no black first frame",
   "date": "2026-12-13"
@@ -292,11 +297,6 @@
  {
   "version": "5.23.1",
   "notes": "Background: soft green #D7FFC1",
-  "date": "2026-12-12"
- },
- {
-  "version": "5.23.0",
-  "notes": "Automatic updates without closing the panel",
   "date": "2026-12-12"
  }
 ]
