@@ -1,9 +1,9 @@
 {
- "version": "5.49.5",
- "notes": "Tools: block centered in the middle of the panel",
+ "version": "5.50.0",
+ "notes": "Tools: Solid opens a color picker (swatches, any color, hex, name)",
  "files": {
-  "changelog.json": "90a03ac9c125812907578ceef912d65a55edfdea",
-  "index.html": "04d2ebc038c4ed82cf2355eafd958a0dbfa88bfa",
+  "changelog.json": "b59e91aef1878629d350287e989edffc36fc3b3d",
+  "index.html": "ee5a5ddf39c084a59a7a3ae1dff82d6738d276fa",
   "CSXS/manifest.xml": "4cbd2c41e6a239fce55615b4ae6483f1cef8f166",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -33,15 +33,15 @@
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
   "lib/human-LICENSE.txt": "d38729c28566f1e785fb199107e0d23d9bc3f5b3",
   "lib/human.js": "92b63292b05cb73088eeed0f9d34a022c8840196",
-  "css/style.css": "0ea51f8768f6b5e239b124ee2f979229545f59fc",
+  "css/style.css": "710d323a063824b6f526acfdcd13d69beb283fe4",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
   "js/ffx.js": "3dd32ffcca68d657b39bae527f261bf0f378e090",
   "js/files.js": "baaf0a498171f17096ecd380aaef35e187368271",
   "js/focus.js": "a34e90009acd5999fcdbc1abf0d94d5821127104",
   "js/graphs.js": "9497dd0a320db0ee322e31b419f1010ae7f7dd7c",
-  "js/main.js": "04804e6b77e1c918cce732d35bd16647ce97d413",
+  "js/main.js": "e57842db69c6660521247b8a7067a6abab594f3e",
   "js/update.js": "36ceb96f7b44d7b844c5c81ef8ac7225f0080d68",
   "js/wmanim.js": "fb72ffcc042d4b7da7648159c0781baf11ac3245",
-  "jsx/host.jsx": "a57d24a4ceeeead02950c70a183e3e6ca477cd18"
+  "jsx/host.jsx": "837eef0bd51dd061935c16183ab1b13695db0f6f"
  }
 }

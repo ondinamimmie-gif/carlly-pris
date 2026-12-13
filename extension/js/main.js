@@ -1403,8 +1403,33 @@
   $('t-pcall').onclick = function () { jsx('cp_toolPrecomp', {}).then(function (r) { if (!r.ok) return toast(r.err, true); toast('▣ ' + r.n + ' layer(s) precomposed into one comp'); }); };
   $('t-enter').onclick = function () { jsx('cp_toolEnter').then(function (r) { if (!r.ok) return toast(r.err, true); toast('↳ Inside “' + r.name + '”'); }); };
   document.querySelectorAll('#tgrid [data-add]').forEach(function (b) {
-    b.onclick = function () { var k = b.getAttribute('data-add'); jsx('cp_toolAdd', { kind: k }).then(function (r) { if (!r.ok) return toast(r.err, true); toast(k === 'split' ? '✂ Split at the playhead' : '＋ ' + TADD[k] + ' added'); }); };
+    b.onclick = function () { var k = b.getAttribute('data-add'); if (k === 'solid') return spOpen(); jsx('cp_toolAdd', { kind: k }).then(function (r) { if (!r.ok) return toast(r.err, true); toast(k === 'split' ? '✂ Split at the playhead' : '＋ ' + TADD[k] + ' added'); }); };
   });
+  /* ---- Solid : choix de la couleur ---- */
+  document.body.appendChild($('spick'));
+  var SPC = ['#000000', '#FFFFFF', '#FFC4DE', '#FF7EB6', '#D7FFC1', '#8CD86A', '#9CC9FF', '#C9A8FF', '#FFE08A', '#FF9A6B', '#808080', '#1E2A22'];
+  var SP = load('solidPick', { c: '#000000', n: 'Solid' });
+  function spSet(c) {
+    c = String(c || '').trim(); if (c[0] !== '#') c = '#' + c; if (!/^#[0-9a-fA-F]{6}$/.test(c)) return; c = c.toUpperCase();
+    SP.c = c; $('sp-prev').style.background = c; $('sp-hexl').textContent = c; $('sp-col').value = c.toLowerCase();
+    if (document.activeElement !== $('sp-hex')) $('sp-hex').value = c;
+    var lum = (parseInt(c.substr(1, 2), 16) * .299 + parseInt(c.substr(3, 2), 16) * .587 + parseInt(c.substr(5, 2), 16) * .114) / 255;
+    $('sp-hexl').style.color = lum > .6 ? '#111' : '#fff';
+    document.querySelectorAll('#sp-sw button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-c') === c); });
+    anim($('sp-prev'), 'swap');
+  }
+  $('sp-sw').innerHTML = SPC.map(function (c) { return '<button data-c="' + c + '" style="background:' + c + '" title="' + c + '"></button>'; }).join('');
+  document.querySelectorAll('#sp-sw button').forEach(function (b) { b.onclick = function () { spSet(b.getAttribute('data-c')); }; });
+  $('sp-col').oninput = function () { spSet(this.value); };
+  $('sp-hex').oninput = function () { spSet(this.value); };
+  function spOpen() { $('sp-name').value = SP.n || 'Solid'; spSet(SP.c); $('spick').classList.add('show'); anim($('spick').firstElementChild, 'pin'); }
+  function spClose() { $('spick').classList.remove('show'); }
+  $('sp-x').onclick = spClose;
+  $('spick').onclick = function (e) { if (e.target === this) spClose(); };
+  $('sp-go').onclick = function () {
+    SP.n = $('sp-name').value.trim() || 'Solid'; store('solidPick', SP);
+    jsx('cp_toolAdd', { kind: 'solid', color: SP.c, name: SP.n }).then(function (r) { if (!r.ok) return toast(r.err, true); spClose(); toast('■ ' + SP.n + ' added (' + SP.c + ')'); });
+  };
   window.CPApp = { newComp: function () { return NC; }, scan: function () { return scanComp(true); }, jsx: jsx, toast: toast, status: status, fail: fail, load: load, store: store, esc: esc, cep: cep, vidSrc: vidSrc, hashStr: hashStr };
 
   /* ---------------- démarrage ---------------- */

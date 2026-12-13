@@ -1481,7 +1481,10 @@ function cp_toolAdd(enc) {
             app.executeCommand(app.findMenuCommandId("Split Layer"));
             app.endUndoGroup(); return cp_s({ ok: true });
         }
-        if (k === 'solid') L = c.layers.addSolid([0, 0, 0], "Solid", c.width, c.height, c.pixelAspect, c.duration);
+        if (k === 'solid') {
+            var hx = String(P.color || "000000").replace("#", ""), col = [parseInt(hx.substr(0, 2), 16) / 255, parseInt(hx.substr(2, 2), 16) / 255, parseInt(hx.substr(4, 2), 16) / 255];
+            L = c.layers.addSolid(col, P.name || "Solid", c.width, c.height, c.pixelAspect, c.duration);
+        }
         else if (k === 'adj') { L = c.layers.addSolid([1, 1, 1], "Adjustment Layer", c.width, c.height, c.pixelAspect, c.duration); L.adjustmentLayer = true; }
         else if (k === 'shape') { L = c.layers.addShape(); L.name = "Shape Layer"; }
         else if (k === 'null') { L = c.layers.addNull(c.duration); L.name = "Null"; }
