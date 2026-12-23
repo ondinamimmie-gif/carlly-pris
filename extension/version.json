@@ -1,0 +1,17 @@
+{
+ "version": "1.0.0",
+ "notes": "First version",
+ "files": {
+  "index.html": "b66a50a62fc074881d1b0711896c041f05de31bf",
+  "CSXS/manifest.xml": "148b8e3a76acbb6fd8f7b1a5b5e5e06c8e378667",
+  "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
+  "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
+  "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
+  "css/style.css": "6cae78c00dab4a4b92ef1a073a44a4eccffbea85",
+  "js/app.js": "55fb4a87677e63fb82aa6f6569c630245b37c094",
+  "js/beats.js": "daeff10359f968e7d60e5052bb2e9e58b9df6093",
+  "js/ffx.js": "e7b991cc11d856a5d6b8012bd6152da954b752aa",
+  "js/update.js": "56a6f471ddce2d096048846775fae07e8affdd67",
+  "jsx/host.jsx": "cbfa997f605002e2035a7a6b599ba8b35bf7172e"
+ }
+}

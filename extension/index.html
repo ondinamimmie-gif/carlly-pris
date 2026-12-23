@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carlly Auto</title>
+<script>document.write('<link rel="stylesheet" href="css/style.css?v=' + Date.now() + '">');</script>
+</head>
+<body>
+<header>
+  <h1>Carlly <i>Auto</i></h1>
+  <button id="upd" class="upd" title="Check for updates"></button>
+</header>
+<main>
+  <section id="comp">
+    <h2 id="c-name"></h2>
+    <p id="c-sub"></p>
+    <canvas id="strip" height="44" hidden></canvas>
+    <div id="beats" hidden>
+      <div class="seg" id="src"><button data-v="mine">My markers</button><button data-v="auto">Find the beats</button></div>
+      <div class="seg slim" id="sens" hidden><button data-v="half">1 in 2</button><button data-v="beat">Every beat</button><button data-v="hit">Every hit</button></div>
+    </div>
+  </section>
+  <section id="fx">
+    <div class="row"><h2>Effects</h2><button class="link" id="folder"></button></div>
+    <div class="tabs" id="tabs" hidden></div>
+    <div class="cards" id="cards"></div>
+    <button class="link" id="prev" hidden></button>
+  </section>
+  <section id="where" hidden>
+    <div class="row"><h2>On which beats</h2></div>
+    <div class="seg" id="mode"><button data-v="all">All together</button><button data-v="turns">Take turns</button></div>
+    <div id="rows"></div>
+  </section>
+</main>
+<footer>
+  <button id="go">Add the effects</button>
+  <div class="msg"><span id="msg" role="status"></span><button class="link" id="undo" hidden>Remove them</button></div>
+</footer>
+<script>(function () { var v = Date.now(); ['update', 'ffx', 'beats', 'app'].forEach(function (s) { document.write('<script src="js/' + s + '.js?v=' + v + '"><\/script>'); }); })();</script>
+</body>
+</html>
