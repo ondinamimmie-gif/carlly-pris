@@ -398,17 +398,21 @@
       setTimeout(function () { location.replace(location.pathname + '?u=' + Date.now()); }, 1200);
     }).catch(function (e) { INSTALLING = false; status('Ready'); toast('Update failed: ' + e.message, true); });
   }
+  var UPD = null;
   function checkUpdate(manual) {
-    $('ver').textContent = 'v' + CPUpdate.local().version;
-    if (!cep) return;
+    $('ver').textContent = UPD ? 'Update to v' + UPD.remote.version : 'v' + CPUpdate.local().version;
+    if (!cep) { if (manual) toast('✓ You have the latest version'); return; }
+    if (manual) { status('Checking…', true); $('ver').textContent = 'Checking…'; }
     CPUpdate.check().then(function (info) {
-      if (!info.available) { if (manual) toast('✓ You have the latest version'); return; }
-      $('upd').className = 'pill new'; $('ver').textContent = 'v' + info.remote.version + ' ✦';
-      if ($('go').disabled) return setTimeout(function () { checkUpdate(false); }, 5000);
-      doInstall(info);
-    }).catch(function () { if (manual) toast('Can’t reach the update server.', true); });
+      if (manual) status('Ready');
+      if (!info.available) { UPD = null; $('upd').className = 'pill'; $('ver').textContent = 'v' + info.local.version; if (manual) toast('✓ You have the latest version (v' + info.local.version + ')'); return; }
+      UPD = info; $('upd').className = 'pill new'; $('ver').textContent = '✦ Update to v' + info.remote.version;
+      $('upd').title = (info.remote.notes || '') + ' · click to install now';
+      /* clic sur le bouton = la mise à jour s'installe tout de suite, le panneau se recharge tout seul */
+      if (manual) doInstall(info);
+    }).catch(function () { if (manual) { status('Ready'); $('ver').textContent = 'v' + CPUpdate.local().version; toast('Can’t reach the update server.', true); } });
   }
-  $('upd').onclick = function () { checkUpdate(true); };
+  $('upd').onclick = function () { if (UPD) return doInstall(UPD); checkUpdate(true); };
 
   /* ---------------- départ ---------------- */
   renderBeats(); scanFolder(); renderFx(); renderFin(); setPage('fx');

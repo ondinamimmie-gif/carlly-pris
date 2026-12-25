@@ -161,3 +161,6 @@ button:disabled{opacity:.5;cursor:default}
 .toast.show{opacity:1;transform:none}
 .toast.err{border-color:var(--pink);color:var(--pink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pill#upd{cursor:pointer}
+.pill#upd:hover{border-color:var(--green)}
+.pill.new{animation:pulse 1.6s ease-in-out infinite;background:linear-gradient(110deg,rgba(215,255,193,.25),rgba(255,196,222,.25))}

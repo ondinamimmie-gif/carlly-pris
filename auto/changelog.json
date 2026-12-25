@@ -1,5 +1,10 @@
 [
  {
+  "version": "1.0.1",
+  "notes": "Update button: click it and the update installs right away",
+  "date": "2026-12-25"
+ },
+ {
   "version": "1.0.0",
   "notes": "First version of Carlly Auto",
   "date": "2026-12-25"

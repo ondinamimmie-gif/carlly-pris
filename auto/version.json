@@ -1,9 +1,9 @@
 {
- "version": "1.0.0",
- "notes": "First version of Carlly Auto",
+ "version": "1.0.1",
+ "notes": "Update button: click it and the update installs right away",
  "files": {
-  "changelog.json": "eb9e36fd58f8c4199a822c1b594e11230d576f43",
-  "index.html": "12b4971b4c7fb1547bae980e911e1ec2bd8396d5",
+  "changelog.json": "6d66eee5fa5306cb7841dc8ebd2d49399f0cb97f",
+  "index.html": "34fefd1707bed0c81dffaa1d67f86568d7b952ce",
   "CSXS/manifest.xml": "910d2e4687260a49591f93dddaa887347bfe88f7",
   "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
   "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
@@ -24,9 +24,9 @@
   "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
   "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
   "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
-  "css/style.css": "003e677d6752e6acef51b554e96c471303255a43",
+  "css/style.css": "742dd8058e1114d6d9ecbb44f6f2e7e8f73db61b",
   "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
-  "js/main.js": "f4afa06fe19327bc05693065a22003f9d1d830d6",
+  "js/main.js": "e9a8287f1c97e2dcf847f1048ea886e8fff5f76a",
   "js/update.js": "57aa607902e67bc84aef21a22a5d0436d7c2041f",
   "jsx/host.jsx": "e286aa2734069ff9bc6a986b9efa8f899df4924c"
  }
