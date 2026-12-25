@@ -1,0 +1,30 @@
+CARLLY AUTO
+===========
+
+Ton edit en un clic dans After Effects, avec TES presets.
+
+Installer
+1. Ferme After Effects.
+2. Extrais le zip en entier (clic droit > Extraire tout).
+3. Double-clique sur "INSTALLER Windows.bat".
+4. Ouvre After Effects : Fenetre > Extensions > Carlly Auto.
+
+Ton dossier de presets
+- Un dossier principal (ex. "carlly presets"), avec dedans un sous-dossier par onglet :
+    Shake/   Flash/   Blur/   Zoom/   Feel/ ...   (les noms que tu veux)
+  Chaque sous-dossier devient un onglet, ses .ffx deviennent les cartes.
+- Pour les finitions, des sous-dossiers nommes :
+    Colour (ou Color, CC, Grade)   Panning   Loop
+- Les .ffx poses directement dans le dossier principal vont dans l'onglet "Mine".
+- Ajoute un .ffx dans un dossier : il apparait tout seul.
+
+Comment ca marche
+1. Mets ta musique et tes clips dans une compo, ouvre-la, appuie sur "Use the open comp".
+   Touche un clip pour choisir comment il bouge : Velo (vitesse sur les beats), Slides, Soft.
+2. Les beats : marque-les toi-meme (marqueurs sur la musique) ou laisse Carlly les trouver.
+3. Effets : Speed + un onglet par sous-dossier. Choisis un preset, Gentle / Normal / Extreme / Custom,
+   puis "Add the effects". Seulement certains clips ? Touche-les avant d'appuyer.
+4. Final touches : couleur, panning, loop, motion blur, outro avec ton nom, fin de la musique.
+5. Export : la compo part dans la file de rendu.
+
+Les mises a jour s'installent toutes seules, sans rouvrir l'extension.

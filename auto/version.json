@@ -1,0 +1,33 @@
+{
+ "version": "1.0.0",
+ "notes": "First version of Carlly Auto",
+ "files": {
+  "changelog.json": "eb9e36fd58f8c4199a822c1b594e11230d576f43",
+  "index.html": "12b4971b4c7fb1547bae980e911e1ec2bd8396d5",
+  "CSXS/manifest.xml": "910d2e4687260a49591f93dddaa887347bfe88f7",
+  "img/logo.png": "f468353486e3347a77b15cadca9985b5b2268142",
+  "img/swirl.jpg": "7a4b0e55143d90a57bbfd85dbb293d513552adbf",
+  "presets/transitions/pris left in rotate.ffx": "10b7041b8f94c36f54273a482c46417eb22f235c",
+  "presets/transitions/pris left out rotate.ffx": "b0fd9edc1deeb26096775b558cbc507d2034958d",
+  "presets/transitions/pris right in rotate.ffx": "3011035204df953f0e7518c091092fdde1d962b5",
+  "presets/transitions/pris right out rotate.ffx": "c66a19fc1f8d88af2d7bf8adbb4d188c081a64c1",
+  "presets/transitions/pris slide down in.ffx": "757648fb27db1bb895994cf2f7481e41489bbe0b",
+  "presets/transitions/pris slide down out.ffx": "47bb3dbf9af85065b7f301403b43904f9c2f4dc9",
+  "presets/transitions/pris slide left in.ffx": "0fcf9d2da7eb80b992e76a373c3d0d3f289de1f6",
+  "presets/transitions/pris slide left out.ffx": "f5e6b8cca7571ebe3155a6267b9adda660ecb33d",
+  "presets/transitions/pris slide right in.ffx": "013a5eec02800448927fb7974890257b00033014",
+  "presets/transitions/pris slide right out.ffx": "927ea86f87b2f45fc5451b09e21334c9ab2e3a8b",
+  "presets/transitions/pris slide up in.ffx": "4885fbb94b3746d8141fea1c3602c99c4c24ac7b",
+  "presets/transitions/pris slide up out.ffx": "91ce2bb1e0251192a34e4cb819117b8de7184a40",
+  "fonts/jetbrains-mono-latin-500-normal.woff2": "35c2a72b759f5a19834ff0ddd7f94a9cbe557860",
+  "fonts/space-grotesk-latin-400-normal.woff2": "e117d3eda164dc49db17a1e1fda412d03c2de9d2",
+  "fonts/space-grotesk-latin-500-normal.woff2": "dd2759071c4c16a84288d76cd9bed55854249c0a",
+  "fonts/space-grotesk-latin-600-normal.woff2": "da32251fe02c3f216021a2b0a833b95985df7906",
+  "fonts/space-grotesk-latin-700-normal.woff2": "094681c9ad35d8b6d277b4053d7632df8b2b57d9",
+  "css/style.css": "003e677d6752e6acef51b554e96c471303255a43",
+  "js/beats.js": "ac8221c6e2803f43eceae32ad764fc87d8b6cadb",
+  "js/main.js": "f4afa06fe19327bc05693065a22003f9d1d830d6",
+  "js/update.js": "57aa607902e67bc84aef21a22a5d0436d7c2041f",
+  "jsx/host.jsx": "e286aa2734069ff9bc6a986b9efa8f899df4924c"
+ }
+}

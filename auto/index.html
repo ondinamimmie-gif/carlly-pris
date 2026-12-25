@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carlly Auto</title>
+<script>document.write('<link rel="stylesheet" href="css/style.css?v='+Date.now()+'">');</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <img class="logo" src="img/logo.png" alt="Carlly Pris">
+  <span class="auto">Auto</span>
+  <div class="hr">
+    <button class="pill" id="upd" title="Check for an update">● <span id="ver">v1</span></button>
+    <span class="pill st" id="st"><i></i><b>Ready</b></span>
+  </div>
+</header>
+
+<main id="pages">
+  <!-- ============ EFFECTS ============ -->
+  <section class="page on" id="pg-fx">
+    <div class="card" id="c-clips">
+      <div class="ch"><span class="ci">🎞</span><div class="ct"><h2>Your clips</h2><p id="comp-sum">Put your song and clips in a comp and open it</p></div></div>
+      <button class="btn soft" id="use-comp">🎬 Use the open comp</button>
+      <div class="strip" id="strip" hidden>
+        <svg class="wave" id="wave" preserveAspectRatio="none"></svg>
+        <div class="tiles" id="tiles"></div>
+        <p class="hint" id="strip-hint">Tap a clip to choose how it moves (tap again to unselect)</p>
+        <div class="moves" id="moves">
+          <button data-mv="velo"><span class="mvi">⚡</span><b>Velo</b><small>speed on the beats</small></button>
+          <button data-mv="slides"><span class="mvi">⇆</span><b>Slides</b><small>slides in and out</small></button>
+          <button data-mv="soft"><span class="mvi">🌸</span><b>Soft</b><small>effects only</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="c-beats">
+      <div class="ch"><span class="ci">♪</span><div class="ct"><h2>Who marks the beats?</h2><p id="beat-sum">Needs your comp first</p></div></div>
+      <div class="radios" id="beat-mode">
+        <button data-b="me"><i></i>✋ I mark them myself</button>
+        <button data-b="auto"><i></i>✦ Carlly finds them</button>
+      </div>
+      <div class="sens" id="sens" hidden>
+        <span>How many</span>
+        <div class="seg"><button data-s="low">Fewer</button><button data-s="normal">Normal</button><button data-s="high">More</button></div>
+      </div>
+      <p class="okline" id="beat-line"></p>
+    </div>
+
+    <div class="card" id="c-fx">
+      <div class="ch"><span class="ci">✦</span><div class="ct"><h2>Effects</h2><p id="fx-folder">Choose your presets folder: its sub-folders become the tabs</p></div>
+        <button class="chip" id="pick-folder">📁 Folder</button></div>
+      <div class="tabs" id="fx-tabs"></div>
+      <div class="tabbody" id="fx-body"></div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL TOUCHES ============ -->
+  <section class="page" id="pg-fin">
+    <div class="card">
+      <div class="ch"><span class="ci">🎨</span><div class="ct"><h2>Final touches</h2><p>Turn on what you want, then press the button</p></div></div>
+      <div id="fin-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ EXPORT ============ -->
+  <section class="page" id="pg-exp">
+    <div class="card">
+      <div class="ch"><span class="ci">⇪</span><div class="ct"><h2>Export</h2><p>Your edit goes in the render queue, ready to render</p></div></div>
+      <p class="hint">Tip: for TikTok, render with H.264 (or ProRes, then convert). The render queue opens so you can pick the output file.</p>
+    </div>
+  </section>
+</main>
+
+<div class="done" id="done">
+  <div class="dbox">
+    <b id="d-title">✓ Done</b>
+    <p id="d-txt"></p>
+    <div class="drow"><button class="btn soft" id="d-take">↺ Take it back</button><button class="btn" id="d-ok">OK</button></div>
+  </div>
+</div>
+
+<footer class="dock">
+  <nav class="nav" id="nav">
+    <button data-p="fx" class="on">✦ Effects</button>
+    <button data-p="fin">🎨 Final touches</button>
+    <button data-p="exp">⇪ Export</button>
+  </nav>
+  <button class="btn main" id="go">✦ Add the effects</button>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+['js/update.js','js/beats.js','js/main.js'].forEach(function(s){document.write('<script src="'+s+'?v='+Date.now()+'"><\/script>');});
+</script>
+</body>
+</html>
